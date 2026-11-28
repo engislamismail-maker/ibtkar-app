@@ -818,6 +818,14 @@ input[type="number"]{-moz-appearance:textfield;}
 .mr-t2{ height:10px; background:var(--line); border-radius:5px; overflow:hidden; } .mr-t2 div{ height:100%; background:var(--gold); }
 .mr-fund{ display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px dashed var(--line); cursor:pointer; font-size:13px; } .mr-fund span{ flex:1; } .mr-fund small{ display:block; font-size:10.5px; color:var(--muted); } .mr-fund em{ font-style:normal; opacity:.5; font-size:12px; } .mr-fund.tot{ font-weight:900; border-bottom:0; cursor:default; }
 .mr-eq{ font-size:12.5px; line-height:2; } .mr-eq div{ display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); } .mr-eq .tot{ font-weight:900; border-bottom:0; }
+.cl-hero{ background:var(--charcoal); color:#fff; border-radius:14px; padding:10px 14px; margin:6px 0 8px; } .cl-hero small{ opacity:.8; font-size:12px; display:block; } .cl-hero b{ font-size:24px; color:var(--gold); } .cl-hero.neg b{ color:#F4A6BE; }
+.cl-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; }
+.cl-src{ display:grid; grid-template-columns:100px 1fr 96px; gap:6px; align-items:center; font-size:12.5px; padding:5px 6px; border-radius:10px; cursor:pointer; } .cl-src.on{ background:var(--blush); } .cl-src b{ text-align:left; } .cl-src b.neg{ color:var(--rose); }
+.cl-t{ height:10px; background:var(--line); border-radius:5px; overflow:hidden; } .cl-t div{ height:100%; background:var(--gold); } .cl-t div.neg{ background:var(--rose); }
+.cl-clear{ cursor:pointer; color:var(--rose); font-weight:700; }
+.cl-row{ display:flex; gap:8px; align-items:center; padding:8px 6px; border-bottom:1px dashed var(--line); cursor:pointer; } .cl-ic{ font-size:15px; } .cl-main{ flex:1; min-width:0; } .cl-main b{ display:block; font-size:13px; } .cl-main small{ font-size:11px; color:var(--muted); }
+.cl-amt{ text-align:left; } .cl-amt b{ display:block; font-size:13px; } .cl-amt small{ font-size:10.5px; color:var(--muted); } .cl-row.in .cl-amt b{ color:var(--sage, #6E8B74); } .cl-row.out .cl-amt b{ color:var(--rose); }
+.cl-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .cl-chips button{ border:1px solid var(--line); background:#fff; border-radius:16px; padding:3px 10px; font:inherit; font-size:12px; cursor:pointer; } .cl-chips small{ color:var(--muted); }
 .calx-card{ background:var(--white,#fff); border:1.5px solid var(--border,#E6DED2); border-radius:16px; padding:12px; margin-bottom:12px; }
 .calx-month{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; } .calx-month b{ font-size:16px; }
 .calx-grid .cal-cell{ aspect-ratio:auto; min-height:46px; justify-content:flex-start; padding-top:5px; overflow:hidden; }
@@ -4047,6 +4055,7 @@ function describeRecord(r, key, parent){
     case 'quickEstimates': return ['projects', `🧮 تسعير: ${r.name||''}`];
     case 'calEvents': return ['tasks', `📅 في الكالندر: ${r.title||''}${r.project ? ' — '+r.project : ''} (${r.from||''}${r.to && r.to!==r.from ? ' ← '+r.to : ''})`];
     case 'companyFunds': return ['money', `🏢 فلوس الشركة: ${r.name||''} — ${money(r.amount)}`];
+    case 'companyLedger': return ['money', `🏢 ${r.type==='out' ? 'سحب من' : 'إضافة لـ'} فلوس الشركة (${r.source||''}) ${money(r.amount)}${r.note ? ' — '+r.note : ''}`];
     case 'paymentReminders': return ['money', `⏰ تذكير دفعة ${r.personName||''}${r.amount ? ' — '+money(r.amount) : ''}`];
     case 'boardTasks': return ['tasks', `🗒️ مهمة: ${r.text||''}${r.done ? ' ✅' : ''}`];
     case 'socialMedia': return ['tasks', `📱 سوشيال ميديا: ${r.text||r.title||''}`];
@@ -18001,6 +18010,131 @@ function mrFundEdit(id){
   };
   document.body.appendChild(ov);
 }
+</script>
+<script>
+/* =====================================================================================
+   🏢 حساب فلوس الشركة (حركات): ➕ إضافة / ➖ سحب، لكل حركة مصدر (أرباح، ضرايب، رأس مال…)
+   وتاريخ ومين عملها. الرصيد ممكن يبقى بالسالب (سحبنا أكتر من فلوس الشركة = علينا لصالح العملا).
+   state.companyLedger = [{ id, type:'in'|'out', source, amount, date, note, by, fromSup?, legacyId? }]
+   ===================================================================================== */
+const CL_SOURCES = ['أرباح', 'أرباح إشراف', 'ضرايب', 'رأس مال', 'تأمينات', 'مصاريف إدارية'];
+// اللي اتكتب قبل كده في "فلوس الشركة" (رقم ثابت) بيتحوّل أول حركة ➕ — مرة واحدة
+function clMigrate(){
+  const old = state.companyFunds || []; if(!old.length) return false;
+  state.companyLedger = state.companyLedger || [];
+  const done = new Set(state.companyLedger.map(x=> x.legacyId).filter(Boolean)); let n = 0;
+  old.forEach(f=>{ if(done.has(f.id) || !(Number(f.amount))) return;
+    state.companyLedger.push({ id: uid(), type: Number(f.amount) >= 0 ? 'in' : 'out', source: f.name || 'فلوس الشركة', amount: Math.abs(Number(f.amount)), date: f.updatedAt || new Date().toISOString(), note: 'كان مكتوب في فلوس الشركة', by: f.by || '', legacyId: f.id }); n++; });
+  return n > 0;
+}
+function clEntries(){
+  const seen = new Set();
+  return (state.companyLedger||[]).filter(x=> x && x.amount && (!x.legacyId || (!seen.has(x.legacyId) && seen.add(x.legacyId))));
+}
+function clSigned(x){ return (x.type === 'out' ? -1 : 1) * (Number(x.amount)||0); }
+function clBySource(){ const m = new Map(); clEntries().forEach(x=>{ const k = x.source || 'بدون مصدر'; m.set(k, (m.get(k)||0) + clSigned(x)); }); return m; }
+companyFundsTotal = function(){ return Math.round(clEntries().reduce((s, x)=> s + clSigned(x), 0) * 100) / 100; };
+
+function openCompanyLedger(filter){
+  if(clMigrate()) saveState();
+  const ov0 = document.getElementById('overlay-cl'); if(ov0) ov0.remove();
+  const total = companyFundsTotal(), by = clBySource();
+  const list = clEntries().slice().sort((a, b)=> new Date(b.date) - new Date(a.date)).filter(x=> !filter || (x.source||'بدون مصدر') === filter);
+  // الرصيد بعد كل حركة (بالترتيب الزمني)
+  const run = new Map(); let acc = 0;
+  clEntries().slice().sort((a, b)=> new Date(a.date) - new Date(b.date)).forEach(x=>{ acc += clSigned(x); run.set(x.id, acc); });
+  const maxAbs = Math.max(1, ...[...by.values()].map(Math.abs));
+  const ov = document.createElement('div'); ov.className = 'overlay show'; ov.id = 'overlay-cl'; ov.style.zIndex = 165;
+  ov.innerHTML = `<div class="modal" style="max-width:470px;"><button type="button" class="modal-close">×</button>
+    <h2>🏢 فلوس الشركة</h2>
+    <div class="cl-hero ${total < 0 ? 'neg' : ''}"><small>${total < 0 ? 'على الشركة لصالح العملا (سحبنا أكتر من فلوس الشركة)' : 'رصيد فلوس الشركة في الخزنة'}</small><b>${total < 0 ? '−' : ''}${fmtMoney(Math.abs(total))}</b></div>
+    <div class="cl-btns"><button type="button" class="btn btn-primary" data-in>➕ إضافة</button><button type="button" class="btn btn-gold" data-out>➖ سحب</button></div>
+    <div class="dp-q">من أين؟ ${filter ? `<small class="cl-clear" data-all>✕ ${escapeHtml(filter)} — اعرض الكل</small>` : '<small>(دوس على أي مصدر تشوف حركاته)</small>'}</div>
+    ${by.size ? [...by.entries()].sort((a, b)=> b[1] - a[1]).map(([k, v])=> `<div class="cl-src ${filter===k ? 'on' : ''}" data-src="${escapeHtml(k)}"><span>${escapeHtml(k)}</span><div class="cl-t"><div class="${v < 0 ? 'neg' : ''}" style="width:${(Math.abs(v)/maxAbs*100).toFixed(1)}%"></div></div><b class="${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : ''}${fmtMoney(Math.abs(v))}</b></div>`).join('') : '<div class="hint">لسه مفيش حركات — دوس ➕ إضافة</div>'}
+    <div class="dp-q">الهيستوري${filter ? ' — ' + escapeHtml(filter) : ''}</div>
+    ${list.length ? list.map(x=> `<div class="cl-row ${x.type}" data-id="${x.id}">
+      <div class="cl-ic">${x.type === 'out' ? '➖' : '➕'}</div>
+      <div class="cl-main"><b>${escapeHtml(x.source || '')}</b><small>${fmtDateTime(x.date)}${x.by ? ' · ' + escapeHtml(x.by) : ''}${x._sn != null ? ` · <span dir="ltr">#${x._sn}</span>` : ''}${x.note ? ' · ' + escapeHtml(x.note) : ''}</small></div>
+      <div class="cl-amt"><b>${x.type === 'out' ? '−' : '+'}${fmtMoney(x.amount)}</b><small>الرصيد ${fmtMoney(run.get(x.id)||0)}</small></div></div>`).join('') : '<div class="no-hist">مفيش حركات</div>'}
+    <div class="hint" style="margin-top:8px;">بتتحسب في معادلة الخزنة. السحب مسموح يكون أكتر من الرصيد — ساعتها الرصيد بيبقى بالسالب (يعني الشركة سحبت من فلوس العملا) ولما يدخل فلوس تاني بيتغطّى.</div>
+  </div>`;
+  const close = ()=>{ ov.remove(); const m = document.getElementById('overlay-mr'); if(m){ m.remove(); openMoneyReport(); } };
+  ov.querySelector('.modal-close').onclick = close;
+  ov.querySelector('[data-in]').onclick = ()=> clForm('in');
+  ov.querySelector('[data-out]').onclick = ()=> clForm('out');
+  ov.querySelectorAll('[data-src]').forEach(r=> r.onclick = ()=> openCompanyLedger(filter === r.dataset.src ? null : r.dataset.src));
+  const all = ov.querySelector('[data-all]'); if(all) all.onclick = ()=> openCompanyLedger(null);
+  ov.querySelectorAll('.cl-row').forEach(r=> r.onclick = ()=> clRowMenu(r.dataset.id, filter));
+  document.body.appendChild(ov);
+}
+function clForm(type, preset){
+  const by = clBySource(), names = [...new Set([...by.keys(), ...CL_SOURCES])];
+  const ov = document.createElement('div'); ov.className = 'overlay show'; ov.style.zIndex = 175;
+  ov.innerHTML = `<div class="modal" style="max-width:400px;"><button type="button" class="modal-close">×</button>
+    <h2>${type === 'out' ? '➖ سحب من فلوس الشركة' : '➕ إضافة لفلوس الشركة'}</h2>
+    <div class="field"><label>${type === 'out' ? 'من أنهي مصدر' : 'المصدر'}</label><input type="text" data-s list="cl-src-list" placeholder="أرباح / ضرايب / رأس مال…" value="${escapeHtml(preset && preset.source || '')}"><datalist id="cl-src-list">${names.map(n=> `<option value="${escapeHtml(n)}">`).join('')}</datalist>
+      <div class="cl-chips">${names.slice(0, 8).map(n=> `<button type="button" data-chip="${escapeHtml(n)}">${escapeHtml(n)}${by.has(n) ? ` <small>${fmtMoney(by.get(n))}</small>` : ''}</button>`).join('')}</div></div>
+    <div class="field"><label>المبلغ</label><input type="number" inputmode="decimal" data-a placeholder="0" value="${preset && preset.amount ? preset.amount : ''}"></div>
+    <div class="field"><label>التاريخ</label><input type="date" data-d value="${bdTodayStr()}"></div>
+    <div class="field"><label>${type === 'out' ? 'السبب' : 'ملحوظة'} (اختياري)</label><input type="text" data-n placeholder="${type === 'out' ? 'مثلاً: دفع ضرايب الربع التالت' : 'مثلاً: أرباح شهر نوفمبر'}" value="${escapeHtml(preset && preset.note || '')}"></div>
+    <div class="hint" data-w></div>
+    <div class="modal-actions"><button type="button" class="btn btn-primary btn-full" data-save>حفظ</button></div></div>`;
+  const q = s=> ov.querySelector(s);
+  const warn = ()=>{ if(type !== 'out'){ q('[data-w]').textContent = ''; return; } const a = parseFloat(q('[data-a]').value) || 0, tot = companyFundsTotal();
+    q('[data-w]').textContent = a > tot ? `⚠️ ده أكتر من فلوس الشركة (${fmtMoney(tot)}) — الرصيد هيبقى −${fmtMoney(a - tot)} (على الشركة لصالح العملا).` : ''; };
+  q('[data-a]').oninput = warn;
+  ov.querySelectorAll('[data-chip]').forEach(b=> b.onclick = ()=>{ q('[data-s]').value = b.dataset.chip; });
+  q('.modal-close').onclick = ()=> ov.remove();
+  q('[data-save]').onclick = async ()=>{
+    const source = q('[data-s]').value.trim(), amount = parseFloat(q('[data-a]').value), d = q('[data-d]').value;
+    if(!source){ showToast('اكتب المصدر'); return; } if(!(amount > 0)){ showToast('اكتب المبلغ'); return; }
+    const now = new Date(), date = d === bdTodayStr() ? now.toISOString() : new Date(d + 'T12:00:00').toISOString();
+    state.companyLedger = state.companyLedger || [];
+    const rec = { id: uid(), type, source, amount: Math.round(amount*100)/100, date, note: q('[data-n]').value.trim(), by: getDeviceUser() || '' };
+    if(preset && preset.fromSup) rec.fromSup = preset.fromSup;
+    state.companyLedger.push(rec);
+    ov.remove(); await saveState();
+    showToast(type === 'out' ? `➖ اتسجل سحب ${fmtMoney(amount)} من ${source} — حدّث رصيد البنك اللي خرجت منه` : `➕ اتضاف ${fmtMoney(amount)} لـ ${source}`);
+    if(document.getElementById('overlay-cl')) openCompanyLedger();
+    if(preset && preset.after) preset.after();
+  };
+  document.body.appendChild(ov); setTimeout(()=>{ (preset && preset.source ? q('[data-a]') : q('[data-s]')).focus(); warn(); }, 50);
+}
+async function clRowMenu(id, filter){
+  const x = (state.companyLedger||[]).find(z=> z.id===id); if(!x) return;
+  const del = await v2Confirm(`${x.type === 'out' ? '➖ سحب' : '➕ إضافة'} ${fmtMoney(x.amount)} — ${x.source}\n${fmtDateTime(x.date)}${x.note ? '\n' + x.note : ''}\n\nتمسح الحركة دي؟`, 'امسحها', 'رجوع');
+  if(!del) return;
+  state.companyLedger = (state.companyLedger||[]).filter(z=> z.id !== id);
+  await saveState(); openCompanyLedger(filter);
+}
+// "فلوس الشركة" في تقرير الفلوس: إجمالي + المصادر + زرار يفتح الحساب
+mrRenderFunds = function(){
+  const el = document.getElementById('mr-cf'); if(!el) return;
+  if(clMigrate()) saveState();
+  const total = companyFundsTotal(), by = [...clBySource().entries()].sort((a, b)=> b[1] - a[1]);
+  el.innerHTML = `<div class="mr-fund tot" onclick="openCompanyLedger()" style="cursor:pointer"><span>${total < 0 ? 'على الشركة لصالح العملا' : 'الرصيد'}</span><b style="color:${total < 0 ? 'var(--rose)' : 'inherit'}">${total < 0 ? '−' : ''}${fmtMoney(Math.abs(total))}</b><em>▸</em></div>`
+    + by.map(([k, v])=> `<div class="mr-fund" onclick="openCompanyLedger('${escapeHtml(k).replace(/'/g, "\\'")}')"><span>${escapeHtml(k)}</span><b>${v < 0 ? '−' : ''}${fmtMoney(Math.abs(v))}</b><em>▸</em></div>`).join('')
+    + (by.length ? '' : '<div class="hint">مثلاً: أرباح أو ضرايب متشالة — بتتحسب في المعادلة عشان ما تطلعش فرق.</div>');
+  const btn = el.parentElement.querySelector('.btn.btn-ghost.btn-sm'); if(btn){ btn.textContent = '🏢 افتح حساب فلوس الشركة (إضافة / سحب / هيستوري)'; btn.onclick = ()=> openCompanyLedger(); }
+};
+
+// 💸 سحب نسبة الإشراف: الفلوس دي راحت فين؟
+{ const _ws = withdrawSupervision; withdrawSupervision = async function(){
+  const s = supervisionEarnings(); if(!(s.balance > 0)) return;
+  const toCompany = await v2Confirm(`💸 رصيد الإشراف ${fmtMoney(s.balance)}\n\nالفلوس دي راحت فين؟`, '🏢 فضلت في البنك ← انقلها لفلوس الشركة (أرباح)', '💸 خرجت من البنك (سحبتها / صرفتها)');
+  if(!toCompany){ await _ws(); showToast('💸 اتسجل السحب — متنساش تحدّث رصيد البنك اللي خرجت منه'); return; }
+  const v = await appPrompt(`المبلغ اللي يتنقل لفلوس الشركة (الرصيد كله: ${fmtMoney(s.balance)})`, String(s.balance));
+  if(v === null) return;
+  const amount = parseFloat(v); if(!(amount > 0)){ showToast('اكتب مبلغ صحيح'); return; }
+  const now = new Date().toISOString(), wid = uid();
+  state.supervisionWithdrawals = state.supervisionWithdrawals || [];
+  state.supervisionWithdrawals.push({ id: wid, date: now, amount: Math.round(amount*100)/100, by: getDeviceUser() || '', note: 'اتنقلت لفلوس الشركة (أرباح إشراف)', toCompany: true });
+  state.companyLedger = state.companyLedger || [];
+  const rec = { id: uid(), type: 'in', source: 'أرباح إشراف', amount: Math.round(amount*100)/100, date: now, note: 'من سحب نسبة الإشراف', by: getDeviceUser() || '', fromSup: wid };
+  state.companyLedger.push(rec);
+  await saveState(); try{ renderSupervision(); renderHomeSupervision(); }catch(e){}
+  showToast(`🏢 ${fmtMoney(amount)} اتنقلوا لفلوس الشركة — المعادلة زي ما هي`);
+}; }
 </script>
 </body>
 </html>
