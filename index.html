@@ -799,6 +799,25 @@ input[type="number"]{-moz-appearance:textfield;}
 .notif-tabs button{ border:1.5px solid var(--line,#E7D9DD); background:#fff; border-radius:12px; padding:8px 6px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--charcoal); }
 .notif-tabs button.on{ background:var(--charcoal); color:#fff; border-color:var(--charcoal); }
 .msg-row{ border-inline-start:3px solid var(--gold,#D59663); }
+.mr .mr-hero{ background:var(--charcoal); color:#fff; border-radius:16px; padding:12px 14px; margin:8px 0 10px; }
+.mr-hero small{ opacity:.8; font-size:12px; } .mr-big{ font-size:26px; font-weight:900; color:var(--gold); margin:2px 0 4px; }
+.mr-r{ display:flex; justify-content:space-between; gap:8px; font-size:12.5px; margin-top:3px; } .mr-r .ok{ color:#8FD19E; } .mr-r .bad{ color:#F4A6BE; }
+.mr-card{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:11px 12px; margin-bottom:10px; }
+.mr-t{ font-weight:900; font-size:14px; display:flex; align-items:center; gap:6px; margin-bottom:8px; } .mr-t small{ font-weight:600; color:var(--muted); font-size:11px; margin-inline-start:auto; cursor:pointer; }
+.mr-stack{ display:flex; height:20px; border-radius:10px; overflow:hidden; background:var(--line); } .mr-stack div{ height:100%; }
+.mr-leg{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; margin-top:6px; } .mr-leg i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:4px; }
+.mr-heads{ display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); padding-inline-start:90px; padding-inline-end:80px; margin-bottom:2px; }
+.mr-v{ font-size:11.5px; font-weight:900; text-align:left; direction:ltr; } .mr-v.pos{ color:var(--sage, #6E8B74); } .mr-v.neg{ color:var(--rose); }
+.mr-row{ display:grid; grid-template-columns:84px 1fr 74px; gap:6px; align-items:center; margin:5px 0; cursor:pointer; } .mr-row b{ font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mr-axis{ position:relative; height:22px; } .mr-axis::before{ content:""; position:absolute; top:-4px; bottom:-4px; left:50%; width:1.5px; background:var(--charcoal); opacity:.35; }
+.mr-bar{ position:absolute; top:3px; height:16px; border-radius:8px; font-size:10.5px; font-weight:900; color:#fff; display:flex; align-items:center; padding:0 6px; white-space:nowrap; }
+.mr-bar.pos{ right:50%; background:var(--sage, #6E8B74); } .mr-bar.neg{ left:50%; background:var(--rose); justify-content:flex-end; }
+.mr-flow{ background:var(--blush); border-radius:12px; padding:9px 10px; font-size:12.5px; line-height:1.85; margin-top:8px; }
+.mr-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .mr-tiles div{ background:var(--blush); border-radius:12px; padding:8px 10px; cursor:pointer; } .mr-tiles b{ display:block; font-size:15px; } .mr-tiles span{ font-size:11px; color:var(--muted); }
+.mr-bank{ display:grid; grid-template-columns:120px 1fr 86px; gap:6px; align-items:center; font-size:12px; margin:5px 0; } .mr-bank b{ text-align:left; font-size:12px; }
+.mr-t2{ height:10px; background:var(--line); border-radius:5px; overflow:hidden; } .mr-t2 div{ height:100%; background:var(--gold); }
+.mr-fund{ display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px dashed var(--line); cursor:pointer; font-size:13px; } .mr-fund span{ flex:1; } .mr-fund small{ display:block; font-size:10.5px; color:var(--muted); } .mr-fund em{ font-style:normal; opacity:.5; font-size:12px; } .mr-fund.tot{ font-weight:900; border-bottom:0; cursor:default; }
+.mr-eq{ font-size:12.5px; line-height:2; } .mr-eq div{ display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); } .mr-eq .tot{ font-weight:900; border-bottom:0; }
 .calx-card{ background:var(--white,#fff); border:1.5px solid var(--border,#E6DED2); border-radius:16px; padding:12px; margin-bottom:12px; }
 .calx-month{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; } .calx-month b{ font-size:16px; }
 .calx-grid .cal-cell{ aspect-ratio:auto; min-height:46px; justify-content:flex-start; padding-top:5px; overflow:hidden; }
@@ -1455,6 +1474,7 @@ table.wr-kpis b{color:var(--charcoal);}
       <button class="btn btn-primary" onclick="openAddExpense()">+ مصروف</button>
       <button class="btn btn-gold" onclick="openAddIncome()">+ قبض</button>
       <button class="btn btn-ghost" onclick="openSafe()">🏦 الخزنة</button>
+      <button class="btn btn-ghost" onclick="openMoneyReport()">📊 تقرير الفلوس</button>
     </div>
   </div>
 
@@ -4026,6 +4046,7 @@ function describeRecord(r, key, parent){
     case 'payments': return ['money', `🧾 دفعة عميل في كشف حساب — ${money(r.amount)}`];
     case 'quickEstimates': return ['projects', `🧮 تسعير: ${r.name||''}`];
     case 'calEvents': return ['tasks', `📅 في الكالندر: ${r.title||''}${r.project ? ' — '+r.project : ''} (${r.from||''}${r.to && r.to!==r.from ? ' ← '+r.to : ''})`];
+    case 'companyFunds': return ['money', `🏢 فلوس الشركة: ${r.name||''} — ${money(r.amount)}`];
     case 'paymentReminders': return ['money', `⏰ تذكير دفعة ${r.personName||''}${r.amount ? ' — '+money(r.amount) : ''}`];
     case 'boardTasks': return ['tasks', `🗒️ مهمة: ${r.text||''}${r.done ? ' ✅' : ''}`];
     case 'socialMedia': return ['tasks', `📱 سوشيال ميديا: ${r.text||r.title||''}`];
@@ -15786,6 +15807,7 @@ function renderSafe(){
     <table class="wr-t">
       <tr><td>فلوس العملاء اللي لسه ما اتصرفتش (الفاضل بعد الإشراف)</td><td class="v">${fmtMoney(eq.clientMoney)}</td></tr>
       <tr><td>+ رصيد الإشراف اللي لسه ما اتسحبش</td><td class="v">${fmtMoney(eq.sup)}</td></tr>
+      ${eq.company ? `<tr><td>+ فلوس الشركة (ضرايب، أرباح…)</td><td class="v">${fmtMoney(eq.company)}</td></tr>` : ''}
       <tr><td><b>= المفروض يكون في الخزنة</b></td><td class="v"><b>${fmtMoney(eq.expected)}</b></td></tr>
       <tr><td><b>اللي في الخزنة فعلاً</b></td><td class="v"><b>${fmtMoney(eq.actual)}</b></td></tr>
     </table>
@@ -17845,6 +17867,140 @@ function msgAdd(text){
     : '<div class="no-hist">لسه مفيش رسائل</div>');
   const c = document.getElementById('msg-clear'); if(c) c.onclick = ()=>{ try{ localStorage.removeItem(MSG_KEY); }catch(e){} renderNotifs(); };
 }; }
+</script>
+<script>
+/* =====================================================================================
+   📊 تقرير الفلوس (من الحسابات): الخزنة فيها كام والمفروض كام · الفلوس دي بتاعة مين ·
+   المشاريع مين ليه ومين عليه · علينا ولينا · الفلوس فين · فلوس الشركة · المعادلة
+   state.companyFunds = [{ id, name, amount, updatedAt, by }] — فلوس الشركة اللي ملهاش علاقة بعميل
+   ===================================================================================== */
+function companyFundsTotal(){ return (state.companyFunds||[]).reduce((s, f)=> s + (Number(f.amount)||0), 0); }
+{ const _se = safeEquation; safeEquation = function(){
+  const eq = _se(); eq.company = companyFundsTotal();
+  eq.expected = Math.round((eq.expected + eq.company)*100)/100; eq.diff = Math.round((eq.actual - eq.expected)*100)/100; return eq;
+}; }
+function mrWeekDue(){
+  const today = new Date(), out = []; let amount = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(today); d.setDate(d.getDate() + i); const ds = todayStrFrom(d);
+    try{ getPaymentRemindersForDate(ds).forEach(r=>{ out.push(r.personName); amount += Number(r.amount)||0; }); }catch(e){}
+    try{ (state.calEvents||[]).filter(e=> e.kind==='pay' && e.from===ds).forEach(e=> out.push(e.title)); }catch(e){}
+    try{ (state.projects||[]).filter(p=> !p.archived).forEach(p=> installmentsStatus(p).forEach(x=>{ if(x.dueDate===ds && x.left>0){ out.push('قسط ' + p.name); } })); }catch(e){}
+  }
+  return { n: out.length, amount, names: out };
+}
+function openMoneyReport(){
+  const eq = safeEquation();
+  const projs = eq.clients.map(c=> ({ p: c.p, v: Math.round(c.left) })).filter(x=> Math.abs(x.v) >= 1).sort((a, b)=> b.v - a.v);
+  const pos = projs.filter(x=> x.v > 0), neg = projs.filter(x=> x.v < 0);
+  const posSum = pos.reduce((s, x)=> s + x.v, 0), negSum = -neg.reduce((s, x)=> s + x.v, 0);
+  const maxAbs = Math.max(1, ...projs.map(x=> Math.abs(x.v)));
+  const debts = computeDebts();
+  const owe = debts.workerContractDebts.reduce((s, d)=> s + d.remaining, 0) + debts.supplierDebts.reduce((s, d)=> s + d.remaining, 0);
+  const due = mrWeekDue();
+  const accs = (state.safeAccounts||[]).slice().sort((a, b)=> (Number(b.balance)||0) - (Number(a.balance)||0));
+  const accMax = Math.max(1, ...accs.map(a=> Number(a.balance)||0));
+  const f = n=> fmtMoney(Math.round(n));
+  const diffAbs = Math.abs(eq.diff), ok = diffAbs < 1;
+  // شريط "بتاعة مين" (الأجزاء الموجبة بس)
+  const parts = [ { v: eq.clientMoney, c: 'var(--sage, #6E8B74)', t: 'صافي فلوس العملا' }, { v: eq.sup, c: 'var(--gold)', t: 'نسبة إشرافنا' }, { v: eq.company, c: 'var(--charcoal)', t: 'فلوس الشركة' } ];
+  if(eq.diff > 0) parts.push({ v: eq.diff, c: 'var(--rose)', t: 'مش معروف مصدرها' });
+  const partSum = parts.reduce((s, x)=> s + Math.max(0, x.v), 0) || 1;
+  const names = list=> list.slice(0, 3).map(x=> escapeHtml(x.p.name)).join(' و') + (list.length > 3 ? ` و${list.length - 3} كمان` : '');
+  const ov = document.createElement('div'); ov.className = 'overlay show'; ov.id = 'overlay-mr';
+  ov.innerHTML = `<div class="modal mr" style="max-width:480px;"><button type="button" class="modal-close">×</button>
+    <h2>📊 تقرير الفلوس</h2>
+    <div class="mr-hero">
+      <small>الفلوس اللي معانا دلوقتي (البنوك + المحفظة + الكاش)</small>
+      <div class="mr-big">${f(eq.actual)}</div>
+      <div class="mr-r"><span>المفروض يكون (حسب الحسابات)</span><b>${f(eq.expected)}</b></div>
+      <div class="mr-r"><span>الفرق</span><b class="${ok ? 'ok' : 'bad'}">${ok ? '✅ متطابقين' : (eq.diff > 0 ? `زيادة ${f(diffAbs)} — فيه حاجة ما اتسجلتش` : `ناقص ${f(diffAbs)} — فيه حاجة ما اتسجلتش`)}</b></div>
+    </div>
+
+    <div class="mr-card"><div class="mr-t">💼 الفلوس دي بتاعة مين؟</div>
+      <div class="mr-stack">${parts.filter(x=> x.v > 0).map(x=> `<div style="width:${(x.v/partSum*100).toFixed(1)}%;background:${x.c}"></div>`).join('')}</div>
+      <div class="mr-leg">${parts.map(x=> `<span><i style="background:${x.c}"></i>${x.t} <b>${f(x.v)}</b></span>`).join('')}</div>
+      ${eq.diff < -0.5 ? `<div class="hint" style="color:var(--rose)">⚠️ الخزنة ناقصة ${f(diffAbs)} عن المفروض.</div>` : ''}
+    </div>
+
+    <div class="mr-card"><div class="mr-t">🏗️ المشاريع: مين ليه ومين عليه</div>
+      ${projs.length ? `<div class="mr-heads"><span>🟢 ليه معانا</span><span>عليه 🔴</span></div>
+      ${projs.map(x=> `<div class="mr-row" onclick="document.getElementById('overlay-mr').remove(); openProjectDashboard('${x.p.id}')"><b>${escapeHtml(x.p.name)}</b><div class="mr-axis"><div class="mr-bar ${x.v > 0 ? 'pos' : 'neg'}" style="width:${Math.max(3, Math.abs(x.v)/maxAbs*48).toFixed(1)}%"></div></div><span class="mr-v ${x.v > 0 ? 'pos' : 'neg'}">${x.v > 0 ? '+' : '−'}${Math.round(Math.abs(x.v)).toLocaleString('en-US')}</span></div>`).join('')}
+      <div class="mr-flow">🟢 معانا من عملا: <b>${f(posSum)}</b><br>🔴 صارفين على عملا من جيبنا: <b>${f(negSum)}</b>
+        ${neg.length && pos.length ? `<br>↪️ يعني <b>${names(neg)}</b> شغالين دلوقتي بفلوس <b>${names(pos)}</b> — ولو العملا الموجبين طلبوا فلوسهم، الصافي اللي يغطيهم <b>${f(posSum - negSum)}</b>.` : ''}
+        ${!neg.length && pos.length ? '<br>✅ مفيش مشروع صارفين عليه من جيبنا.' : ''}</div>` : '<div class="no-hist">لسه مفيش أرقام للمشاريع</div>'}
+    </div>
+
+    <div class="mr-card"><div class="mr-t">⚖️ علينا ولينا</div>
+      <div class="mr-tiles">
+        <div onclick="document.getElementById('overlay-mr').remove(); openDebtsModal()"><b style="color:var(--rose)">${f(owe)}</b><span>علينا لعمال وموردين (باقي مقاولات) ▸</span></div>
+        <div><b style="color:var(--sage, #6E8B74)">${f(negSum)}</b><span>لينا عند عملا (مشاريع بالسالب)</span></div>
+        <div onclick="document.getElementById('overlay-mr').remove(); openSupervision()"><b style="color:var(--gold)">${f(eq.sup)}</b><span>رصيد إشرافنا اللي لسه ما اتسحبش ▸</span></div>
+        <div onclick="document.getElementById('overlay-mr').remove(); calSel = null; switchView('weekcal')"><b>${due.n}${due.amount ? ' · ' + f(due.amount) : ''}</b><span>دفعات مستحقة الأسبوع ده ▸</span></div>
+        <div onclick="document.getElementById('overlay-mr').remove(); openDebtsModal()"><b>${debts.unpaidWorkerDays.length}</b><span>يوم شغل عمال لسه ما اتدفعش ▸</span></div>
+      </div>
+    </div>
+
+    <div class="mr-card"><div class="mr-t">🏦 الفلوس فين؟ <small onclick="document.getElementById('overlay-mr').remove(); openSafe()">✏️ حدّث الأرصدة</small></div>
+      ${accs.map(a=> `<div class="mr-bank"><span>${a.icon || '🏦'} ${escapeHtml(a.name)}</span><div class="mr-t2"><div style="width:${Math.max(0, (Number(a.balance)||0)/accMax*100).toFixed(1)}%"></div></div><b>${f(Number(a.balance)||0)}</b></div>`).join('') || '<div class="no-hist">لسه ما اتكتبتش أرصدة</div>'}
+    </div>
+
+    <div class="mr-card"><div class="mr-t">🏢 فلوس الشركة <small>(ملهاش علاقة بعميل: ضرايب، أرباح…)</small></div>
+      <div id="mr-cf"></div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="mrFundEdit()">+ ضيف</button>
+    </div>
+
+    <div class="mr-card"><div class="mr-t">🧮 المعادلة</div>
+      <div class="mr-eq">
+        <div><span>فلوس العملا اللي معانا</span><b>+ ${f(posSum)}</b></div>
+        <div><span>اللي صارفينه على عملا من جيبنا</span><b>− ${f(negSum)}</b></div>
+        <div><span>رصيد الإشراف</span><b>+ ${f(eq.sup)}</b></div>
+        <div><span>فلوس الشركة</span><b>+ ${f(eq.company)}</b></div>
+        <div class="tot"><span>المفروض في الخزنة</span><b>${f(eq.expected)}</b></div>
+        <div><span>اللي في الخزنة فعلاً</span><b>${f(eq.actual)}</b></div>
+        <div class="tot" style="color:${ok ? 'var(--sage, #6E8B74)' : 'var(--rose)'}"><span>الفرق</span><b>${ok ? '✅ 0' : (eq.diff > 0 ? '+ ' : '− ') + f(diffAbs)}</b></div>
+      </div>
+      <div class="hint">لو فيه فرق: غالباً مصروف أو قبض ما اتسجلش، أو رصيد بنك محتاج يتحدّث، أو فلوس للشركة ما اتكتبتش هنا.</div>
+    </div>
+  </div>`;
+  ov.querySelector('.modal-close').onclick = ()=> ov.remove();
+  document.body.appendChild(ov);
+  mrRenderFunds();
+}
+function mrRenderFunds(){
+  const el = document.getElementById('mr-cf'); if(!el) return;
+  const list = state.companyFunds || [];
+  el.innerHTML = list.length ? list.map(x=> `<div class="mr-fund" onclick="mrFundEdit('${x.id}')"><span>${escapeHtml(x.name)}${x.updatedAt ? `<small>${fmtDateTime(x.updatedAt)}${x.by ? ' · ' + escapeHtml(x.by) : ''}</small>` : ''}</span><b>${fmtMoney(Number(x.amount)||0)}</b><em>✏️</em></div>`).join('')
+    + `<div class="mr-fund tot"><span>الإجمالي</span><b>${fmtMoney(companyFundsTotal())}</b></div>`
+    : '<div class="hint">مثلاً: "ضرايب متشالة" أو "أرباح الشركة" — بتتحسب في المعادلة عشان ما تطلعش فرق.</div>';
+}
+function mrFundEdit(id){
+  const x = id ? (state.companyFunds||[]).find(z=> z.id===id) : null;
+  const ov = document.createElement('div'); ov.className = 'overlay show'; ov.style.zIndex = 170;
+  ov.innerHTML = `<div class="modal" style="max-width:380px;"><button type="button" class="modal-close">×</button><h2>🏢 ${x ? 'تعديل' : 'فلوس للشركة'}</h2>
+    <div class="field"><label>الاسم</label><input type="text" data-n placeholder="مثلاً: ضرايب متشالة" value="${escapeHtml(x ? x.name : '')}"></div>
+    <div class="field"><label>المبلغ</label><input type="number" inputmode="decimal" data-a placeholder="0" value="${x ? (Number(x.amount)||0) : ''}"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-primary btn-full" data-s>حفظ</button></div>
+    ${x ? '<div class="modal-actions"><button type="button" class="btn btn-ghost btn-full" data-d style="color:var(--rose)">مسح</button></div>' : ''}</div>`;
+  const q = s=> ov.querySelector(s);
+  q('.modal-close').onclick = ()=> ov.remove();
+  q('[data-s]').onclick = async ()=>{
+    const name = q('[data-n]').value.trim(), amount = parseFloat(q('[data-a]').value);
+    if(!name){ showToast('اكتب الاسم'); return; } if(isNaN(amount)){ showToast('اكتب المبلغ'); return; }
+    state.companyFunds = state.companyFunds || [];
+    const rec = { name, amount, updatedAt: new Date().toISOString(), by: getDeviceUser() || '' };
+    if(x) Object.assign(x, rec); else state.companyFunds.push({ id: uid(), ...rec });
+    ov.remove(); await saveState();
+    const m = document.getElementById('overlay-mr'); if(m){ m.remove(); openMoneyReport(); }
+    showToast('🏢 اتحفظت فلوس الشركة');
+  };
+  const d = q('[data-d]'); if(d) d.onclick = async ()=>{
+    if(!(await v2Confirm('تمسح "' + x.name + '"؟', 'امسح', 'لا'))) return;
+    state.companyFunds = (state.companyFunds||[]).filter(z=> z.id !== x.id); ov.remove(); await saveState();
+    const m = document.getElementById('overlay-mr'); if(m){ m.remove(); openMoneyReport(); }
+  };
+  document.body.appendChild(ov);
+}
 </script>
 </body>
 </html>
