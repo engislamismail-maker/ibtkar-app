@@ -15791,7 +15791,8 @@ async function deleteSupervisionWithdrawal(id){
    ===================================================================================== */
 const SAFE_DEFAULT = [['🏦','بنك العربي الأفريقي — حساب ١'],['🏦','بنك العربي الأفريقي — حساب ٢'],['🏦','التجاري وفا'],['📱','محفظة فودافون كاش'],['💵','الكاش']];
 { const _n6 = normalizeState; normalizeState = function(){ _n6();
-  if(!Array.isArray(state.safeAccounts) || !state.safeAccounts.length) state.safeAccounts = SAFE_DEFAULT.map(([icon,name])=>({ id: uid(), icon, name, balance: 0, updatedAt: null, history: [] }));
+  // الحسابات الافتراضية بتتعمل بعد أول مزامنة بس (safeDedupeBoot) — عشان كل جهاز جديد ما يعملهاش مكررة
+  if(!Array.isArray(state.safeAccounts)) state.safeAccounts = [];
   state.safeAccounts.forEach(a=>{ a.history = a.history || []; });
 }; }
 function safeTotal(){ return (state.safeAccounts||[]).reduce((s,a)=> s + (Number(a.balance)||0), 0); }
@@ -18137,6 +18138,46 @@ mrRenderFunds = function(){
   state.companyLedger.push(rec);
   await saveState(); try{ renderSupervision(); renderHomeSupervision(); }catch(e){}
   showToast(`🏢 ${fmtMoney(amount)} اتنقلوا لفلوس الشركة — المعادلة زي ما هي`);
+}; }
+</script>
+<script>
+/* =====================================================================================
+   🏦 حسابات الخزنة المكررة: كل موبايل اتثبّت جديد كان بيعمل الـ ٥ حسابات الافتراضية قبل ما
+   يوصله اللي على السيرفر، فبقوا مكررين (أصفار). دلوقتي الافتراضي بيتعمل بس بعد المزامنة،
+   والمكرر الفاضي (رصيده صفر ومفيش هيستوري) بيتشال مرة واحدة على جهاز الأدمن.
+   ===================================================================================== */
+function safeDedupe(){
+  const accs = state.safeAccounts || []; if(accs.length < 2) return 0;
+  const norm = s=> String(s||'').replace(/\s+/g,' ').trim();
+  const groups = new Map(); accs.forEach(a=>{ const k = norm(a.name); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(a); });
+  const drop = new Set();
+  groups.forEach(list=>{
+    if(list.length < 2) return;
+    const score = a=> (Number(a.balance) ? 4 : 0) + ((a.history||[]).length ? 2 : 0) + (a.updatedAt ? 1 : 0);
+    const keep = list.slice().sort((a, b)=> score(b) - score(a))[0];
+    list.forEach(a=>{ if(a !== keep && !Number(a.balance) && !(a.history||[]).length) drop.add(a.id); });
+  });
+  if(!drop.size) return 0;
+  state.safeAccounts = accs.filter(a=> !drop.has(a.id));
+  return drop.size;
+}
+(function safeDedupeBoot(){ let tries = 0; const t = setInterval(async ()=>{
+  if(++tries > 120){ clearInterval(t); return; }
+  if(typeof fbReady === 'undefined' || !fbReady || !state) return; clearInterval(t);
+  if(!(state.safeAccounts||[]).length){ state.safeAccounts = SAFE_DEFAULT.map(([icon,name])=>({ id: uid(), icon, name, balance: 0, updatedAt: null, history: [] })); await saveState(); return; }
+  if(!v3IsAdmin()) return;
+  const n = safeDedupe(); if(n){ v3AuthUntil = Date.now() + 4000; await saveState(); try{ renderEverything(); }catch(e){} showToast(`🏦 اتشال ${n} حساب خزنة مكرر (فاضي)`); }
+}, 2000); })();
+
+// 💼 رصيد الإشراف بالسالب = اتسحب أكتر من اللي اتحسب (غالباً سحب متسجل مرتين)
+{ const _rs = renderSupervision; renderSupervision = function(){
+  _rs();
+  const s = supervisionEarnings(); if(!(s.balance < -0.5)) return;
+  const body = document.getElementById('sv-body'); if(!body) return;
+  const btn = body.querySelector('button[onclick="withdrawSupervision()"]');
+  const note = document.createElement('div'); note.className = 'step-warn'; note.style.marginTop = '10px';
+  note.innerHTML = `⚠️ الرصيد بالسالب (${fmtMoney(s.balance)}): اللي اتسجل إنه اتسحب أكتر من اللي اتحسب.<br>غالباً <b>سحب اتسجل مرتين</b> — مثلاً سحب اتعمل قبل ما تكتب "نسبة إشراف اتسحبت قبل كده" في الرصيد الافتتاحي للمشاريع. امسح السحب المكرر من "السحوبات" تحت (✕) والرصيد يتظبط.`;
+  if(btn) btn.after(note); else body.prepend(note);
 }; }
 </script>
 </body>
