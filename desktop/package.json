@@ -18,7 +18,7 @@
     "appId": "com.ibtkar.app",
     "productName": "Ibtkar",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "www/**/*"],
+    "files": ["main.js", "preload.js", "www/**/*"],
     "win": { "target": "nsis", "icon": "build/icon.png" },
     "nsis": {
       "oneClick": true,

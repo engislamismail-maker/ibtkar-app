@@ -826,6 +826,57 @@ input[type="number"]{-moz-appearance:textfield;}
 .cl-row{ display:flex; gap:8px; align-items:center; padding:8px 6px; border-bottom:1px dashed var(--line); cursor:pointer; } .cl-ic{ font-size:15px; } .cl-main{ flex:1; min-width:0; } .cl-main b{ display:block; font-size:13px; } .cl-main small{ font-size:11px; color:var(--muted); }
 .cl-amt{ text-align:left; } .cl-amt b{ display:block; font-size:13px; } .cl-amt small{ font-size:10.5px; color:var(--muted); } .cl-row.in .cl-amt b{ color:var(--sage, #6E8B74); } .cl-row.out .cl-amt b{ color:var(--rose); }
 .cl-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .cl-chips button{ border:1px solid var(--line); background:#fff; border-radius:16px; padding:3px 10px; font:inherit; font-size:12px; cursor:pointer; } .cl-chips small{ color:var(--muted); }
+/* 🖥️ نسخة الكمبيوتر */
+body.desk{ background:var(--cream,#F5F1EC); }
+body.desk .wrap{ max-width:none; margin:0 250px 0 0; padding:20px 26px 30px; }
+body.desk .bottom-nav{ position:fixed; top:0; bottom:0; right:0; left:auto; width:250px; height:auto; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px; padding:18px 14px; overflow-y:auto; border-top:0; border-radius:0; box-shadow:none; }
+body.desk .bottom-nav .nav-btn{ flex:none; flex-direction:row; justify-content:flex-start; gap:10px; width:100%; min-width:0; padding:9px 12px; border-radius:12px; font-size:14.5px; font-weight:700; text-align:start; position:relative; }
+body.desk .bottom-nav .nav-btn .nav-icon{ margin:0; }
+body.desk .bottom-nav .nav-btn.active{ background:var(--gold,#D59663); color:var(--charcoal,#2E2A2C); }
+body.desk .bottom-nav .nav-badge{ position:static; margin-inline-start:auto; }
+body.desk #draft-banner{ margin-right:250px; }
+body.desk #settings-fab{ display:none; }
+.dk-logo{ display:flex; align-items:center; gap:10px; padding:4px 6px 16px; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,.08); color:#fff; }
+.dk-m{ width:42px; height:42px; border-radius:12px; background:var(--gold,#D59663); color:var(--charcoal,#2E2A2C); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:19px; }
+.dk-logo b{ font-size:18px; } .dk-logo small{ display:block; font-size:10.5px; opacity:.6; }
+.dk-sep{ font-size:11px; color:rgba(255,255,255,.45); padding:10px 12px 2px; font-weight:700; }
+.dk-me{ margin-top:auto; display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.07); border-radius:14px; padding:10px; color:#fff; font-size:13px; }
+.dk-av{ width:36px; height:36px; border-radius:50%; background:var(--rose,#C2547A); display:flex; align-items:center; justify-content:center; font-weight:900; } .dk-me small{ display:block; font-size:11px; opacity:.65; }
+#view-dash{ display:flex; flex-direction:column; gap:14px; }
+.dk-top{ display:flex; align-items:center; gap:10px; } .dk-top h1{ font-size:25px; margin:0; } .dk-top .sub{ font-size:13px; color:var(--muted); }
+.dk-search{ width:320px; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font:inherit; font-size:13px; background:#fff; }
+.dk-ic{ width:42px; height:42px; border-radius:12px; border:1px solid var(--line); background:#fff; position:relative; cursor:pointer; font-size:16px; } .dk-ic span{ position:absolute; top:-6px; left:-6px; background:var(--rose); color:#fff; font-size:10px; border-radius:9px; padding:0 5px; font-weight:900; }
+.dk-kpis{ display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+.dk-k{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:13px 15px; cursor:pointer; transition:transform .12s; } .dk-k:hover{ transform:translateY(-2px); }
+.dk-k .t{ font-size:12.5px; color:var(--muted); font-weight:700; } .dk-k b{ display:block; font-size:23px; font-weight:900; margin:6px 0 2px; font-variant-numeric:tabular-nums; } .dk-k small{ font-size:11.5px; color:var(--muted); }
+.dk-k.dark{ background:var(--charcoal); border-color:var(--charcoal); } .dk-k.dark .t{ color:#D8CFCB; } .dk-k.dark b{ color:var(--gold); } .dk-k.dark small{ color:#F4A6BE; }
+.dk-k .ok, .dk-card .ok{ color:var(--sage,#6E8B74); } .dk-k .bad, .dk-card .bad{ color:var(--rose); }
+.dk-row{ display:grid; gap:12px; } .dk-row.r1{ grid-template-columns:1.35fr 1.1fr 1fr; } .dk-row.r2{ grid-template-columns:repeat(4,1fr); }
+.dk-card{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:13px 15px; display:flex; flex-direction:column; min-height:300px; max-height:420px; }
+.dk-ch{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:10px; } .dk-ch b{ font-size:15px; font-weight:900; } .dk-ch small{ font-size:11.5px; color:var(--muted); } .dk-ch a{ margin-inline-start:auto; font-size:12px; color:var(--rose); font-weight:700; cursor:pointer; }
+.dk-chart{ width:100%; flex:1; } .dk-leg{ display:flex; gap:14px; justify-content:center; font-size:11.5px; color:var(--muted); } .dk-leg s{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-inline-end:5px; text-decoration:none; vertical-align:middle; }
+.dk-scroll{ overflow-y:auto; flex:1; min-height:0; }
+.dk-ow{ display:grid; grid-template-columns:110px 1fr 78px; gap:8px; align-items:center; margin:5px 0; font-size:12.5px; cursor:pointer; } .dk-ow b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dk-ax{ position:relative; height:16px; } .dk-ax:before{ content:""; position:absolute; left:50%; top:-5px; bottom:-5px; width:1.5px; background:var(--charcoal); opacity:.3; }
+.dk-bar{ position:absolute; top:2px; height:12px; border-radius:6px; } .dk-bar.p{ right:50%; background:var(--sage,#6E8B74); } .dk-bar.n{ left:50%; background:var(--rose); }
+.dk-ov{ font-weight:900; font-size:12px; direction:ltr; text-align:left; } .dk-ov.p{ color:var(--sage,#6E8B74); } .dk-ov.n{ color:var(--rose); }
+.dk-note{ background:var(--blush); border-radius:12px; padding:8px 10px; font-size:12px; line-height:1.8; margin-top:8px; }
+.dk-t{ width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; } .dk-t th{ background:var(--charcoal); color:#fff; padding:7px 8px; text-align:right; font-weight:700; } .dk-t th:first-child{ border-radius:0 10px 0 0; } .dk-t th:last-child{ border-radius:10px 0 0 0; }
+.dk-t td{ padding:7px 8px; border-bottom:1px solid var(--line); } .dk-t tr:nth-child(even) td{ background:#FBF6F7; } .dk-t tr{ cursor:pointer; } .dk-t tr:hover td{ background:var(--blush); }
+.dk-t .sn{ direction:ltr; font-weight:900; color:var(--deep-rose,#9C3F60); white-space:nowrap; } .dk-t .amt{ font-weight:900; direction:ltr; text-align:left; white-space:nowrap; }
+.tg{ font-size:10.5px; border-radius:8px; padding:0 7px; font-weight:700; } .tg.e{ background:#F8E1E9; color:#9C3F60; } .tg.i{ background:#E3ECE5; color:#4C6B53; }
+.dk-mini{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px; } .dk-mini div{ background:var(--blush); border-radius:12px; padding:7px; text-align:center; } .dk-mini b{ display:block; font-size:20px; } .dk-mini small{ font-size:11px; color:var(--muted); }
+.dk-li{ display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px dashed var(--line); font-size:13px; } .dk-li .m{ flex:1; min-width:0; } .dk-li .m b{ display:block; } .dk-li .m small{ color:var(--muted); font-size:11.5px; } .dk-li .v{ font-weight:900; }
+.dk-d{ width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; flex:none; }
+.dk-warn{ border-radius:12px; padding:9px 11px; font-size:12.5px; font-weight:700; margin-bottom:7px; cursor:pointer; } .dk-warn.r{ background:#F8E1E9; color:#9C3F60; } .dk-warn.g{ background:#FBEFE3; color:#8A5A2B; } .dk-warn.s{ background:#E3ECE5; color:#4C6B53; }
+.dk-pj{ border:1px solid var(--line); border-radius:12px; padding:7px 9px; margin-bottom:6px; cursor:pointer; } .dk-pj:hover{ background:var(--blush); }
+.dk-pj .h{ display:flex; align-items:center; gap:6px; font-size:13px; } .dk-pj .h small{ color:var(--muted); font-size:11px; } .dk-pj .bal{ margin-inline-start:auto; font-weight:900; font-size:12px; direction:ltr; }
+.dk-pj .dot{ width:9px; height:9px; border-radius:50%; background:#3FA35B; box-shadow:0 0 0 3px rgba(63,163,91,.18); flex:none; }
+.dk-pj .st{ display:flex; align-items:center; gap:8px; margin:5px 0 3px; } .dk-pj .stg{ font-size:11px; color:var(--muted); background:var(--cream); border:1px dashed #CBBFC3; border-radius:8px; padding:1px 8px; white-space:nowrap; }
+.dk-pj .br{ flex:1; height:7px; border-radius:4px; background:repeating-linear-gradient(90deg,#E7D9DD 0 8px,#F3ECEE 8px 14px); } .dk-pj .f{ display:flex; justify-content:space-between; gap:8px; font-size:10.8px; color:var(--muted); }
+.dk-more{ text-align:center; font-size:11.5px; color:var(--rose); font-weight:700; cursor:pointer; margin-top:4px; }
+@media (max-width:1250px){ .dk-kpis{ grid-template-columns:repeat(3,1fr); } .dk-row.r1{ grid-template-columns:1fr 1fr; } .dk-row.r2{ grid-template-columns:1fr 1fr; } }
+
 .calx-card{ background:var(--white,#fff); border:1.5px solid var(--border,#E6DED2); border-radius:16px; padding:12px; margin-bottom:12px; }
 .calx-month{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; } .calx-month b{ font-size:16px; }
 .calx-grid .cal-cell{ aspect-ratio:auto; min-height:46px; justify-content:flex-start; padding-top:5px; overflow:hidden; }
@@ -18179,6 +18230,169 @@ function safeDedupe(){
   note.innerHTML = `⚠️ الرصيد بالسالب (${fmtMoney(s.balance)}): اللي اتسجل إنه اتسحب أكتر من اللي اتحسب.<br>غالباً <b>سحب اتسجل مرتين</b> — مثلاً سحب اتعمل قبل ما تكتب "نسبة إشراف اتسحبت قبل كده" في الرصيد الافتتاحي للمشاريع. امسح السحب المكرر من "السحوبات" تحت (✕) والرصيد يتظبط.`;
   if(btn) btn.after(note); else body.prepend(note);
 }; }
+</script>
+<script>
+/* =====================================================================================
+   🖥️ نسخة الكمبيوتر: قايمة جانبية + "لوحة التحكم" أول صفحة (ملخص الشركة في شاشة واحدة)
+   + 💾 نسخة احتياطية يومية في فولدر "IBTKAR Backups" على سطح المكتب (مرة واحدة في اليوم)
+   بتشتغل بس جوّه برنامج الويندوز (window.IbtkarDesktop) — الموبايل زي ما هو.
+   ===================================================================================== */
+const IS_DESK = !!(window.IbtkarDesktop && window.IbtkarDesktop.isDesktop) || /[?&]desk=1/.test(location.search);
+if(IS_DESK){
+  document.body.classList.add('desk');
+  // القايمة الجانبية = نفس زراير الشريط اللي تحت + لوحة التحكم + التقارير
+  (function deskNav(){
+    const nav = document.querySelector('.bottom-nav'); if(!nav) return;
+    nav.insertAdjacentHTML('afterbegin', `<div class="dk-logo"><div class="dk-m">IB</div><div><b>IBTKAR</b><small>Architecture Development</small></div></div>
+      <button class="nav-btn" id="nav-dash" onclick="switchView('dash')"><span class="nav-icon">📊</span><span>لوحة التحكم</span></button>`);
+    const pm = document.getElementById('nav-pricing'); if(pm) pm.insertAdjacentHTML('beforebegin', '<div class="dk-sep">الشغل</div>');
+    nav.insertAdjacentHTML('beforeend', `<div class="dk-sep">التقارير</div>
+      <button class="nav-btn" onclick="openMoneyReport()"><span class="nav-icon">🧭</span><span>تقرير الفلوس</span></button>
+      <button class="nav-btn" onclick="openCompanyLedger()"><span class="nav-icon">🏢</span><span>فلوس الشركة</span></button>
+      <button class="nav-btn" onclick="openSafe()"><span class="nav-icon">🏦</span><span>الخزنة</span></button>
+      <button class="nav-btn" onclick="openSettingsMenu()"><span class="nav-icon">⚙️</span><span>الإعدادات</span></button>
+      <div class="dk-me" id="dk-me"></div>`);
+    const view = document.createElement('div'); view.id = 'view-dash'; view.className = 'view'; view.style.display = 'none';
+    const home = document.getElementById('view-home'); home.parentNode.insertBefore(view, home);
+  })();
+  { const _sv = switchView; switchView = function(view){
+    const dash = document.getElementById('view-dash');
+    if(view === 'dash'){
+      document.querySelectorAll('.view').forEach(v=> v.style.display = 'none');
+      dash.style.display = ''; currentView = 'dash';
+      document.querySelectorAll('.bottom-nav .nav-btn').forEach(b=> b.classList.remove('active'));
+      document.getElementById('nav-dash').classList.add('active');
+      window.scrollTo(0, 0); renderDash(); return;
+    }
+    if(dash) dash.style.display = 'none';
+    const nd = document.getElementById('nav-dash'); if(nd) nd.classList.remove('active');
+    return _sv(view);
+  }; }
+  { const _re = renderEverything; renderEverything = function(){ _re(); try{ if(currentView === 'dash') renderDash(); deskMe(); }catch(e){ console.error('dash', e); } }; }
+  // أول ما البرنامج يفتح: لوحة التحكم
+  (function deskStart(){ const t = setInterval(()=>{ if(typeof state !== 'undefined' && state && state.projects && document.getElementById('app-lock-screen').style.display === 'none'){ clearInterval(t); switchView('dash'); } }, 400); })();
+}
+function deskMe(){
+  const el = document.getElementById('dk-me'); if(!el) return;
+  const me = getDeviceUser() || '—', on = typeof v3Conn !== 'undefined' ? v3Conn : true;
+  el.innerHTML = `<div class="dk-av">${escapeHtml(me.slice(0, 2))}</div><div><b>${escapeHtml(me)}</b><small>${v3IsAdmin() ? 'أدمن 👑 · ' : ''}${on ? '✅ متصل بالسيرفر' : '⚠️ مش متصل'}</small></div>`;
+}
+const dkMoney = n=> Math.round(Number(n)||0).toLocaleString('en-US');
+function dkMonthKey(d){ const t = new Date(d); return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2, '0'); }
+function renderDash(){
+  const el = document.getElementById('view-dash'); if(!el || !state) return;
+  const eq = safeEquation(), sup = supervisionEarnings(), comp = companyFundsTotal();
+  const now = new Date(), mk = dkMonthKey(now);
+  const exps = state.expenses||[], incs = state.income||[];
+  const mExp = exps.filter(e=> dkMonthKey(e.date) === mk), mInc = incs.filter(e=> dkMonthKey(e.date) === mk);
+  const sum = l=> l.reduce((s, e)=> s + (Number(e.amount)||0), 0);
+  const bySrc = [...clBySource().entries()].sort((a, b)=> b[1] - a[1]).slice(0, 2).map(([k, v])=> `${escapeHtml(k)} ${dkMoney(v)}`).join(' · ');
+  const posSum = eq.clients.filter(c=> c.left > 0).reduce((s, c)=> s + c.left, 0);
+  // ٦ شهور
+  const months = []; for(let i=5;i>=0;i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ k: dkMonthKey(d), n: d.toLocaleDateString('ar-EG', { month: 'long' }) }); }
+  const pctOf = name=>{ const p = (state.projects||[]).find(x=> projectMatchesName(x, name)); return p ? (Number(ensureClientStatement(p).adminPercent)||0) : 0; };
+  months.forEach(m=>{ m.inc = sum(incs.filter(e=> dkMonthKey(e.date) === m.k)); m.exp = sum(exps.filter(e=> dkMonthKey(e.date) === m.k)); m.sup = exps.filter(e=> dkMonthKey(e.date) === m.k).reduce((s, e)=> s + (Number(e.amount)||0) * pctOf(e.project) / 100, 0); });
+  const mMax = Math.max(1, ...months.map(m=> Math.max(m.inc, m.exp)));
+  const W = 560, H = 200, X0 = 44, Y0 = 170, bw = 22, gap = (W - X0) / 6;
+  const y = v=> Y0 - v / mMax * 150;
+  const chart = `<svg viewBox="0 0 ${W} 205" class="dk-chart">
+    ${[0, .5, 1].map(f=> `<line x1="${X0}" x2="${W-4}" y1="${Y0 - f*150}" y2="${Y0 - f*150}" stroke="#E7D9DD"/><text x="${X0-6}" y="${Y0 - f*150 + 4}" font-size="10" fill="#6B6467" text-anchor="end">${dkMoney(mMax*f/1000)}k</text>`).join('')}
+    ${months.map((m, i)=>{ const cx = X0 + gap*i + gap/2; return `<rect x="${cx - bw - 2}" y="${y(m.inc)}" width="${bw}" height="${Y0 - y(m.inc)}" rx="5" fill="#6E8B74"><title>مقبوض ${dkMoney(m.inc)}</title></rect><rect x="${cx + 2}" y="${y(m.exp)}" width="${bw}" height="${Y0 - y(m.exp)}" rx="5" fill="#C2547A"><title>مصروف ${dkMoney(m.exp)}</title></rect><text x="${cx}" y="${Y0 + 18}" font-size="11" text-anchor="middle" fill="#2E2A2C">${m.n}</text>`; }).join('')}
+    <polyline points="${months.map((m, i)=> `${X0 + gap*i + gap/2},${y(m.sup)}`).join(' ')}" fill="none" stroke="#D59663" stroke-width="3" stroke-linecap="round"/>
+    ${months.map((m, i)=> `<circle cx="${X0 + gap*i + gap/2}" cy="${y(m.sup)}" r="4" fill="#D59663"><title>إشراف ${dkMoney(m.sup)}</title></circle>`).join('')}</svg>`;
+  // مين ليه ومين عليه
+  const projs = eq.clients.map(c=> ({ p: c.p, v: Math.round(c.left) })).filter(x=> Math.abs(x.v) >= 1).sort((a, b)=> b.v - a.v);
+  const maxAbs = Math.max(1, ...projs.map(x=> Math.abs(x.v)));
+  const pos = projs.filter(x=> x.v > 0), neg = projs.filter(x=> x.v < 0);
+  const nm = l=> l.slice(0, 2).map(x=> escapeHtml(x.p.name)).join(' و') + (l.length > 2 ? ` و${l.length - 2} كمان` : '');
+  // آخر العمليات
+  const ops = [...exps.map(e=> ({ e, k: 'expense' })), ...incs.map(e=> ({ e, k: 'income' }))].sort((a, b)=> recordTime(b.e) - recordTime(a.e)).slice(0, 7);
+  // النهارده
+  const today = calToday(), items = calItems(today), work = items.filter(i=> i.kind === 'work'), dueToday = items.filter(i=> i.kind === 'pay').length;
+  const workProjects = new Set(work.map(i=> (i.sub||'').split('·')[0].trim()).filter(Boolean));
+  // مستحق الأسبوع
+  const due = []; for(let i=0;i<7;i++){ const d = new Date(); d.setDate(d.getDate() + i); const ds = todayStrFrom(d); calItems(ds).filter(x=> x.kind === 'pay').forEach(x=> due.push({ ...x, when: i === 0 ? 'النهارده' : AR_WEEKDAY_NAMES[d.getDay()] })); }
+  const debts = computeDebts(); const owe = debts.workerContractDebts.reduce((s, d)=> s + d.remaining, 0) + debts.supplierDebts.reduce((s, d)=> s + d.remaining, 0);
+  // محتاج انتباهك
+  const att = [];
+  const reqs = v3Pending(); if(reqs.length && v3IsAdmin()) att.push(['r', `🛑 ${reqs.length} طلب مسح مستنيين موافقتك`, 'openDeleteRequests()']);
+  if(Math.abs(eq.diff) >= 1) att.push(['g', `⚠️ المعادلة: الخزنة ${eq.diff > 0 ? 'زيادة' : 'ناقصة'} ${dkMoney(Math.abs(eq.diff))} عن المفروض`, 'openMoneyReport()']);
+  if(sup.balance < -0.5) att.push(['r', `💼 رصيد الإشراف بالسالب (${dkMoney(sup.balance)}) — غالباً سحب متسجل مرتين`, 'openSupervision()']);
+  if(debts.unpaidWorkerDays.length) att.push(['g', `⏰ ${debts.unpaidWorkerDays.length} يوم شغل عمال لسه ما اتدفعش`, 'openDebtsModal()']);
+  const bk = window.__deskBackup; att.push(bk && bk.ok ? ['s', `💾 نسخة النهارده على سطح المكتب ${bk.already ? 'موجودة' : 'اتعملت'}`, 'deskOpenBackups()'] : (IS_DESK && window.IbtkarDesktop && window.IbtkarDesktop.saveDailyBackup ? ['g', '💾 نسخة النهارده على سطح المكتب لسه بتتعمل…', 'deskOpenBackups()'] : null));
+  if(typeof usageWarn !== 'undefined' && usageWarn) att.push(['g', `📊 Firebase: ${Math.round(usageWarn.p*100)}٪ من الحد الشهري`, 'openUsage()']);
+  if(!att.filter(Boolean).some(a=> a[0] !== 's')) att.push(['s', '✅ مفيش حاجة محتاجة انتباهك', '']);
+  // المشاريع الشغالة
+  const active = (state.projects||[]).filter(p=> !p.archived && getWorkStatus(p) === 'active');
+  const lastAct = p=>{ let t = 0; [...exps, ...incs].forEach(e=>{ if(projectMatchesName(p, e.project)){ const x = recordTime(e).getTime(); if(x > t) t = x; } }); (state.workers||[]).forEach(w=> (w.logs||[]).forEach(l=>{ if(projectMatchesName(p, l.project)){ const x = new Date(l.date + 'T12:00:00').getTime(); if(x > t) t = x; } })); return t; };
+  const ago = t=>{ if(!t) return 'لسه مفيش'; const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? 'النهارده' : d === 1 ? 'امبارح' : `من ${d} أيام`; };
+  const greet = now.getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
+  el.innerHTML = `
+  <div class="dk-top">
+    <div><h1>${greet} يا ${escapeHtml(getDeviceUser() || '')} 👋</h1><div class="sub">${now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} — ده ملخص الشركة النهارده</div></div>
+    <div style="flex:1"></div>
+    <input class="dk-search" placeholder="🔍 دوّر على مشروع، عامل، عملية أو #رقم…" onkeydown="if(event.key==='Enter'){ const q = this.value; switchView('accounts'); const s = document.getElementById('expenseSearchInput'); if(s){ s.value = q; renderExpenses(); } }">
+    <button class="btn btn-primary" onclick="switchView('accounts'); openAddExpense()">+ مصروف</button>
+    <button class="btn btn-gold" onclick="switchView('accounts'); openAddIncome()">+ قبض</button>
+    <button class="dk-ic" onclick="openNotifs()">🔔${typeof feedUnread === 'function' && feedUnread().length ? `<span>${feedUnread().length}</span>` : ''}</button>
+  </div>
+  <div class="dk-kpis">
+    <div class="dk-k dark" onclick="openSafeBreakdown ? openSafeBreakdown() : openSafe()"><div class="t">🏦 الخزنة (بنوك + محفظة + كاش)</div><b>${dkMoney(eq.actual)}</b><small>${Math.abs(eq.diff) < 1 ? '✅ المعادلة متطابقة' : `المعادلة: ${eq.diff > 0 ? 'زيادة' : 'ناقص'} ${dkMoney(Math.abs(eq.diff))} ⚠️`} · دوسة = البنوك ▸</small></div>
+    <div class="dk-k" onclick="openMoneyReport()"><div class="t">🟢 فلوس عملا معانا</div><b class="ok">${dkMoney(posSum)}</b><small>صافي بعد اللي علينا: ${dkMoney(eq.clientMoney)}</small></div>
+    <div class="dk-k" onclick="openSupervision()"><div class="t">💼 رصيد الإشراف</div><b class="${sup.balance < 0 ? 'bad' : ''}">${dkMoney(sup.balance)}</b><small>الشهر ده: ${dkMoney(sup.month)}</small></div>
+    <div class="dk-k" onclick="openCompanyLedger()"><div class="t">🏢 فلوس الشركة</div><b class="${comp < 0 ? 'bad' : ''}">${dkMoney(comp)}</b><small>${bySrc || 'لسه مفيش حركات'}</small></div>
+    <div class="dk-k" onclick="switchView('accounts')"><div class="t">➖ مصروف الشهر</div><b class="bad">${dkMoney(sum(mExp))}</b><small>${mExp.length} عملية</small></div>
+    <div class="dk-k" onclick="switchView('accounts')"><div class="t">➕ مقبوض الشهر</div><b class="ok">${dkMoney(sum(mInc))}</b><small>${mInc.length} عملية</small></div>
+  </div>
+  <div class="dk-row r1">
+    <div class="dk-card"><div class="dk-ch"><b>📈 حركة الفلوس — آخر ٦ شهور</b><small>مقبوض ومصروف ونسبة الإشراف</small><a onclick="openMoneyReport()">تقرير الفلوس ←</a></div>${chart}
+      <div class="dk-leg"><span><s style="background:#6E8B74"></s>مقبوض</span><span><s style="background:#C2547A"></s>مصروف</span><span><s style="background:#D59663"></s>نسبة الإشراف</span></div></div>
+    <div class="dk-card"><div class="dk-ch"><b>🏗️ المشاريع: مين ليه ومين عليه</b><small>🟢 ليه معانا · 🔴 صارفين عليه من جيبنا</small></div>
+      <div class="dk-scroll">${projs.map(x=> `<div class="dk-ow" onclick="openProjectDashboard('${x.p.id}')"><b>${escapeHtml(x.p.name)}</b><div class="dk-ax"><div class="dk-bar ${x.v > 0 ? 'p' : 'n'}" style="width:${Math.max(2, Math.abs(x.v)/maxAbs*48).toFixed(1)}%"></div></div><span class="dk-ov ${x.v > 0 ? 'p' : 'n'}">${x.v > 0 ? '+' : '−'}${dkMoney(Math.abs(x.v))}</span></div>`).join('') || '<div class="no-hist">لسه مفيش أرقام</div>'}</div>
+      ${neg.length && pos.length ? `<div class="dk-note">↪️ <b>${nm(neg)}</b> شغالين بفلوس <b>${nm(pos)}</b> — الصافي اللي يغطي العملا الموجبين: <b>${dkMoney(eq.clientMoney)}</b></div>` : ''}</div>
+    <div class="dk-card"><div class="dk-ch"><b>🧾 آخر العمليات</b><small>بالرقم المسلسل — دوسة = الإيصال</small><a onclick="switchView('accounts')">كل الحسابات ←</a></div>
+      <table class="dk-t"><tr><th>#</th><th>البيان</th><th>مين</th><th>المبلغ</th></tr>
+      ${ops.map(({ e, k })=> `<tr onclick="pdTxnReceipt('${e.id}','${k}')"><td class="sn">${e._sn != null ? '#' + e._sn : ''}</td><td>${escapeHtml((e.description || e.method || (k === 'income' ? 'قبض' : 'مصروف')).slice(0, 26))} — ${escapeHtml(projLabel(e.project) || '')} <span class="tg ${k === 'income' ? 'i' : 'e'}">${k === 'income' ? 'قبض' : 'مصروف'}</span></td><td>${escapeHtml(e.by || '')}</td><td class="amt ${k === 'income' ? 'ok' : 'bad'}">${k === 'income' ? '+' : '−'}${dkMoney(e.amount)}</td></tr>`).join('')}</table></div>
+  </div>
+  <div class="dk-row r2">
+    <div class="dk-card"><div class="dk-ch"><b>👷 شغل النهارده</b><small>من الكالندر وأيام العمال</small><a onclick="calSel = null; switchView('weekcal')">الكالندر ←</a></div>
+      <div class="dk-mini"><div><b>${work.length}</b><small>في المواقع</small></div><div><b class="${dueToday ? 'bad' : ''}">${dueToday}</b><small>مستحق النهارده</small></div><div><b>${workProjects.size}</b><small>مشاريع شغالة</small></div></div>
+      <div class="dk-scroll">${items.filter(i=> i.kind === 'work' || i.kind === 'meet').slice(0, 6).map(i=> `<div class="dk-li"><div class="dk-d" style="background:${i.color}">${i.ic}</div><div class="m"><b>${escapeHtml(i.title)}</b><small>${escapeHtml(i.sub || '')}</small></div></div>`).join('') || '<div class="no-hist">مفيش حد متسجل النهارده</div>'}</div></div>
+    <div class="dk-card"><div class="dk-ch"><b>💳 مستحق الأسبوع ده</b><small>دفعات لناس + أقساط عملا</small></div>
+      <div class="dk-scroll">${due.slice(0, 5).map(x=> `<div class="dk-li"><div class="dk-d" style="background:${x.ic === '💳' ? 'var(--sage, #6E8B74)' : 'var(--rose)'}">${x.ic === '💳' ? '⬇' : '⬆'}</div><div class="m"><b>${escapeHtml(x.title)}</b><small>${x.when}${x.sub ? ' · ' + escapeHtml(x.sub) : ''}</small></div></div>`).join('') || '<div class="no-hist">مفيش دفعات الأسبوع ده</div>'}
+      <div class="dk-li" onclick="openDebtsModal()" style="cursor:pointer"><div class="dk-d" style="background:var(--charcoal)">⚖</div><div class="m"><b>علينا لعمال وموردين</b><small>باقي المقاولات ▸</small></div><span class="v">${dkMoney(owe)}</span></div></div></div>
+    <div class="dk-card"><div class="dk-ch"><b>🔔 محتاج انتباهك</b></div>
+      ${att.filter(Boolean).map(a=> `<div class="dk-warn ${a[0]}" ${a[2] ? `onclick="${a[2]}"` : ''}>${a[1]}</div>`).join('')}</div>
+    <div class="dk-card"><div class="dk-ch"><b>🏗️ المشاريع الشغالة</b><small>اللي عليها 🟢 — في أنهي مرحلة</small><a onclick="switchView('projects')">كل المشاريع ←</a></div>
+      <div class="dk-scroll">${active.slice(0, 6).map(p=>{ const m = projectMoney(p), t = lastAct(p), stale = t && Date.now() - t > 7*864e5;
+        return `<div class="dk-pj" onclick="openProjectDashboard('${p.id}')"><div class="h"><span class="dot"></span><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.client || '')}</small><span class="bal ${m.left >= 0 ? 'ok' : 'bad'}">${m.left >= 0 ? '+' : '−'}${dkMoney(Math.abs(m.left))}</span></div>
+          <div class="st"><span class="stg">⏳ المرحلة — هنحددها مع بعض</span><div class="br"></div></div>
+          <div class="f"><span>👷 ${work.filter(i=> projectMatchesName(p, (i.sub||'').replace('📍','').split('·')[0].trim())).map(i=> escapeHtml(i.title)).slice(0, 2).join('، ') || 'مفيش حد النهارده'}</span><span class="${stale ? 'bad' : ''}">🕒 آخر حركة: ${ago(t)}</span></div></div>`; }).join('') || '<div class="no-hist">مفيش مشاريع عليها 🟢</div>'}
+      ${active.length > 6 ? `<div class="dk-more" onclick="switchView('projects')">+ ${active.length - 6} مشروع كمان</div>` : ''}</div></div>
+  </div>`;
+}
+
+/* 💾 نسخة يومية على سطح المكتب: أول ما البرنامج يفتح ويتزامن — مرة واحدة في اليوم */
+async function deskDailyBackup(){
+  if(!(window.IbtkarDesktop && window.IbtkarDesktop.saveDailyBackup)) return;
+  const day = bdTodayStr();
+  try{
+    const json = JSON.stringify({ app: 'IBTKAR', kind: 'daily-desktop-backup', day, at: new Date().toISOString(), by: getDeviceUser() || '', state });
+    const r = await window.IbtkarDesktop.saveDailyBackup(json, day);
+    window.__deskBackup = r;
+    if(r && r.ok && !r.already) showToast('💾 اتعملت نسخة النهارده في فولدر "IBTKAR Backups" على سطح المكتب');
+    if(r && !r.ok) showToast('⚠️ مقدرتش أعمل نسخة على سطح المكتب: ' + (r.error || ''));
+    if(currentView === 'dash') renderDash();
+  }catch(e){ console.error('desk backup', e); }
+}
+async function deskOpenBackups(){ try{ await window.IbtkarDesktop.openBackupFolder(); }catch(e){ showToast('الفولدر: سطح المكتب ← IBTKAR Backups'); } }
+if(IS_DESK){
+  // بعد أول مزامنة كاملة (البيانات كلها وصلت) — وبعدين لو البرنامج فضل مفتوح ليوم جديد
+  (function(){ let t0 = setInterval(()=>{ if(typeof fbReady !== 'undefined' && fbReady && state && state.projects){ clearInterval(t0); setTimeout(deskDailyBackup, 4000); } }, 1500); })();
+  setInterval(()=>{ if(typeof fbReady !== 'undefined' && fbReady && (!window.__deskBackup || !String(window.__deskBackup.path||'').includes(bdTodayStr()))) deskDailyBackup(); }, 30 * 60 * 1000);
+  // في شاشة النسخ الاحتياطية: زرار يفتح الفولدر
+  { const _ob = openBackupModal; openBackupModal = function(){ _ob(); if(!document.getElementById('dk-bk-btn')){ const a = document.getElementById('rc-btn') || document.getElementById('autobk-list'); if(a) a.insertAdjacentHTML('beforebegin', '<button type="button" class="btn btn-ghost btn-sm" id="dk-bk-btn" style="margin:4px 0 8px;" onclick="deskOpenBackups()">💾 افتح فولدر النسخ اليومية على سطح المكتب</button>'); } }; }
+}
 </script>
 </body>
 </html>
