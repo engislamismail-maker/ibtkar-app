@@ -877,6 +877,16 @@ body.desk #settings-fab{ display:none; }
 .dk-more{ text-align:center; font-size:11.5px; color:var(--rose); font-weight:700; cursor:pointer; margin-top:4px; }
 @media (max-width:1250px){ .dk-kpis{ grid-template-columns:repeat(3,1fr); } .dk-row.r1{ grid-template-columns:1fr 1fr; } .dk-row.r2{ grid-template-columns:1fr 1fr; } }
 
+#ver-block{ position:fixed; inset:0; z-index:2147483000; background:rgba(46,42,44,.92); display:flex; align-items:center; justify-content:center; padding:20px; direction:rtl; }
+#ver-block .vb-card{ background:#fff; border-radius:22px; padding:26px 22px; max-width:420px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+#ver-block .vb-ic{ width:64px; height:64px; margin:0 auto 10px; border-radius:18px; background:var(--gold,#D59663); display:flex; align-items:center; justify-content:center; font-size:32px; }
+#ver-block h2{ margin:4px 0 8px; font-size:22px; color:var(--charcoal,#2E2A2C); }
+#ver-block p{ font-size:14px; line-height:1.9; color:#555; margin:0 0 12px; }
+#ver-block .vb-v{ background:#F8E1E9; color:#9C3F60; border-radius:12px; padding:8px; font-size:13px; margin-bottom:14px; }
+#ver-block .vb-b{ display:block; width:100%; border:0; border-radius:14px; padding:13px; margin-bottom:8px; font:inherit; font-size:16px; font-weight:900; background:var(--charcoal,#2E2A2C); color:#fff; cursor:pointer; }
+#ver-block .vb-b.alt{ background:var(--gold,#D59663); color:var(--charcoal,#2E2A2C); }
+#ver-block small{ display:block; font-size:12px; color:#888; line-height:1.7; margin-top:4px; }
+
 .calx-card{ background:var(--white,#fff); border:1.5px solid var(--border,#E6DED2); border-radius:16px; padding:12px; margin-bottom:12px; }
 .calx-month{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; } .calx-month b{ font-size:16px; }
 .calx-grid .cal-cell{ aspect-ratio:auto; min-height:46px; justify-content:flex-start; padding-top:5px; overflow:hidden; }
@@ -18390,6 +18400,48 @@ if(IS_DESK){
   // في شاشة النسخ الاحتياطية: زرار يفتح الفولدر
   { const _ob = openBackupModal; openBackupModal = function(){ _ob(); if(!document.getElementById('dk-bk-btn')){ const a = document.getElementById('rc-btn') || document.getElementById('autobk-list'); if(a) a.insertAdjacentHTML('beforebegin', '<button type="button" class="btn btn-ghost btn-sm" id="dk-bk-btn" style="margin:4px 0 8px;" onclick="deskOpenBackups()">💾 افتح فولدر النسخ اليومية على سطح المكتب</button>'); } }; }
 }
+</script>
+<script>
+/* =====================================================================================
+   🔄 لازم الكل يبقى على نفس النسخة: كل نسخة ليها رقم (APP_BUILD). أول ما جهاز يفتح بنسخة
+   أحدث بيكتب رقمها على السيرفر، وأي جهاز تاني فاتح بنسخة أقدم بتظهرله شاشة "لازم تعمل
+   أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
+   ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
+   ===================================================================================== */
+const APP_BUILD = 2026120801;
+const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
+const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-latest/ibtkar.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-latest/ibtkar-setup.exe' };
+let verServerBuild = 0;
+function verOpen(url){ try{ if(window.IbtkarNative && IbtkarNative.openExternal){ IbtkarNative.openExternal(url); return; } }catch(e){} window.open(url, '_blank'); }
+function verShowBlock(latest){
+  if(document.getElementById('ver-block')) return;
+  const isDesk = !!window.IbtkarDesktop, isPhone = !!window.IbtkarNative && !isDesk;
+  const el = document.createElement('div'); el.id = 'ver-block';
+  el.innerHTML = `<div class="vb-card">
+    <div class="vb-ic">🔄</div>
+    <h2>لازم تعمل أبديت</h2>
+    <p>فيه نسخة أحدث من البرنامج اتسطّبت على جهاز تاني.<br>علشان الحسابات تفضل مظبوطة على كل الأجهزة، نزّل النسخة الجديدة الأول وبعدين كمّل.</p>
+    <div class="vb-v">نسختك: <b>${APP_BUILD}</b> · آخر نسخة: <b>${latest}</b></div>
+    ${isDesk ? `<button class="vb-b" onclick="verOpen(UPD_URL.exe)">💻 نزّل نسخة الكمبيوتر</button>`
+      : isPhone ? `<button class="vb-b" onclick="verOpen(UPD_URL.apk)">📱 نزّل نسخة الموبايل</button>`
+      : `<button class="vb-b" onclick="verOpen(UPD_URL.apk)">📱 الموبايل</button><button class="vb-b alt" onclick="verOpen(UPD_URL.exe)">💻 الكمبيوتر</button>`}
+    <small>بعد التنزيل سطّب الملف فوق النسخة القديمة — بياناتك مش هتتمسح، كلها على السيرفر.</small>
+  </div>`;
+  document.body.appendChild(el);
+}
+function verCheck(server){
+  verServerBuild = Number(server) || 0;
+  if(verServerBuild > APP_BUILD) verShowBlock(verServerBuild);
+  else { const b = document.getElementById('ver-block'); if(b) b.remove(); }
+}
+(function verBoot(){ let tries = 0; const t = setInterval(()=>{
+  if(++tries > 300){ clearInterval(t); return; }
+  if(typeof fbReady === 'undefined' || !fbReady || typeof fbDB === 'undefined' || !fbDB) return; clearInterval(t);
+  const ref = fbDB.ref(MINBUILD_REF);
+  // النسخة الأحدث بتعلّي الرقم على السيرفر (عمره ما بينزل)
+  ref.transaction(cur=> (Number(cur)||0) < APP_BUILD ? APP_BUILD : undefined).catch(()=>{});
+  ref.on('value', snap=> verCheck(snap.val()));
+}, 1000); })();
 </script>
 </body>
 </html>
