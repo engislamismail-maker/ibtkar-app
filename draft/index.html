@@ -887,6 +887,116 @@ body.desk #settings-fab{ display:none; }
 #ver-block .vb-b.alt{ background:var(--gold,#D59663); color:var(--charcoal,#2E2A2C); }
 #ver-block small{ display:block; font-size:12px; color:#888; line-height:1.7; margin-top:4px; }
 
+/* 📐 المكتب الفني والعقود */
+.pd-group.g5{ --pdg:#7A6A9B; }
+.of-ov{ position:fixed; inset:0; z-index:140; background:rgba(46,42,44,.55); display:none; }
+.of-ov.show{ display:flex; justify-content:center; }
+.of-panel{ background:var(--cream,#F5F1EC); width:100%; max-width:1180px; height:100%; display:flex; flex-direction:column; box-shadow:0 0 40px rgba(0,0,0,.25); }
+.of-head{ display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--charcoal,#2E2A2C); color:#fff; }
+.of-ttl{ flex:1; min-width:0; } .of-ttl b{ display:block; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .of-ttl small{ font-size:11.5px; opacity:.7; }
+.of-x, .of-back{ background:rgba(255,255,255,.12); color:#fff; border:0; width:36px; height:36px; border-radius:10px; font-size:17px; cursor:pointer; flex:none; font-family:inherit; }
+.of-dlg .of-x{ position:absolute; top:10px; left:10px; background:var(--blush,#F8EEF0); color:var(--charcoal); width:32px; height:32px; }
+.of-tabs{ display:flex; gap:6px; overflow-x:auto; padding:8px 10px; background:#fff; border-bottom:1px solid var(--line,#E7D9DD); scrollbar-width:none; flex:none; }
+.of-tabs button{ flex:none; border:1px solid var(--line,#E7D9DD); background:#fff; border-radius:20px; padding:6px 12px; font:inherit; font-size:13px; font-weight:700; color:var(--charcoal); cursor:pointer; white-space:nowrap; }
+.of-tabs button.on{ background:var(--gold,#D59663); border-color:var(--gold,#D59663); }
+.of-body{ flex:1; overflow-y:auto; padding:12px 12px 40px; display:flex; flex-direction:column; gap:10px; }
+.of-body > *, .of-dlg-box > *, #of-dlg-b > *{ flex-shrink:0; }
+#of-dlg-b{ display:flex; flex-direction:column; gap:10px; }
+.of-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; } .of-bar.end{ justify-content:flex-end; margin-top:6px; }
+.of-bar > b{ font-size:15.5px; } .of-bar select, .of-bar input[type=date]{ padding:6px 8px; border-radius:9px; border:1px solid var(--border); font:inherit; font-size:13px; background:#fff; }
+.of-del{ color:var(--rose) !important; }
+.of-name{ font:inherit; font-size:16px; font-weight:900; border:1px dashed transparent; background:transparent; padding:4px 6px; border-radius:8px; min-width:0; flex:1 1 160px; }
+.of-name:hover, .of-name:focus{ border-color:var(--border); background:#fff; outline:none; }
+.of-card{ background:#fff; border:1px solid var(--line,#E7D9DD); border-inline-start:4px solid var(--line,#E7D9DD); border-radius:14px; padding:10px 12px; cursor:pointer; display:flex; flex-direction:column; gap:5px; }
+.of-card:hover{ background:#FFFCFA; } .of-card.ok{ border-inline-start-color:var(--green,#6E8B74); } .of-card.bad{ border-inline-start-color:var(--rose); } .of-card.warn{ border-inline-start-color:var(--gold); } .of-card.dim{ opacity:.6; }
+.of-card-h{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .of-card-h b{ font-size:14.5px; }
+.of-card-row{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12.5px; color:#555; } .of-card small{ font-size:11px; color:var(--muted); }
+.of-tag{ font-size:11px; font-weight:700; border-radius:8px; padding:1px 8px; background:#EFE8E3; color:#6B5E55; white-space:nowrap; }
+.of-tag.g{ background:#E3ECE5; color:#4C6B53; } .of-tag.r{ background:#F8E1E9; color:#9C3F60; }
+.of-empty{ text-align:center; padding:34px 16px; background:#fff; border:1.5px dashed var(--border); border-radius:16px; color:var(--muted); }
+.of-empty > div{ font-size:34px; } .of-empty p{ margin:6px 0 12px; font-size:13.5px; }
+.of-scroll{ overflow-x:auto; background:#fff; border:1px solid var(--line,#E7D9DD); border-radius:12px; -webkit-overflow-scrolling:touch; }
+.of-t{ width:100%; border-collapse:collapse; font-size:12.5px; }
+.of-t th{ background:var(--charcoal); color:#fff; padding:7px 6px; text-align:right; font-weight:700; white-space:nowrap; position:sticky; top:0; }
+.of-t td{ padding:5px 6px; border-bottom:1px solid #F1E9EC; vertical-align:middle; }
+.of-t th:nth-child(2), .of-t td:nth-child(2){ min-width:150px; }
+.of-t.sm td:nth-child(2){ min-width:0; }
+.of-t td.c{ direction:ltr; text-align:right; color:var(--deep-rose,#9C3F60); font-weight:800; white-space:nowrap; font-size:11.5px; }
+.of-t td.v{ text-align:left; direction:ltr; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.of-t tr.grp td{ background:#FBF3EC; } .of-t tr.lnk{ cursor:pointer; } .of-t tr.lnk:hover td{ background:var(--blush,#F8EEF0); } .of-t tr.dim td{ opacity:.5; text-decoration:line-through; }
+.of-t td a{ color:var(--charcoal); font-weight:700; cursor:pointer; text-decoration:underline dotted; }
+.of-t td.act{ white-space:nowrap; } .of-t td.act button{ border:0; background:#F3ECE8; border-radius:6px; width:24px; height:24px; margin:0 1px; cursor:pointer; font-size:12px; font-family:inherit; }
+.of-t td.act button.d{ color:var(--rose); }
+.of-t.sm{ background:#fff; border-radius:12px; overflow:hidden; border:1px solid var(--line,#E7D9DD); } .of-t.sm td{ padding:6px 10px; }
+.of-t tr.tot td{ font-weight:800; border-top:1.5px solid var(--charcoal); } .of-t tr.big td{ font-weight:900; font-size:15px; background:var(--charcoal); color:var(--gold); }
+.of-t .ok, .of-k .ok, .of-calc .ok{ color:var(--green,#6E8B74); } .of-t .bad, .of-k .bad, .of-calc .bad{ color:var(--rose); } .of-t .warn, .of-k .warn{ color:#B7791F; }
+.of-t .of-none, .of-none{ text-align:center; color:var(--muted); padding:14px; font-size:12.5px; }
+.of-in{ width:84px; padding:5px 6px; border:1px solid var(--border); border-radius:7px; font:inherit; font-size:13px; background:var(--cream); text-align:left; direction:ltr; }
+.of-in:focus{ outline:none; border-color:var(--gold); background:#fff; }
+.of-sel{ padding:4px; border-radius:7px; border:1px solid var(--border); font:inherit; font-size:12px; max-width:190px; }
+.of-t.ed input, .of-t.ed select{ width:100%; min-width:70px; padding:5px 6px; border:1px solid var(--border); border-radius:7px; font:inherit; font-size:13px; background:var(--cream); }
+.of-t.ed input.s{ min-width:56px; width:70px; direction:ltr; text-align:left; }
+.of-mini{ border:0; background:#F3ECE8; border-radius:7px; min-width:26px; height:26px; cursor:pointer; font-family:inherit; font-weight:700; }
+.of-mini.d{ color:var(--rose); } .of-mini.g{ color:#fff; background:var(--green,#6E8B74); }
+.of-pcts{ display:flex; flex-wrap:wrap; gap:8px; }
+.of-pcts label{ display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line,#E7D9DD); border-radius:12px; padding:6px 10px; font-size:12.5px; font-weight:700; }
+.of-pcts input{ width:60px; padding:5px; border:1px solid var(--border); border-radius:7px; font:inherit; text-align:center; } .of-pcts i{ font-style:normal; color:var(--muted); }
+.of-pcts select{ padding:4px; border-radius:7px; border:1px solid var(--border); font:inherit; }
+.of-sum{ background:#fff; border:1px solid var(--line,#E7D9DD); border-radius:14px; padding:10px; } .of-sum-h, .of-sub-h{ font-weight:900; font-size:14px; margin:2px 0 6px; display:flex; align-items:center; gap:8px; }
+.of-sum .of-t.sm{ border:0; }
+.of-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; }
+.of-grid label{ display:flex; flex-direction:column; gap:3px; font-size:12.5px; font-weight:700; }
+.of-grid label.w2{ grid-column:span 2; } @media (max-width:520px){ .of-grid label.w2{ grid-column:auto; } }
+.of-grid input, .of-grid select{ width:100%; padding:8px; border-radius:9px; border:1.5px solid var(--border); font:inherit; font-size:14px; background:#fff; color:var(--charcoal); }
+.of-pin{ display:flex; align-items:center; gap:4px; } .of-pin i{ font-style:normal; color:var(--muted); }
+.of-chk{ display:flex !important; flex-direction:row !important; align-items:center; gap:8px; font-size:13px; font-weight:700; cursor:pointer; }
+.of-chk input{ width:18px !important; height:18px; }
+.of-inl{ display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; } .of-inl input, .of-inl select{ padding:6px; border-radius:8px; border:1px solid var(--border); font:inherit; font-size:13px; background:#fff; }
+.of-calc{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; background:var(--blush,#F8EEF0); border-radius:10px; padding:7px 10px; } .of-calc b{ font-size:14px; }
+.of-kpis{ display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; }
+.of-k{ background:#fff; border:1px solid var(--line,#E7D9DD); border-radius:14px; padding:9px 11px; display:flex; flex-direction:column; gap:2px; }
+.of-k small{ font-size:11.5px; color:var(--muted); font-weight:700; } .of-k b{ font-size:19px; font-weight:900; font-variant-numeric:tabular-nums; } .of-k em{ font-style:normal; font-size:11px; color:#777; line-height:1.5; }
+.of-k.warn{ border-color:#E9B872; background:#FFF8EE; } .of-k.ok{ border-color:#BFD3C3; }
+.of-chips{ display:flex; gap:6px; flex-wrap:wrap; } .of-chips button{ border:1px solid var(--line,#E7D9DD); background:#fff; border-radius:10px; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
+.of-chips button.on{ background:var(--charcoal); color:#fff; border-color:var(--charcoal); }
+.of-stages{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; font-size:12px; } .of-stages span{ padding:4px 9px; border-radius:20px; background:#EFE8E3; color:#8C8177; font-weight:700; }
+.of-stages span.done{ background:#E3ECE5; color:#4C6B53; } .of-stages span.cur{ background:var(--gold); color:var(--charcoal); } .of-stages i{ font-style:normal; color:#bbb; }
+.of-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; } @media (max-width:600px){ .of-two{ grid-template-columns:1fr; } }
+.of-two > div{ background:#fff; border:1px solid var(--line,#E7D9DD); border-radius:12px; padding:8px 10px; }
+.of-ad{ display:flex; align-items:center; gap:6px; padding:4px 0; border-bottom:1px dashed var(--line,#E7D9DD); font-size:13px; } .of-ad span{ flex:1; } .of-ad b{ direction:ltr; }
+.of-ad input{ flex:1; min-width:0; padding:5px 7px; border:1px solid var(--border); border-radius:7px; font:inherit; font-size:13px; } .of-ad input.s{ flex:none; width:90px; direction:ltr; }
+.of-log{ background:#fff; border:1px solid var(--line,#E7D9DD); border-radius:12px; padding:8px 12px; font-size:12.5px; line-height:1.9; } .of-log summary{ font-weight:800; cursor:pointer; }
+.of-log small{ color:var(--muted); }
+.of-pbar{ position:relative; height:16px; min-width:80px; background:#F1E9EC; border-radius:8px; overflow:hidden; } .of-pbar i{ position:absolute; inset:0 0 0 auto; background:var(--green,#6E8B74); opacity:.55; }
+.of-pbar span{ position:relative; font-size:10.5px; font-weight:800; padding:0 6px; line-height:16px; }
+.of-t.plan th.ph{ min-width:150px; background:#4A4346; } .of-t.plan th.ph input{ width:100%; font:inherit; font-size:12px; padding:3px 5px; border-radius:6px; border:0; margin-bottom:3px; }
+.of-t.plan th.ph div{ display:flex; gap:2px; } .of-t.plan th.ph div input{ font-size:10.5px; padding:2px; }
+.of-t.plan th.ph .of-mini{ height:20px; min-width:20px; font-size:11px; margin-top:2px; }
+.of-gantt{ position:relative; background:#fff; border:1px solid var(--line,#E7D9DD); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:7px; }
+.of-g-row{ display:flex; align-items:center; gap:8px; font-size:12px; } .of-g-n{ width:100px; flex:none; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .of-g-row > b{ width:42px; flex:none; text-align:left; font-size:11.5px; }
+.of-g-track{ position:relative; flex:1; height:16px; background:#F6F1EE; border-radius:8px; }
+.of-g-bar{ position:absolute; top:0; bottom:0; background:#E7D9DD; border-radius:8px; overflow:hidden; } .of-g-bar i{ position:absolute; inset:0 0 0 auto; background:var(--green,#6E8B74); }
+.of-g-bar.late i{ background:var(--rose); }
+.of-g-today{ position:absolute; top:4px; bottom:4px; width:0; border-right:2px dashed var(--gold); } .of-g-today span{ position:absolute; top:-2px; right:2px; font-size:9.5px; color:#B7791F; font-weight:800; white-space:nowrap; }
+.of-dlg{ position:fixed; inset:0; z-index:160; background:rgba(46,42,44,.5); display:none; align-items:center; justify-content:center; padding:12px; }
+.of-dlg.show{ display:flex; }
+.of-dlg-box{ position:relative; background:#fff; border-radius:18px; padding:18px 16px 16px; width:100%; max-width:760px; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+.of-dlg-box h3{ margin:0 0 2px; font-size:17px; padding-left:36px; }
+.of-dlg-box .field{ margin-bottom:4px; }
+/* PDF */
+.of-print{ position:fixed; left:-10000px; top:0; width:794px; background:#fff; color:#222; direction:rtl; padding:30px 34px; font-family:'Tajawal',sans-serif; }
+.of-pr-h{ display:flex; align-items:center; gap:12px; border-bottom:3px solid #D59663; padding-bottom:10px; margin-bottom:12px; }
+.of-pr-h img{ width:56px; height:56px; object-fit:contain; } .of-pr-h b{ display:block; font-size:17px; color:#2E2A2C; } .of-pr-h small{ font-size:11px; color:#888; } .of-pr-h h1{ margin:0 auto 0 0; font-size:22px; color:#9C3F60; }
+.of-pr-meta{ display:flex; flex-wrap:wrap; gap:6px 22px; font-size:13px; margin-bottom:10px; }
+.of-print table{ width:100%; border-collapse:collapse; font-size:12px; margin-bottom:10px; }
+.of-print th{ background:#2E2A2C; color:#fff; padding:6px; text-align:right; } .of-print td{ padding:5px 6px; border-bottom:1px solid #eee; } .of-print td.v{ text-align:left; direction:ltr; }
+.of-print tr.grp td{ background:#FBF3EC; }
+.of-print table.sum{ width:60%; margin-right:auto; margin-left:0; } .of-print table.sum td:last-child{ text-align:left; direction:ltr; font-weight:700; } .of-print table.sum tr.big td{ background:#2E2A2C; color:#D59663; font-size:14px; font-weight:900; }
+.of-pr-n{ background:#FBF6F7; border-radius:8px; padding:10px; font-size:12.5px; line-height:1.9; margin-bottom:10px; }
+.of-pr-sig{ display:flex; justify-content:space-around; gap:10px; margin-top:34px; font-size:12px; font-weight:700; } .of-pr-sig span{ border-top:1px solid #999; padding-top:6px; min-width:110px; text-align:center; }
+.of-pr-f{ margin-top:18px; text-align:center; font-size:10px; color:#aaa; }
+body.desk .of-ov{ right:250px; } body.desk .of-panel{ max-width:none; }
+
 .calx-card{ background:var(--white,#fff); border:1.5px solid var(--border,#E6DED2); border-radius:16px; padding:12px; margin-bottom:12px; }
 .calx-month{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; } .calx-month b{ font-size:16px; }
 .calx-grid .cal-cell{ aspect-ratio:auto; min-height:46px; justify-content:flex-start; padding-top:5px; overflow:hidden; }
@@ -18411,9 +18521,9 @@ if(IS_DESK){
    أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
    ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
    ===================================================================================== */
-const APP_BUILD = 2026120801;
+const APP_BUILD = 2026121501;
 const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
-const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-latest/ibtkar.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-latest/ibtkar-setup.exe' };
+const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-draft/ibtkar-draft.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-draft/ibtkar-draft-setup.exe' };
 let verServerBuild = 0;
 function verOpen(url){ try{ if(window.IbtkarNative && IbtkarNative.openExternal){ IbtkarNative.openExternal(url); return; } }catch(e){} window.open(url, '_blank'); }
 function verShowBlock(latest){
@@ -18445,6 +18555,1088 @@ function verCheck(server){
   ref.transaction(cur=> (Number(cur)||0) < APP_BUILD ? APP_BUILD : undefined).catch(()=>{});
   ref.on('value', snap=> verCheck(snap.val()));
 }, 1000); })();
+</script>
+<script>
+/* =====================================================================================
+   📐 المكتب الفني والعقود (DRAFT)
+   ١) الكميات والتسعير: جدول كميات شجري + تحليل سعر كل بند (خامات/معدات/عمالة/مصنعيات/مصاريف)
+      + غير مباشر + ربح + طوارئ + ضرايب → سعر البيع. أكتر من تسعيرة للمشروع، وواحدة بس معتمدة.
+   ٢) عروض الأسعار: من التسعيرة المعتمدة (من غير تحليل التكلفة) + خصم + ضريبة → تتحول لعقد.
+   ٣) العقود: عقد العميل وعقود مقاولي الباطن — دفعة مقدمة ونسبة خصمها، تأمين أعمال، ضريبة.
+   ٤) المستخلصات: سابق/حالي/إجمالي لكل بند، الخصومات تلقائي، ومراحل اعتماد.
+   ٥) مخطط التنفيذ + حصر الإنجاز + مؤشرات الأداء (المخطط قصاد الفعلي).
+   ٦) العُهد: فلوس مع حد في الموقع → بنود صرف → الأدمن يعتمد → تبقى مصروف على المشروع.
+   البيانات: ofModels, ofPricings, ofQuotes, ofContracts, ofExtracts, ofPlans, ofProgress, ofCustody
+   (السطور الداخلية بـ k مش id، فتعديلها ومسحها عادي — المستندات نفسها بتتمسح بموافقة الأدمن).
+   ===================================================================================== */
+const OF_CT = [['mat','خامات'],['eqp','معدات'],['lab','عمالة'],['wrk','مصنعيات'],['exp','مصاريف مباشرة']];
+const OF_CTN = Object.fromEntries(OF_CT);
+const OF_ST_CLIENT = ['مسودة','مراجعة المكتب الفني','مراجعة الحسابات','اعتماد الإدارة','اعتماد الاستشاري','معتمد للصرف'];
+const OF_ST_SUB = ['مسودة','مراجعة المكتب الفني','مراجعة الحسابات','اعتماد الإدارة','معتمد للصرف'];
+const OF_QST = { draft:'مسودة', sent:'اتبعت للعميل', accepted:'العميل وافق', rejected:'العميل رفض' };
+const OF_PAY = ['كاش','تحويل بنكي','InstaPay','فيزا'];
+let OF = { open:false, pid:null, view:'boq', arg:null, stack:[], tmp:null };
+
+/* ---------- أدوات ---------- */
+function ofE(s){ return escapeHtml(s == null ? '' : String(s)); }
+function ofArr(k){ if(!Array.isArray(state[k])) state[k] = []; return state[k]; }
+function ofK(){ return 'k' + Math.random().toString(36).slice(2, 9); }
+function ofNum(v){ if(typeof v === 'number') return isFinite(v) ? v : 0; const s = String(v == null ? '' : v).replace(/[٠-٩]/g, d=> '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫]/g, '.').replace(/[,،\s]/g, ''); const n = parseFloat(s); return isFinite(n) ? n : 0; }
+function ofR(n){ return Math.round((Number(n) || 0) * 100) / 100; }
+function ofM(n){ return Number(ofR(n)).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function ofQ(n){ return Number(Math.round((Number(n) || 0) * 1000) / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 }); }
+function ofPct(n){ return (isFinite(n) ? Math.round(n * 10) / 10 : 0) + '٪'; }
+function ofProj(pid){ return (state.projects || []).find(p=> p.id === pid); }
+function ofMe(){ return getDeviceUser() || ''; }
+function ofNow(){ return new Date().toISOString(); }
+function ofToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function ofDate(s){ if(!s) return ''; const d = new Date(String(s).length <= 10 ? s + 'T12:00:00' : s); return isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { day:'numeric', month:'short', year:'numeric' }); }
+let ofSaveT = null;
+function ofSave(){ clearTimeout(ofSaveT); ofSaveT = setTimeout(()=>{ saveState(); }, 350); }
+async function ofSaveNow(){ clearTimeout(ofSaveT); await saveState(); }
+async function ofAdminDelete(msg){
+  if(!v3IsAdmin()){ showToast('المسح للأدمن بس (إسلام)'); return false; }
+  if(!(await v3AskPassword(msg))) return false;
+  v3AuthUntil = Date.now() + 15000; return true;
+}
+
+/* ---------- الشجرة ---------- */
+function ofKids(items, pk){ return items.filter(i=> (i.pk || '') === (pk || '')); }
+function ofIsGroup(items, it){ return items.some(i=> i.pk === it.k); }
+function ofWalk(items, fn){ const rec = (pk, prefix, depth)=> ofKids(items, pk).forEach((it, i)=>{ const code = prefix ? prefix + '.' + (i + 1) : String(i + 1); fn(it, code, depth); rec(it.k, code, depth + 1); }); rec('', '', 0); }
+function ofLeaves(items){ return (items || []).filter(i=> !ofIsGroup(items, i)); }
+function ofCodes(items){ const m = {}; ofWalk(items || [], (it, code)=> m[it.k] = code); return m; }
+function ofDesc(items, k){ const out = []; const rec = pk=> ofKids(items, pk).forEach(c=>{ out.push(c); rec(c.k); }); rec(k); return out; }
+
+/* ---------- حسابات التسعير ---------- */
+function ofUnitCost(it){ return (it.comps || []).reduce((s, c)=> s + ofNum(c.q) * ofNum(c.p), 0); }
+function ofItemPrf(pr, it){ return it && it.prf !== undefined && it.prf !== null && it.prf !== '' ? ofNum(it.prf) : ofNum(pr.prf); }
+function ofFactor(pr, it){ return (1 + ofNum(pr.ind) / 100) * (1 + ofItemPrf(pr, it) / 100) * (1 + ofNum(pr.risk) / 100) * (1 + ofNum(pr.tax) / 100); }
+function ofSaleUnit(pr, it){ if(it.sp !== undefined && it.sp !== null && it.sp !== '') return ofR(ofNum(it.sp)); return ofR(ofUnitCost(it) * ofFactor(pr, it)); }
+function ofPricingTotals(pr){
+  const items = pr.items || [], T = { byType:{}, direct:0, ind:0, prf:0, risk:0, tax:0, sale:0 };
+  ofLeaves(items).forEach(it=>{
+    const q = ofNum(it.qty);
+    (it.comps || []).forEach(c=>{ T.byType[c.t] = (T.byType[c.t] || 0) + q * ofNum(c.q) * ofNum(c.p); });
+    const d = q * ofUnitCost(it), i1 = d * ofNum(pr.ind) / 100, p = (d + i1) * ofItemPrf(pr, it) / 100, r = (d + i1 + p) * ofNum(pr.risk) / 100, t = (d + i1 + p + r) * ofNum(pr.tax) / 100;
+    T.direct += d; T.ind += i1; T.prf += p; T.risk += r; T.tax += t; T.sale += q * ofSaleUnit(pr, it);
+  });
+  T.margin = T.sale - T.direct - T.ind - T.tax;
+  return T;
+}
+function ofGroupTotal(items, k, valFn){ return ofDesc(items, k).filter(i=> !ofIsGroup(items, i)).reduce((s, i)=> s + valFn(i), 0); }
+
+/* ---------- مصادر بنود المشروع ---------- */
+function ofApproved(pid){ return ofArr('ofPricings').find(p=> p.projectId === pid && p.approved); }
+function ofClientContract(pid){ return ofArr('ofContracts').find(c=> c.projectId === pid && c.kind === 'client'); }
+function ofProjItems(pid){
+  const c = ofClientContract(pid); if(c) return { items: c.items || [], src: 'contract', ref: c };
+  const pr = ofApproved(pid); if(pr) return { items: (pr.items || []).map(it=> Object.assign({}, it, { price: ofSaleUnit(pr, it) })), src: 'pricing', ref: pr };
+  return { items: [], src: null, ref: null };
+}
+function ofBudgetUnit(pid, it){
+  const pr = ofApproved(pid); const src = pr && (pr.items || []).find(i=> i.k === it.k);
+  if(!src) return ofNum(it.price);
+  const uc = ofUnitCost(src); if(uc) return uc;
+  // بند بسعر ثابت من غير تحليل: تكلفته التقديرية = سعره ÷ (الغير مباشر + الربح + الطوارئ + الضرايب)
+  return ofSaleUnit(pr, src) / ofFactor(pr, src);
+}
+
+/* ---------- العقود والمستخلصات ---------- */
+function ofContractValue(c){ return ofLeaves(c.items).reduce((s, i)=> s + ofNum(i.qty) * ofNum(i.price), 0); }
+function ofStages(c){ return c && c.kind === 'sub' ? OF_ST_SUB : OF_ST_CLIENT; }
+function ofExtracts(cid){ return ofArr('ofExtracts').filter(e=> e.contractId === cid).sort((a, b)=> a.no - b.no); }
+function ofIsApproved(ex, c){ return (ex.stage || 0) >= ofStages(c).length - 1; }
+// كل مستخلصات العقد بالترتيب: السابق/الحالي لكل بند، والدفعة المقدمة بتتخصم لحد ما تخلص
+function ofContractRun(c){
+  const leaves = ofLeaves(c.items), out = {}, cum = {}; let advDone = 0, retHeld = 0;
+  ofExtracts(c.id).forEach(ex=>{
+    const cur = ex.cur || {};
+    const rows = leaves.map(it=>{ const pq = cum[it.k] || 0, cq = ofNum(cur[it.k]), tq = pq + cq, price = ofNum(it.price); return { it, pq, cq, tq, pct: ofNum(it.qty) ? tq / ofNum(it.qty) * 100 : 0, cv: cq * price, tv: tq * price }; });
+    const gross = rows.reduce((s, r)=> s + r.cv, 0), grossTot = rows.reduce((s, r)=> s + r.tv, 0);
+    const advLeft = Math.max(0, ofNum(c.adv) - advDone);
+    const advDed = ex.final ? advLeft : Math.min(advLeft, gross * ofNum(c.advPct) / 100);
+    const ret = gross * ofNum(c.retPct) / 100;
+    const retRel = ex.final && ex.relRet ? retHeld + ret : 0;
+    const vat = gross * ofNum(c.vatPct) / 100;
+    const adds = (ex.adds || []).reduce((s, a)=> s + ofNum(a.a), 0), deds = (ex.deds || []).reduce((s, a)=> s + ofNum(a.a), 0);
+    const net = gross - advDed - ret + retRel + vat + adds - deds;
+    out[ex.id] = { rows, gross, grossTot, advDed, advBefore: advDone, ret, retRel, retBefore: retHeld, vat, adds, deds, net };
+    rows.forEach(r=> cum[r.it.k] = r.tq); advDone += advDed; retHeld += ret - retRel;
+  });
+  return out;
+}
+function ofContractStatus(c){
+  const run = ofContractRun(c), exs = ofExtracts(c.id);
+  const ok = exs.filter(e=> ofIsApproved(e, c)), approvedNet = ok.reduce((s, e)=> s + run[e.id].net, 0);
+  const due = approvedNet + (c.kind === 'client' ? ofNum(c.adv) : 0);
+  let paid = 0;
+  const p = ofProj(c.projectId);
+  if(c.kind === 'client'){ paid = p ? projectMoney(p).received : 0; }
+  else paid = (state.expenses || []).filter(e=> e.ofContractId === c.id || (c.supplierId && e.supplierId === c.supplierId && p && projectMatchesName(p, e.project))).reduce((s, e)=> s + ofNum(e.amount), 0);
+  const retHeld = exs.reduce((s, e)=> s + (ofIsApproved(e, c) ? run[e.id].ret - run[e.id].retRel : 0), 0);
+  return { run, exs, ok, approvedNet, due, paid, left: due - paid, value: ofContractValue(c), retHeld, pending: exs.filter(e=> !ofIsApproved(e, c)).length };
+}
+
+/* ---------- التنفيذ ومؤشرات الأداء ---------- */
+function ofPlan(pid){ return ofArr('ofPlans').find(p=> p.projectId === pid); }
+function ofEnsurePlan(pid){ let pl = ofPlan(pid); if(!pl){ pl = { id: uid(), projectId: pid, phases: [], by: ofMe(), createdAt: ofNow() }; ofArr('ofPlans').push(pl); } pl.phases = pl.phases || []; return pl; }
+function ofDone(pid){ const m = {}; ofArr('ofProgress').filter(l=> l.projectId === pid).forEach(l=>{ m[l.k] = (m[l.k] || 0) + ofNum(l.qty); }); return m; }
+function ofDonePh(pid){ const m = {}; ofArr('ofProgress').filter(l=> l.projectId === pid && l.ph).forEach(l=>{ const key = l.ph + '|' + l.k; m[key] = (m[key] || 0) + ofNum(l.qty); }); return m; }
+function ofFrac(start, end, asOf){
+  if(!start || !end) return 0;
+  const a = new Date(start + 'T00:00:00'), b = new Date(end + 'T23:59:59'), t = new Date(asOf + 'T23:59:59');
+  if(t >= b) return 1; if(t < a) return 0; return (t - a) / (b - a);
+}
+function ofKpi(pid, asOf){
+  asOf = asOf || ofToday();
+  const p = ofProj(pid), src = ofProjItems(pid), leaves = ofLeaves(src.items), plan = ofPlan(pid), done = ofDone(pid);
+  const rows = leaves.map(it=>{
+    const q = ofNum(it.qty), bu = ofBudgetUnit(pid, it), price = ofNum(it.price), d = done[it.k] || 0;
+    let planned = 0, plannedAll = 0;
+    (plan ? plan.phases : []).forEach(ph=>{ const pq = ofNum((ph.q || {})[it.k]); plannedAll += pq; planned += pq * ofFrac(ph.start, ph.end, asOf); });
+    const actual = (state.expenses || []).filter(e=> e.boqK === it.k && p && projectMatchesName(p, e.project)).reduce((s, e)=> s + ofNum(e.amount), 0);
+    return { it, q, bu, price, done: d, planned, plannedAll, bac: q * bu, pv: planned * bu, ev: d * bu, actual, rev: q * price, revDone: d * price };
+  });
+  const S = k=> rows.reduce((s, r)=> s + r[k], 0);
+  const BAC = S('bac'), PV = S('pv'), EV = S('ev'), AC = p ? projectMoney(p).spent : 0, REV = S('rev'), REVD = S('revDone');
+  const SPI = PV > 0 ? EV / PV : null, CPI = AC > 0 ? EV / AC : null;
+  const EAC = CPI ? BAC / CPI : null;
+  const tagged = S('actual');
+  return { rows, BAC, PV, EV, AC, REV, REVD, SPI, CPI, EAC, ETC: EAC != null ? EAC - AC : null, VAC: EAC != null ? BAC - EAC : null,
+    phys: BAC ? EV / BAC * 100 : 0, plannedPct: BAC ? PV / BAC * 100 : 0, finPct: BAC ? AC / BAC * 100 : 0, hasPlan: !!(plan && plan.phases.length), tagged, src: src.src };
+}
+
+/* ---------- العُهد ---------- */
+function ofCustBal(c){
+  const add = (c.adds || []).reduce((s, a)=> s + ofNum(a.amt), 0), ret = (c.rets || []).reduce((s, a)=> s + ofNum(a.amt), 0);
+  const lines = (c.lines || []).filter(l=> l.st !== 'x'), spent = lines.reduce((s, l)=> s + ofNum(l.amt), 0), ok = lines.filter(l=> l.st === 'ok').reduce((s, l)=> s + ofNum(l.amt), 0);
+  const total = ofNum(c.amount) + add;
+  return { total, spent, ok, pending: spent - ok, ret, bal: total - spent - ret, held: total - ok - ret };
+}
+// الفلوس اللي في إيد الناس (عُهد) = لسه ما اتسجلتش مصروف — بتتحسب مع الخزنة في المعادلة
+function ofCustodyHeld(){ return ofArr('ofCustody').filter(c=> !c.closed || ofCustBal(c).held).reduce((s, c)=> s + ofCustBal(c).held, 0); }
+function ofSafeMove(accId, delta, note){
+  const a = (state.safeAccounts || []).find(x=> x.id === accId); if(!a) return;
+  const from = ofNum(a.balance), to = ofR(from + delta);
+  a.history = a.history || []; a.history.push({ at: ofNow(), from, to, by: ofMe(), note });
+  a.balance = to; a.updatedAt = ofNow(); a.updatedBy = ofMe();
+}
+
+/* =====================================================================================
+   الواجهة
+   ===================================================================================== */
+function ofEnsureDom(){
+  if(document.getElementById('of-ov')) return;
+  document.body.insertAdjacentHTML('beforeend', `
+  <div id="of-ov" class="of-ov"><div class="of-panel">
+    <div class="of-head"><button type="button" class="of-back" id="of-back" onclick="ofBack()">→</button>
+      <div class="of-ttl"><b id="of-title"></b><small id="of-subt"></small></div>
+      <button type="button" class="of-x" onclick="ofClose()">✕</button></div>
+    <div class="of-tabs" id="of-tabs"></div>
+    <div class="of-body" id="of-body"></div>
+  </div></div>
+  <div id="of-dlg" class="of-dlg"><div class="of-dlg-box"><button type="button" class="of-x" onclick="ofDlgClose()">✕</button><h3 id="of-dlg-t"></h3><div id="of-dlg-b"></div></div></div>`);
+}
+const OF_TABS = [['boq','📋 الكميات والتسعير'],['quotes','💬 عروض الأسعار'],['contracts','📝 العقود'],['extracts','🧾 المستخلصات'],['plan','📅 مخطط التنفيذ'],['progress','📏 حصر الإنجاز'],['kpi','📈 الأداء'],['custody','💼 العُهد']];
+const OF_GTABS = [['office','📐 كل المشاريع'],['custody','💼 العُهد'],['models','🧩 نماذج البنود']];
+function ofOpenProject(pid, view){
+  pid = pid || activeProjectDashboardId; if(!ofProj(pid)){ showToast('افتح مشروع الأول'); return; }
+  ofEnsureDom(); OF = { open:true, pid, view: view || 'boq', arg:null, stack:[], tmp:null };
+  document.getElementById('of-ov').classList.add('show'); ofRender();
+}
+function ofOpenGlobal(view){ ofEnsureDom(); OF = { open:true, pid:null, view: view || 'office', arg:null, stack:[], tmp:null }; document.getElementById('of-ov').classList.add('show'); ofRender(); }
+function ofClose(){ OF.open = false; const o = document.getElementById('of-ov'); if(o) o.classList.remove('show'); ofDlgClose(); }
+function ofGo(view, arg, pid){ OF.stack.push({ view: OF.view, arg: OF.arg, pid: OF.pid }); OF.view = view; OF.arg = arg == null ? null : arg; if(pid !== undefined) OF.pid = pid; ofRender(); const b = document.getElementById('of-body'); if(b) b.scrollTop = 0; }
+function ofTab(view){ OF.stack = []; OF.view = view; OF.arg = null; ofRender(); }
+function ofBack(){ const s = OF.stack.pop(); if(!s){ ofClose(); return; } OF.view = s.view; OF.arg = s.arg; OF.pid = s.pid; ofRender(); }
+function ofRender(){
+  if(!OF.open) return;
+  const p = OF.pid ? ofProj(OF.pid) : null;
+  const tabs = p ? OF_TABS : OF_GTABS;
+  const root = { pricing:'boq', quote:'quotes', contract:'contracts', extract:'extracts', cust:'custody', model:'models' }[OF.view] || OF.view;
+  document.getElementById('of-title').textContent = p ? '📐 ' + p.name : '📐 المكتب الفني';
+  document.getElementById('of-subt').textContent = p ? (p.client ? 'العميل: ' + p.client : '') + (p.projectCode ? '  #' + p.projectCode : '') : 'التسعير، العقود، المستخلصات، التنفيذ والعُهد';
+  document.getElementById('of-tabs').innerHTML = tabs.map(([v, t])=> `<button type="button" class="${root === v ? 'on' : ''}" onclick="ofTab('${v}')">${t}</button>`).join('');
+  const body = document.getElementById('of-body');
+  const fn = { boq: ofVBoq, pricing: ofVPricing, quotes: ofVQuotes, quote: ofVQuote, contracts: ofVContracts, contract: ofVContract, extracts: ofVExtracts, extract: ofVExtract,
+    plan: ofVPlan, progress: ofVProgress, kpi: ofVKpi, custody: ofVCustody, cust: ofVCust, office: ofVOffice, models: ofVModels, model: ofVModel }[OF.view];
+  try{ body.innerHTML = fn ? fn(OF.arg) : ''; }catch(e){ console.error(e); body.innerHTML = `<div class="step-warn">حصلت مشكلة في العرض: ${ofE(e.message)}</div>`; }
+}
+function ofDlg(title, html){ ofEnsureDom(); document.getElementById('of-dlg-t').textContent = title; document.getElementById('of-dlg-b').innerHTML = html; document.getElementById('of-dlg').classList.add('show'); }
+function ofDlgClose(){ const d = document.getElementById('of-dlg'); if(d) d.classList.remove('show'); OF.tmp = null; }
+function ofVal(id){ const el = document.getElementById(id); return el ? el.value : ''; }
+function ofEmpty(icon, txt, btn){ return `<div class="of-empty"><div>${icon}</div><p>${txt}</p>${btn || ''}</div>`; }
+function ofKpiCard(t, v, s, cls){ return `<div class="of-k ${cls || ''}"><small>${t}</small><b>${v}</b>${s ? `<em>${s}</em>` : ''}</div>`; }
+
+/* =============================== ١) الكميات والتسعير =============================== */
+function ofVBoq(){
+  const list = ofArr('ofPricings').filter(p=> p.projectId === OF.pid);
+  const cards = list.map(pr=>{ const T = ofPricingTotals(pr); return `<div class="of-card ${pr.approved ? 'ok' : ''}" onclick="ofGo('pricing','${pr.id}')">
+    <div class="of-card-h"><b>${ofE(pr.name)}</b>${pr.approved ? '<span class="of-tag g">✅ المعتمدة</span>' : '<span class="of-tag">مسودة</span>'}</div>
+    <div class="of-card-row"><span>${ofLeaves(pr.items).length} بند</span><span>التكلفة ${ofM(T.direct + T.ind)}</span><span>البيع <b>${ofM(T.sale)}</b></span></div>
+    <small>${ofE(pr.by || '')} · ${ofDate(pr.createdAt)}</small></div>`; }).join('');
+  return `<div class="of-bar"><button type="button" class="btn btn-primary btn-sm" onclick="ofNewPricing()">+ تسعيرة جديدة</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="ofTab('models')">🧩 نماذج البنود</button></div>
+    <div class="hint">جدول الكميات (BOQ) بيتعمل جوه التسعيرة. ممكن تعمل أكتر من تسعيرة لنفس المشروع (تفاوض، منافس، أسعار خامات اتغيرت) وتعتمد واحدة بس — هي اللي بتطلع منها عروض الأسعار والعقد والميزانية.</div>
+    ${cards || ofEmpty('📋', 'لسه مفيش تسعيرة للمشروع ده', '<button type="button" class="btn btn-primary" onclick="ofNewPricing()">+ ابدأ أول تسعيرة</button>')}`;
+}
+function ofNewPricing(){
+  const n = ofArr('ofPricings').filter(p=> p.projectId === OF.pid).length + 1;
+  const pr = { id: uid(), projectId: OF.pid, name: 'تسعيرة ' + n, ind: 10, prf: 15, risk: 3, tax: 0, items: [], approved: false, by: ofMe(), createdAt: ofNow() };
+  ofArr('ofPricings').push(pr); ofSave(); ofGo('pricing', pr.id);
+}
+function ofPr(id){ return ofArr('ofPricings').find(p=> p.id === id); }
+function ofVPricing(id){
+  const pr = ofPr(id); if(!pr) return ofEmpty('🤷', 'التسعيرة دي اتمسحت');
+  const items = pr.items = pr.items || [], T = ofPricingTotals(pr);
+  let rows = '';
+  ofWalk(items, (it, code, d)=>{
+    const g = ofIsGroup(items, it), pad = `style="padding-inline-start:${6 + d * 14}px"`;
+    if(g){ const sub = ofGroupTotal(items, it.k, i=> ofNum(i.qty) * ofSaleUnit(pr, i));
+      rows += `<tr class="grp"><td class="c">${code}</td><td ${pad} colspan="5"><b>${ofE(it.n)}</b></td><td class="v"><b>${ofM(sub)}</b></td><td class="act">${ofRowBtns(pr.id, it.k)}</td></tr>`; return; }
+    const uc = ofUnitCost(it), su = ofSaleUnit(pr, it);
+    rows += `<tr><td class="c">${code}</td><td ${pad}><a onclick="ofItemDlg('${pr.id}','${it.k}')">${ofE(it.n) || '<i>بند من غير اسم</i>'}</a>${!(it.comps || []).length && !(it.sp !== undefined && it.sp !== '' && it.sp !== null) ? ' <span class="of-tag r">من غير تحليل</span>' : ''}</td>
+      <td>${ofE(it.u)}</td><td><input class="of-in" type="text" inputmode="decimal" value="${it.qty || ''}" onchange="ofSetItem('${pr.id}','${it.k}','qty',this.value)"></td>
+      <td class="v">${ofM(uc)}</td><td class="v">${ofM(su)}${it.sp !== undefined && it.sp !== '' && it.sp !== null ? ' 📌' : ''}</td><td class="v"><b>${ofM(ofNum(it.qty) * su)}</b></td><td class="act">${ofRowBtns(pr.id, it.k)}</td></tr>`;
+  });
+  const typeRows = OF_CT.map(([t, n])=> T.byType[t] ? `<tr><td>${n}</td><td class="v">${ofM(T.byType[t])}</td></tr>` : '').join('');
+  return `<div class="of-bar">
+      <input class="of-name" value="${ofE(pr.name)}" onchange="ofSetPr('${pr.id}','name',this.value)">
+      ${pr.approved ? '<span class="of-tag g">✅ المعتمدة</span>' : `<button type="button" class="btn btn-primary btn-sm" onclick="ofApprovePr('${pr.id}')">✅ اعتمدها</button>`}
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofCopyPr('${pr.id}')">⧉ نسخة</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofNewQuote('${pr.id}')">💬 عرض سعر منها</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofImportDlg('${pr.id}')">⬆️ استيراد Excel</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofExportPr('${pr.id}')">⬇️ Excel</button>
+      <button type="button" class="btn btn-ghost btn-sm of-del" onclick="ofDelPr('${pr.id}')">🗑️</button></div>
+    <div class="of-pcts">
+      <label>مصاريف غير مباشرة<input type="text" inputmode="decimal" value="${ofE(pr.ind)}" onchange="ofSetPr('${pr.id}','ind',this.value)"><i>٪</i></label>
+      <label>هامش الربح<input type="text" inputmode="decimal" value="${ofE(pr.prf)}" onchange="ofSetPr('${pr.id}','prf',this.value)"><i>٪</i></label>
+      <label>طوارئ ومخاطر<input type="text" inputmode="decimal" value="${ofE(pr.risk)}" onchange="ofSetPr('${pr.id}','risk',this.value)"><i>٪</i></label>
+      <label>ضرايب وتأمينات<input type="text" inputmode="decimal" value="${ofE(pr.tax)}" onchange="ofSetPr('${pr.id}','tax',this.value)"><i>٪</i></label></div>
+    <div class="of-scroll"><table class="of-t"><tr><th>#</th><th>البند</th><th>الوحدة</th><th>الكمية</th><th>تكلفة الوحدة</th><th>سعر البيع</th><th>الإجمالي</th><th></th></tr>
+      ${rows || `<tr><td colspan="8" class="of-none">لسه مفيش بنود — ضيف بند رئيسي أو استورد من Excel</td></tr>`}</table></div>
+    <div class="of-bar"><button type="button" class="btn btn-gold btn-sm" onclick="ofAddItem('${pr.id}','')">+ بند رئيسي</button></div>
+    <div class="of-sum"><div class="of-sum-h">🧮 ملخص التسعيرة</div>
+      <table class="of-t sm">${typeRows}
+        <tr class="tot"><td>التكلفة المباشرة</td><td class="v">${ofM(T.direct)}</td></tr>
+        <tr><td>+ غير مباشرة ${ofPct(ofNum(pr.ind))}</td><td class="v">${ofM(T.ind)}</td></tr>
+        <tr><td>+ الربح</td><td class="v">${ofM(T.prf)}</td></tr>
+        <tr><td>+ الطوارئ ${ofPct(ofNum(pr.risk))}</td><td class="v">${ofM(T.risk)}</td></tr>
+        <tr><td>+ الضرايب والتأمينات ${ofPct(ofNum(pr.tax))}</td><td class="v">${ofM(T.tax)}</td></tr>
+        <tr class="big"><td>= سعر البيع للعميل</td><td class="v">${ofM(T.sale)}</td></tr>
+        <tr><td>صافي الربح المتوقع (بعد التكلفة والغير مباشر والضرايب)</td><td class="v ${T.margin >= 0 ? 'ok' : 'bad'}">${ofM(T.margin)} (${ofPct(T.sale ? T.margin / T.sale * 100 : 0)})</td></tr>
+      </table><div class="hint">📌 = بند ليه سعر بيع ثابت مكتوب بإيدك (مش محسوب من التحليل).</div></div>`;
+}
+function ofRowBtns(pid, k){ return `<button type="button" title="بند فرعي" onclick="ofAddItem('${pid}','${k}')">＋</button><button type="button" title="لفوق" onclick="ofMoveItem('${pid}','${k}',-1)">↑</button><button type="button" title="لتحت" onclick="ofMoveItem('${pid}','${k}',1)">↓</button><button type="button" title="مسح" class="d" onclick="ofDelItem('${pid}','${k}')">✕</button>`; }
+function ofSetPr(id, f, v){ const pr = ofPr(id); if(!pr) return; pr[f] = f === 'name' ? String(v).trim() || pr.name : ofNum(v); pr.updatedAt = ofNow(); ofSave(); ofRender(); }
+function ofSetItem(pid, k, f, v){ const pr = ofPr(pid); const it = pr && pr.items.find(i=> i.k === k); if(!it) return; it[f] = f === 'qty' ? ofNum(v) : v; ofSave(); ofRender(); }
+function ofAddItem(pid, pk){
+  const pr = ofPr(pid); if(!pr) return;
+  if(pk){ const par = pr.items.find(i=> i.k === pk); if(par && !ofIsGroup(pr.items, par) && (par.comps || []).length && !confirm('البند ده هيبقى بند رئيسي (مجموعة) وتحليل سعره مش هيتحسب. تكمل؟')) return; }
+  const it = { k: ofK(), pk: pk || '', n: '', u: pk ? 'م²' : '', qty: 0, comps: [] };
+  // يتحط بعد آخر بند في نفس المستوى
+  const sib = ofKids(pr.items, pk); const last = sib.length ? ofDesc(pr.items, sib[sib.length - 1].k).concat([sib[sib.length - 1]]) : [];
+  const idx = last.length ? Math.max(...last.map(x=> pr.items.indexOf(x))) + 1 : (pk ? pr.items.findIndex(i=> i.k === pk) + 1 : pr.items.length);
+  pr.items.splice(idx, 0, it); ofSave(); ofRender(); ofItemDlg(pid, it.k, true);
+}
+function ofMoveItem(pid, k, dir){
+  const pr = ofPr(pid); const it = pr.items.find(i=> i.k === k); if(!it) return;
+  const sib = ofKids(pr.items, it.pk), i = sib.indexOf(it), j = i + dir; if(j < 0 || j >= sib.length) return;
+  const a = pr.items.indexOf(it), b = pr.items.indexOf(sib[j]); pr.items[a] = sib[j]; pr.items[b] = it; ofSave(); ofRender();
+}
+function ofDelItem(pid, k){
+  const pr = ofPr(pid); const it = pr.items.find(i=> i.k === k); if(!it) return;
+  const kids = ofDesc(pr.items, k); if(!confirm(`تمسح "${it.n || 'البند'}"${kids.length ? ` و${kids.length} بند تحته` : ''}؟`)) return;
+  const gone = new Set([k, ...kids.map(x=> x.k)]); pr.items = pr.items.filter(i=> !gone.has(i.k)); ofSave(); ofRender();
+}
+async function ofApprovePr(id){
+  const pr = ofPr(id); if(!pr) return;
+  if(!ofLeaves(pr.items).length){ showToast('التسعيرة فاضية'); return; }
+  if(!confirm('تعتمد التسعيرة دي؟ أي تسعيرة تانية معتمدة للمشروع هترجع مسودة.')) return;
+  ofArr('ofPricings').filter(p=> p.projectId === pr.projectId).forEach(p=> p.approved = false);
+  pr.approved = true; pr.approvedBy = ofMe(); pr.approvedAt = ofNow(); await ofSaveNow(); ofRender(); showToast('✅ اتعتمدت');
+}
+function ofCopyPr(id){
+  const pr = ofPr(id); if(!pr) return;
+  const cp = JSON.parse(JSON.stringify(pr)); cp.id = uid(); delete cp._sn; cp.name = pr.name + ' (نسخة)'; cp.approved = false; cp.by = ofMe(); cp.createdAt = ofNow(); delete cp.approvedBy; delete cp.approvedAt;
+  ofArr('ofPricings').push(cp); ofSave(); OF.stack.pop(); ofGo('pricing', cp.id); showToast('⧉ اتعملت نسخة — عدّل فيها براحتك');
+}
+async function ofDelPr(id){
+  const pr = ofPr(id); if(!pr) return;
+  if(!(await ofAdminDelete(`مسح التسعيرة "${pr.name}"`))) return;
+  state.ofPricings = ofArr('ofPricings').filter(p=> p.id !== id); await ofSaveNow(); ofBack();
+}
+
+/* ---------- تحرير بند (تحليل السعر) ---------- */
+function ofItemDlg(pid, k, isNew){
+  const pr = ofPr(pid); const it = pr && pr.items.find(i=> i.k === k); if(!it) return;
+  OF.tmp = { pid, k, isNew: !!isNew, it: JSON.parse(JSON.stringify(it)) }; OF.tmp.it.comps = OF.tmp.it.comps || [];
+  ofItemDlgRender();
+}
+function ofItemDlgRender(){
+  const t = OF.tmp; if(!t) return; const pr = ofPr(t.pid), it = t.it, isGroup = ofIsGroup(pr.items, it);
+  const uc = ofUnitCost(it), su = ofSaleUnit(pr, it);
+  const models = ofArr('ofModels');
+  const comps = it.comps.map((c, i)=> `<tr><td><select onchange="ofTmpComp(${i},'t',this.value)">${OF_CT.map(([v, n])=> `<option value="${v}" ${c.t === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+    <td><input value="${ofE(c.n)}" onchange="ofTmpComp(${i},'n',this.value)" placeholder="أسمنت، نجار…"></td><td><input class="s" value="${ofE(c.u)}" onchange="ofTmpComp(${i},'u',this.value)"></td>
+    <td><input class="s" inputmode="decimal" value="${c.q ?? ''}" onchange="ofTmpComp(${i},'q',this.value)"></td><td><input class="s" inputmode="decimal" value="${c.p ?? ''}" onchange="ofTmpComp(${i},'p',this.value)"></td>
+    <td class="v">${ofM(ofNum(c.q) * ofNum(c.p))}</td><td><button type="button" class="of-mini d" onclick="ofTmpCompDel(${i})">✕</button></td></tr>`).join('');
+  document.getElementById('of-dlg-t').textContent = isGroup ? '📁 بند رئيسي' : '🧮 تحليل سعر البند';
+  document.getElementById('of-dlg-b').innerHTML = `
+    <div class="of-grid">
+      <label class="w2">اسم البند<input id="ofi-n" value="${ofE(it.n)}" placeholder="مثلاً: بياض داخلي" onchange="OF.tmp.it.n=this.value"></label>
+      ${isGroup ? '' : `<label>الوحدة<input id="ofi-u" value="${ofE(it.u)}" onchange="OF.tmp.it.u=this.value" placeholder="م² / م.ط / عدد"></label>
+      <label>الكمية<input id="ofi-q" inputmode="decimal" value="${it.qty || ''}" onchange="OF.tmp.it.qty=ofNum(this.value); ofItemDlgRender()"></label>`}
+    </div>
+    ${isGroup ? '<div class="hint">ده بند رئيسي — إجماليه = مجموع البنود اللي تحته.</div>' : `
+    <div class="of-grid">
+      <label class="w2">من نموذج جاهز<select onchange="ofTmpModel(this.value)"><option value="">— اختار نموذج (بيملا المكونات لوحده) —</option>${models.map(m=> `<option value="${m.id}">${ofE(m.name)} (${ofE(m.unit || '')})</option>`).join('')}</select></label>
+    </div>
+    <div class="of-sub-h">مكونات الوحدة الواحدة (لكل ١ ${ofE(it.u || 'وحدة')})</div>
+    <div class="of-scroll"><table class="of-t ed"><tr><th>النوع</th><th>المكون</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr>${comps || '<tr><td colspan="7" class="of-none">مفيش مكونات</td></tr>'}</table></div>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="ofTmpCompAdd()">+ مكون</button>
+    <div class="of-grid" style="margin-top:10px;">
+      <label>نسبة ربح خاصة بالبند<input inputmode="decimal" value="${it.prf ?? ''}" placeholder="${ofE(pr.prf)} (العامة)" onchange="OF.tmp.it.prf=this.value===''?'':ofNum(this.value); ofItemDlgRender()"></label>
+      <label>سعر بيع ثابت (اختياري)<input inputmode="decimal" value="${it.sp ?? ''}" placeholder="محسوب لوحده" onchange="OF.tmp.it.sp=this.value===''?'':ofNum(this.value); ofItemDlgRender()"></label>
+    </div>
+    <div class="of-calc"><span>تكلفة الوحدة <b>${ofM(uc)}</b></span><span>سعر البيع للوحدة <b>${ofM(su)}</b></span><span>الإجمالي <b>${ofM(su * ofNum(it.qty))}</b></span></div>`}
+    <div class="of-bar end">${isGroup ? '' : '<button type="button" class="btn btn-ghost btn-sm" onclick="ofTmpSaveModel()">🧩 احفظه كنموذج</button>'}
+      <button type="button" class="btn btn-primary" onclick="ofItemDlgSave()">💾 حفظ</button></div>`;
+  document.getElementById('of-dlg').classList.add('show');
+}
+function ofTmpComp(i, f, v){ const c = OF.tmp.it.comps[i]; if(!c) return; c[f] = (f === 'q' || f === 'p') ? ofNum(v) : v; ofItemDlgRender(); }
+function ofTmpCompAdd(){ OF.tmp.it.comps.push({ k: ofK(), t: 'mat', n: '', u: '', q: 1, p: 0 }); ofItemDlgRender(); }
+function ofTmpCompDel(i){ OF.tmp.it.comps.splice(i, 1); ofItemDlgRender(); }
+function ofTmpModel(mid){
+  const m = ofArr('ofModels').find(x=> x.id === mid); if(!m) return;
+  const it = OF.tmp.it; it.n = ofVal('ofi-n') || it.n || m.name; it.u = it.u || m.unit || ''; it.mid = m.id;
+  it.comps = (m.comps || []).map(c=> Object.assign({}, c, { k: ofK() })); ofItemDlgRender();
+}
+function ofItemDlgSave(){
+  const t = OF.tmp; if(!t) return; const pr = ofPr(t.pid); const idx = pr.items.findIndex(i=> i.k === t.k); if(idx < 0){ ofDlgClose(); return; }
+  t.it.n = (ofVal('ofi-n') || '').trim(); if(document.getElementById('ofi-u')) t.it.u = ofVal('ofi-u'); if(document.getElementById('ofi-q')) t.it.qty = ofNum(ofVal('ofi-q'));
+  if(!t.it.n){ showToast('اكتب اسم البند'); return; }
+  pr.items[idx] = t.it; pr.updatedAt = ofNow(); ofDlgClose(); ofSave(); ofRender();
+}
+function ofTmpSaveModel(){
+  const it = OF.tmp.it; it.n = (ofVal('ofi-n') || it.n || '').trim();
+  if(!it.n || !it.comps.length){ showToast('اكتب اسم البند وضيف مكونات الأول'); return; }
+  const ex = ofArr('ofModels').find(m=> m.name === it.n);
+  if(ex){ if(!confirm(`فيه نموذج اسمه "${it.n}" — تحدّثه بالمكونات دي؟`)) return; ex.comps = it.comps.map(c=> Object.assign({}, c)); ex.unit = it.u; ex.updatedAt = ofNow(); }
+  else ofArr('ofModels').push({ id: uid(), name: it.n, unit: it.u || '', comps: it.comps.map(c=> Object.assign({}, c)), by: ofMe(), createdAt: ofNow() });
+  ofSave(); showToast('🧩 اتحفظ في نماذج البنود');
+}
+
+/* ---------- Excel ---------- */
+function ofImportDlg(pid){
+  ofDlg('⬆️ استيراد جدول الكميات', `
+    <div class="hint">الأعمدة بالترتيب: <b>رقم البند</b> | <b>اسم البند</b> | <b>الوحدة</b> | <b>الكمية</b> | سعر الوحدة (اختياري).<br>
+    رقم البند زي 1 و 1.1 و 1.2.3 بيعمل الشجرة لوحده. الصف اللي من غير كمية ولا وحدة بيبقى بند رئيسي.</div>
+    ${window.XLSX ? `<div class="field"><label>ملف Excel</label><input type="file" id="ofx-file" accept=".xlsx,.xls,.csv"></div>` : ''}
+    <div class="field"><label>أو انسخ الصفوف من Excel والزقها هنا</label><textarea id="ofx-paste" rows="7" placeholder="1	أعمال المباني\n1.1	مباني طوب	م³	120	1500"></textarea></div>
+    <label class="of-chk"><input type="checkbox" id="ofx-replace"> امسح البنود اللي موجودة الأول</label>
+    <div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofImportRun('${pid}')">⬆️ استورد</button></div>`);
+}
+async function ofImportRun(pid){
+  const pr = ofPr(pid); if(!pr) return;
+  let rows = [];
+  const f = document.getElementById('ofx-file');
+  if(f && f.files && f.files[0]){
+    const buf = await f.files[0].arrayBuffer(); const wb = XLSX.read(buf, { type: 'array' });
+    rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+  } else {
+    rows = (ofVal('ofx-paste') || '').split(/\r?\n/).filter(l=> l.trim()).map(l=> l.split('\t'));
+  }
+  const n = ofImportRows(pr, rows, document.getElementById('ofx-replace').checked);
+  if(!n){ showToast('مفيش صفوف اتقرت — اتأكد من ترتيب الأعمدة'); return; }
+  ofDlgClose(); ofSave(); ofRender(); showToast(`✅ اتضاف ${n} بند`);
+}
+function ofImportRows(pr, rows, replace){
+  if(replace) pr.items = [];
+  const byCode = {}; let n = 0, lastTop = '';
+  rows.forEach(r=>{
+    r = (r || []).map(x=> x == null ? '' : String(x).trim());
+    let [code, name, unit, qty, price] = r;
+    if(!name && code && isNaN(ofNum(code))){ name = code; code = ''; }
+    if(!name) return;
+    if(/^(البند|بيان|اسم البند|الوصف|description|item)$/i.test(name)) return;
+    code = String(code || '').replace(/[٠-٩]/g, d=> '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[-/]/g, '.').replace(/\.+$/, '');
+    const parentCode = code.includes('.') ? code.split('.').slice(0, -1).join('.') : '';
+    const pk = parentCode && byCode[parentCode] ? byCode[parentCode] : (!code && lastTop && (unit || qty) ? lastTop : '');
+    const it = { k: ofK(), pk, n: name, u: unit || '', qty: ofNum(qty), comps: [] };
+    if(price !== undefined && price !== '' && ofNum(price)) it.sp = ofNum(price);
+    pr.items.push(it); n++;
+    if(code) byCode[code] = it.k;
+    if(!pk && !unit && !ofNum(qty)) lastTop = it.k;
+  });
+  return n;
+}
+function ofExportPr(id){
+  const pr = ofPr(id); if(!pr || !window.XLSX){ showToast('Excel مش متاح'); return; }
+  const aoa = [['رقم البند','البند','الوحدة','الكمية','تكلفة الوحدة','سعر البيع للوحدة','الإجمالي']];
+  ofWalk(pr.items, (it, code)=>{ if(ofIsGroup(pr.items, it)) aoa.push([code, it.n, '', '', '', '', ofR(ofGroupTotal(pr.items, it.k, i=> ofNum(i.qty) * ofSaleUnit(pr, i)))]);
+    else aoa.push([code, it.n, it.u, ofNum(it.qty), ofR(ofUnitCost(it)), ofSaleUnit(pr, it), ofR(ofNum(it.qty) * ofSaleUnit(pr, it))]); });
+  const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 9 }, { wch: 40 }, { wch: 8 }, { wch: 10 }, { wch: 13 }, { wch: 14 }, { wch: 15 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'BOQ');
+  const blob = new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const p = ofProj(pr.projectId);
+  shareBlob(blob, `جدول-كميات-${(p ? p.name : '').replace(/\s+/g, '-')}.xlsx`, blob.type, 'جدول الكميات');
+}
+
+/* ---------- نماذج البنود ---------- */
+function ofVModels(){
+  const list = ofArr('ofModels');
+  return `<div class="of-bar"><button type="button" class="btn btn-primary btn-sm" onclick="ofNewModel()">+ نموذج جديد</button></div>
+    <div class="hint">النموذج = مكونات ١ وحدة من البند (مثلاً ١ م² بياض: أسمنت، رملة، مصنعية…). لما تختاره في التسعيرة بيملا التحليل لوحده. لو سعر خامة اتغير عدّله هنا، وفي التسعيرة اختار النموذج تاني.</div>
+    ${list.length ? `<div class="of-scroll"><table class="of-t"><tr><th>النموذج</th><th>الوحدة</th><th>المكونات</th><th>تكلفة الوحدة</th></tr>
+    ${list.map(m=> `<tr onclick="ofGo('model','${m.id}')" class="lnk"><td><b>${ofE(m.name)}</b></td><td>${ofE(m.unit)}</td><td>${(m.comps || []).length}</td><td class="v">${ofM(ofUnitCost(m))}</td></tr>`).join('')}</table></div>`
+    : ofEmpty('🧩', 'لسه مفيش نماذج — تقدر تعمل نموذج من هنا، أو من جوه أي بند في التسعيرة "احفظه كنموذج"')}`;
+}
+function ofNewModel(){ const m = { id: uid(), name: 'نموذج جديد', unit: 'م²', comps: [], by: ofMe(), createdAt: ofNow() }; ofArr('ofModels').push(m); ofSave(); ofGo('model', m.id); }
+function ofVModel(id){
+  const m = ofArr('ofModels').find(x=> x.id === id); if(!m) return ofEmpty('🤷', 'النموذج ده اتمسح');
+  m.comps = m.comps || [];
+  return `<div class="of-grid"><label class="w2">اسم النموذج<input value="${ofE(m.name)}" onchange="ofModelSet('${id}','name',this.value)"></label><label>الوحدة<input value="${ofE(m.unit)}" onchange="ofModelSet('${id}','unit',this.value)"></label></div>
+    <div class="of-scroll"><table class="of-t ed"><tr><th>النوع</th><th>المكون</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr>
+    ${m.comps.map((c, i)=> `<tr><td><select onchange="ofModelComp('${id}',${i},'t',this.value)">${OF_CT.map(([v, n])=> `<option value="${v}" ${c.t === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+      <td><input value="${ofE(c.n)}" onchange="ofModelComp('${id}',${i},'n',this.value)"></td><td><input class="s" value="${ofE(c.u)}" onchange="ofModelComp('${id}',${i},'u',this.value)"></td>
+      <td><input class="s" inputmode="decimal" value="${c.q ?? ''}" onchange="ofModelComp('${id}',${i},'q',this.value)"></td><td><input class="s" inputmode="decimal" value="${c.p ?? ''}" onchange="ofModelComp('${id}',${i},'p',this.value)"></td>
+      <td class="v">${ofM(ofNum(c.q) * ofNum(c.p))}</td><td><button type="button" class="of-mini d" onclick="ofModelCompDel('${id}',${i})">✕</button></td></tr>`).join('')}
+    </table></div>
+    <div class="of-bar"><button type="button" class="btn btn-ghost btn-sm" onclick="ofModelCompAdd('${id}')">+ مكون</button><span class="of-calc"><span>تكلفة الوحدة <b>${ofM(ofUnitCost(m))}</b></span></span>
+    <button type="button" class="btn btn-ghost btn-sm of-del" onclick="ofModelDel('${id}')">🗑️ مسح النموذج</button></div>`;
+}
+function ofModelSet(id, f, v){ const m = ofArr('ofModels').find(x=> x.id === id); if(!m) return; m[f] = v; m.updatedAt = ofNow(); ofSave(); ofRender(); }
+function ofModelComp(id, i, f, v){ const m = ofArr('ofModels').find(x=> x.id === id); const c = m && m.comps[i]; if(!c) return; c[f] = (f === 'q' || f === 'p') ? ofNum(v) : v; m.updatedAt = ofNow(); ofSave(); ofRender(); }
+function ofModelCompAdd(id){ const m = ofArr('ofModels').find(x=> x.id === id); if(!m) return; m.comps.push({ k: ofK(), t: 'mat', n: '', u: '', q: 1, p: 0 }); ofSave(); ofRender(); }
+function ofModelCompDel(id, i){ const m = ofArr('ofModels').find(x=> x.id === id); if(!m) return; m.comps.splice(i, 1); ofSave(); ofRender(); }
+async function ofModelDel(id){ if(!(await ofAdminDelete('مسح النموذج'))) return; state.ofModels = ofArr('ofModels').filter(m=> m.id !== id); await ofSaveNow(); ofBack(); }
+
+/* =============================== ٢) عروض الأسعار =============================== */
+function ofQuoteTotals(q){
+  const sub = ofLeaves(q.items).reduce((s, i)=> s + ofNum(i.qty) * ofNum(i.price), 0);
+  const disc = q.discT === 'amt' ? ofNum(q.disc) : sub * ofNum(q.disc) / 100;
+  const after = sub - disc, vat = after * ofNum(q.vat) / 100;
+  return { sub, disc, after, vat, total: after + vat };
+}
+function ofVQuotes(){
+  const list = ofArr('ofQuotes').filter(q=> q.projectId === OF.pid).sort((a, b)=> b.no - a.no), ap = ofApproved(OF.pid);
+  return `<div class="of-bar">${ap ? `<button type="button" class="btn btn-primary btn-sm" onclick="ofNewQuote('${ap.id}')">+ عرض سعر من "${ofE(ap.name)}"</button>` : '<div class="step-warn">اعتمد تسعيرة الأول من "📋 الكميات والتسعير" علشان يطلع منها عرض سعر.</div>'}</div>
+    ${list.map(q=>{ const T = ofQuoteTotals(q); return `<div class="of-card ${q.status === 'accepted' ? 'ok' : q.status === 'rejected' ? 'bad' : ''}" onclick="ofGo('quote','${q.id}')">
+      <div class="of-card-h"><b>عرض سعر رقم ${q.no}</b><span class="of-tag ${q.status === 'accepted' ? 'g' : q.status === 'rejected' ? 'r' : ''}">${OF_QST[q.status] || ''}</span></div>
+      <div class="of-card-row"><span>${ofDate(q.date)}</span><span>${ofLeaves(q.items).length} بند</span><span>الإجمالي <b>${ofM(T.total)}</b></span></div></div>`; }).join('') || ofEmpty('💬', 'لسه مفيش عروض أسعار')}`;
+}
+function ofNewQuote(prId){
+  const pr = ofPr(prId); if(!pr) return;
+  if(!pr.approved && !confirm('التسعيرة دي مش معتمدة — تعمل منها عرض سعر برضه؟')) return;
+  const no = ofArr('ofQuotes').filter(q=> q.projectId === pr.projectId).reduce((m, q)=> Math.max(m, q.no || 0), 0) + 1;
+  const q = { id: uid(), projectId: pr.projectId, pricingId: pr.id, no, date: ofToday(), status: 'draft', discT: 'pct', disc: 0, vat: 14,
+    items: pr.items.map(it=> ({ k: it.k, pk: it.pk || '', n: it.n, u: it.u, qty: ofNum(it.qty), price: ofIsGroup(pr.items, it) ? 0 : ofSaleUnit(pr, it) })), notes: '', by: ofMe(), createdAt: ofNow() };
+  ofArr('ofQuotes').push(q); ofSave(); if(OF.pid !== pr.projectId) OF.pid = pr.projectId; ofGo('quote', q.id);
+}
+function ofQt(id){ return ofArr('ofQuotes').find(q=> q.id === id); }
+function ofVQuote(id){
+  const q = ofQt(id); if(!q) return ofEmpty('🤷', 'العرض ده اتمسح');
+  const T = ofQuoteTotals(q); let rows = '';
+  ofWalk(q.items, (it, code, d)=>{ const g = ofIsGroup(q.items, it), pad = `style="padding-inline-start:${6 + d * 14}px"`;
+    rows += g ? `<tr class="grp"><td class="c">${code}</td><td ${pad} colspan="4"><b>${ofE(it.n)}</b></td><td class="v"><b>${ofM(ofGroupTotal(q.items, it.k, i=> ofNum(i.qty) * ofNum(i.price)))}</b></td></tr>`
+      : `<tr><td class="c">${code}</td><td ${pad}>${ofE(it.n)}</td><td>${ofE(it.u)}</td><td class="v">${ofQ(it.qty)}</td><td class="v">${ofM(it.price)}</td><td class="v">${ofM(ofNum(it.qty) * ofNum(it.price))}</td></tr>`; });
+  const hasC = ofClientContract(q.projectId);
+  return `<div class="of-bar"><b>عرض سعر رقم ${q.no}</b>
+      <select onchange="ofQSet('${id}','status',this.value)">${Object.entries(OF_QST).map(([v, n])=> `<option value="${v}" ${q.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <input type="date" value="${ofE(q.date)}" onchange="ofQSet('${id}','date',this.value)">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofPdfQuote('${id}')">📄 PDF</button>
+      ${hasC ? '<span class="of-tag g">العقد اتعمل</span>' : `<button type="button" class="btn btn-primary btn-sm" onclick="ofQuoteToContract('${id}')">📝 حوّله لعقد</button>`}
+      <button type="button" class="btn btn-ghost btn-sm of-del" onclick="ofDelQuote('${id}')">🗑️</button></div>
+    <div class="of-scroll"><table class="of-t"><tr><th>#</th><th>البند</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>${rows}</table></div>
+    <div class="of-pcts">
+      <label>الخصم<input inputmode="decimal" value="${ofE(q.disc)}" onchange="ofQSet('${id}','disc',this.value)"><select onchange="ofQSet('${id}','discT',this.value)"><option value="pct" ${q.discT !== 'amt' ? 'selected' : ''}>٪</option><option value="amt" ${q.discT === 'amt' ? 'selected' : ''}>ج.م</option></select></label>
+      <label>ضريبة القيمة المضافة<input inputmode="decimal" value="${ofE(q.vat)}" onchange="ofQSet('${id}','vat',this.value)"><i>٪</i></label></div>
+    <table class="of-t sm"><tr><td>الإجمالي</td><td class="v">${ofM(T.sub)}</td></tr>${T.disc ? `<tr><td>− الخصم</td><td class="v">${ofM(T.disc)}</td></tr><tr><td>بعد الخصم</td><td class="v">${ofM(T.after)}</td></tr>` : ''}
+      ${T.vat ? `<tr><td>+ ضريبة القيمة المضافة ${ofPct(ofNum(q.vat))}</td><td class="v">${ofM(T.vat)}</td></tr>` : ''}<tr class="big"><td>الإجمالي النهائي</td><td class="v">${ofM(T.total)}</td></tr></table>
+    <div class="field"><label>ملاحظات وشروط (بتظهر في العرض)</label><textarea onchange="ofQSet('${id}','notes',this.value)" placeholder="مدة التنفيذ، طريقة الدفع، صلاحية العرض…">${ofE(q.notes)}</textarea></div>
+    <div class="hint">العرض بيطلع للعميل بالسعر النهائي بس — من غير تحليل التكلفة ولا نسب الربح.</div>`;
+}
+function ofQSet(id, f, v){ const q = ofQt(id); if(!q) return; q[f] = (f === 'disc' || f === 'vat') ? ofNum(v) : v; q.updatedAt = ofNow(); ofSave(); ofRender(); }
+async function ofDelQuote(id){ if(!(await ofAdminDelete('مسح عرض السعر'))) return; state.ofQuotes = ofArr('ofQuotes').filter(q=> q.id !== id); await ofSaveNow(); ofBack(); }
+function ofQuoteToContract(id){
+  const q = ofQt(id); if(!q) return; if(ofClientContract(q.projectId)){ showToast('المشروع ليه عقد عميل بالفعل'); return; }
+  const T = ofQuoteTotals(q), r = T.sub ? T.disc / T.sub : 0, p = ofProj(q.projectId);
+  const c = { id: uid(), projectId: q.projectId, kind: 'client', no: 1, quoteId: q.id, party: (p && p.client) || '', date: ofToday(),
+    items: q.items.map(it=> ({ k: it.k, pk: it.pk, n: it.n, u: it.u, qty: ofNum(it.qty), price: ofR(ofNum(it.price) * (1 - r)) })),
+    adv: 0, advPct: 0, retPct: 5, vatPct: ofNum(q.vat), collect: 'extracts', paused: false, notes: q.notes || '', changes: [], by: ofMe(), createdAt: ofNow() };
+  q.status = 'accepted'; ofArr('ofContracts').push(c); ofSave(); OF.stack = []; OF.view = 'contracts'; ofGo('contract', c.id); showToast('📝 اتعمل العقد — كمّل الدفعة المقدمة ونسبة التأمين');
+}
+
+/* =============================== ٣) العقود =============================== */
+function ofCt(id){ return ofArr('ofContracts').find(c=> c.id === id); }
+function ofCtName(c){ return c.kind === 'client' ? '📝 عقد العميل' + (c.party ? ' — ' + c.party : '') : '🔨 مقاول باطن — ' + (c.party || ''); }
+function ofVContracts(){
+  const list = ofArr('ofContracts').filter(c=> c.projectId === OF.pid), cc = list.find(c=> c.kind === 'client');
+  const card = c=>{ const s = ofContractStatus(c); return `<div class="of-card ${c.paused ? 'bad' : ''}" onclick="ofGo('contract','${c.id}')">
+    <div class="of-card-h"><b>${ofE(ofCtName(c))}</b>${c.paused ? '<span class="of-tag r">⏸️ موقوف</span>' : ''}</div>
+    <div class="of-card-row"><span>قيمة العقد <b>${ofM(s.value)}</b></span><span>مستخلصات معتمدة ${ofM(s.approvedNet)}</span><span>${c.kind === 'client' ? 'اتحصّل' : 'اتدفع'} ${ofM(s.paid)}</span><span class="${s.left > 0.5 ? 'bad' : 'ok'}">${c.kind === 'client' ? 'باقي على العميل' : 'باقي للمقاول'} <b>${ofM(s.left)}</b></span></div>
+    ${s.pending ? `<small>⏳ ${s.pending} مستخلص لسه بيتعتمد</small>` : ''}</div>`; };
+  return `<div class="of-bar">${cc ? '' : `<button type="button" class="btn btn-primary btn-sm" onclick="ofNewClientContract()">+ عقد العميل</button>`}
+      <button type="button" class="btn btn-gold btn-sm" onclick="ofNewSubContract()">+ عقد مقاول باطن</button></div>
+    ${cc ? card(cc) : `<div class="hint">عقد العميل بيتعمل من عرض سعر وافق عليه (💬 ← 📝 حوّله لعقد)، أو من التسعيرة المعتمدة على طول.</div>`}
+    ${list.filter(c=> c.kind === 'sub').length ? '<div class="of-sub-h">🔨 مقاولين الباطن</div>' + list.filter(c=> c.kind === 'sub').map(card).join('') : ''}`;
+}
+function ofNewClientContract(){
+  const ap = ofApproved(OF.pid);
+  const qs = ofArr('ofQuotes').filter(q=> q.projectId === OF.pid && q.status !== 'rejected').sort((a, b)=> b.no - a.no);
+  if(qs.length && confirm(`تعمل العقد من عرض السعر رقم ${qs[0].no}؟ (لو لأ هيتعمل من التسعيرة المعتمدة)`)){ ofQuoteToContract(qs[0].id); return; }
+  const p = ofProj(OF.pid);
+  const c = { id: uid(), projectId: OF.pid, kind: 'client', no: 1, party: (p && p.client) || '', date: ofToday(),
+    items: ap ? ap.items.map(it=> ({ k: it.k, pk: it.pk || '', n: it.n, u: it.u, qty: ofNum(it.qty), price: ofIsGroup(ap.items, it) ? 0 : ofSaleUnit(ap, it) })) : [],
+    adv: 0, advPct: 0, retPct: 5, vatPct: 0, collect: 'extracts', paused: false, notes: '', changes: [], by: ofMe(), createdAt: ofNow() };
+  ofArr('ofContracts').push(c); ofSave(); ofGo('contract', c.id);
+}
+function ofNewSubContract(){
+  const no = ofArr('ofContracts').filter(c=> c.projectId === OF.pid && c.kind === 'sub').length + 1;
+  const c = { id: uid(), projectId: OF.pid, kind: 'sub', no, party: '', supplierId: '', date: ofToday(), items: [], adv: 0, advPct: 0, retPct: 5, vatPct: 0, paused: false, notes: '', changes: [], by: ofMe(), createdAt: ofNow() };
+  ofArr('ofContracts').push(c); ofSave(); ofGo('contract', c.id);
+}
+function ofVContract(id){
+  const c = ofCt(id); if(!c) return ofEmpty('🤷', 'العقد ده اتمسح');
+  c.items = c.items || []; const s = ofContractStatus(c), isC = c.kind === 'client';
+  let rows = '';
+  if(isC){
+    ofWalk(c.items, (it, code, d)=>{ const g = ofIsGroup(c.items, it), pad = `style="padding-inline-start:${6 + d * 14}px"`;
+      rows += g ? `<tr class="grp"><td class="c">${code}</td><td ${pad} colspan="4"><b>${ofE(it.n)}</b></td><td class="v"><b>${ofM(ofGroupTotal(c.items, it.k, i=> ofNum(i.qty) * ofNum(i.price)))}</b></td><td></td></tr>`
+        : `<tr><td class="c">${code}</td><td ${pad}>${ofE(it.n)}</td><td>${ofE(it.u)}</td><td><input class="of-in" inputmode="decimal" value="${it.qty || ''}" onchange="ofCtItem('${id}','${it.k}','qty',this.value)"></td>
+          <td><input class="of-in" inputmode="decimal" value="${it.price || ''}" onchange="ofCtItem('${id}','${it.k}','price',this.value)"></td><td class="v">${ofM(ofNum(it.qty) * ofNum(it.price))}</td><td></td></tr>`; });
+  } else {
+    const codes = ofCodes(ofProjItems(c.projectId).items);
+    rows = c.items.map(it=> `<tr><td class="c">${codes[it.k] || ''}</td><td>${ofE(it.n)}</td><td>${ofE(it.u)}</td><td><input class="of-in" inputmode="decimal" value="${it.qty || ''}" onchange="ofCtItem('${id}','${it.k}','qty',this.value)"></td>
+      <td><input class="of-in" inputmode="decimal" value="${it.price || ''}" onchange="ofCtItem('${id}','${it.k}','price',this.value)"></td><td class="v">${ofM(ofNum(it.qty) * ofNum(it.price))}</td>
+      <td><select class="of-sel" onchange="ofCtItem('${id}','${it.k}','mode',this.value)"><option value="lab" ${it.mode !== 'labmat' ? 'selected' : ''}>مصنعية بس</option><option value="labmat" ${it.mode === 'labmat' ? 'selected' : ''}>مصنعية + خامات</option></select>
+      <button type="button" class="of-mini d" onclick="ofCtItemDel('${id}','${it.k}')">✕</button></td></tr>`).join('');
+  }
+  const sups = (state.suppliers || []);
+  return `<div class="of-bar"><b>${ofE(ofCtName(c))}</b>${c.paused ? '<span class="of-tag r">⏸️ موقوف مؤقتاً</span>' : ''}
+      <button type="button" class="btn btn-primary btn-sm" onclick="OF.view='extracts'; OF.stack=[]; ofGo('extracts','${id}')">🧾 المستخلصات (${s.exs.length})</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofPdfContract('${id}')">📄 PDF</button>
+      <button type="button" class="btn btn-ghost btn-sm of-del" onclick="ofDelContract('${id}')">🗑️</button></div>
+    <div class="of-kpis">${ofKpiCard('قيمة العقد', ofM(s.value), c.vatPct ? `+ ضريبة ${ofPct(ofNum(c.vatPct))}` : '')}${ofKpiCard('مستخلصات معتمدة (صافي)', ofM(s.approvedNet))}
+      ${ofKpiCard(isC ? 'اتحصّل من العميل' : 'اتدفع للمقاول', ofM(s.paid))}${ofKpiCard(isC ? 'باقي على العميل' : 'باقي للمقاول', ofM(s.left), isC ? 'الدفعة المقدمة + المستخلصات المعتمدة − اللي اتحصّل' : '', s.left > 0.5 ? 'warn' : 'ok')}
+      ${ofKpiCard('تأمين أعمال محجوز', ofM(s.retHeld))}</div>
+    <div class="of-grid">
+      ${isC ? `<label class="w2">العميل<input value="${ofE(c.party)}" onchange="ofCtSet('${id}','party',this.value)"></label>`
+        : `<label>المقاول (من الموردين)<select onchange="ofCtSup('${id}',this.value)"><option value="">— مش متسجل —</option>${sups.map(x=> `<option value="${x.id}" ${c.supplierId === x.id ? 'selected' : ''}>${ofE(x.name)}</option>`).join('')}</select></label>
+          <label>اسم المقاول<input value="${ofE(c.party)}" onchange="ofCtSet('${id}','party',this.value)" placeholder="مثلاً: أحمد للنجارة"></label>`}
+      <label>تاريخ العقد<input type="date" value="${ofE(c.date)}" onchange="ofCtSet('${id}','date',this.value)"></label>
+      <label>الدفعة المقدمة (مبلغ)<input inputmode="decimal" value="${c.adv || ''}" onchange="ofCtSet('${id}','adv',this.value)"></label>
+      <label>خصم الدفعة المقدمة من كل مستخلص<span class="of-pin"><input inputmode="decimal" value="${c.advPct || ''}" onchange="ofCtSet('${id}','advPct',this.value)"><i>٪</i></span></label>
+      <label>تأمين أعمال<span class="of-pin"><input inputmode="decimal" value="${c.retPct || ''}" onchange="ofCtSet('${id}','retPct',this.value)"><i>٪</i></span></label>
+      <label>ضريبة القيمة المضافة<span class="of-pin"><input inputmode="decimal" value="${c.vatPct || ''}" onchange="ofCtSet('${id}','vatPct',this.value)"><i>٪</i></span></label>
+      ${isC ? `<label>التحصيل<select onchange="ofCtSet('${id}','collect',this.value)"><option value="extracts" ${c.collect !== 'payments' ? 'selected' : ''}>بالمستخلصات المعتمدة</option><option value="payments" ${c.collect === 'payments' ? 'selected' : ''}>دفعات على قيمة العقد</option></select></label>` : ''}
+      <label class="of-chk"><input type="checkbox" ${c.paused ? 'checked' : ''} onchange="ofCtSet('${id}','paused',this.checked)"> ⏸️ إيقاف مؤقت للعقد</label>
+    </div>
+    <div class="of-sub-h">بنود العقد ${isC ? '' : `<button type="button" class="btn btn-ghost btn-sm" onclick="ofSubPick('${id}')">+ بنود من المشروع</button>`}</div>
+    <div class="of-scroll"><table class="of-t"><tr><th>#</th><th>البند</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr>${rows || `<tr><td colspan="7" class="of-none">${isC ? 'العقد من غير بنود — اعمل تسعيرة واعتمدها الأول' : 'اختار البنود اللي المقاول هيشتغلها'}</td></tr>`}</table></div>
+    ${!isC ? '<div class="hint">"مصنعية + خامات": الخامات اللي بتسلمها الشركة للمقاول بتتحاسب عليه كخصم في المستخلص.</div>' : ''}
+    <div class="field"><label>شروط وملاحظات العقد</label><textarea onchange="ofCtSet('${id}','notes',this.value)">${ofE(c.notes)}</textarea></div>
+    ${(c.changes || []).length ? `<details class="of-log"><summary>📜 التعديلات بعد التعاقد (${c.changes.length})</summary>${c.changes.slice().reverse().map(x=> `<div>• ${ofE(x.txt)} <small>— ${ofE(x.by)} ${ofDate(x.at)}</small></div>`).join('')}</details>` : ''}`;
+}
+function ofCtSet(id, f, v){
+  const c = ofCt(id); if(!c) return;
+  c[f] = ['adv','advPct','retPct','vatPct'].includes(f) ? ofNum(v) : v;
+  if(f === 'paused') (c.changes = c.changes || []).push({ k: ofK(), at: ofNow(), by: ofMe(), txt: v ? 'العقد اتوقف مؤقتاً' : 'العقد رجع يشتغل' });
+  c.updatedAt = ofNow(); ofSave(); ofRender();
+}
+function ofCtSup(id, sid){ const c = ofCt(id); if(!c) return; c.supplierId = sid; const s = (state.suppliers || []).find(x=> x.id === sid); if(s && !c.party) c.party = s.name; ofSave(); ofRender(); }
+function ofCtItem(id, k, f, v){
+  const c = ofCt(id); const it = c && c.items.find(i=> i.k === k); if(!it) return;
+  const old = it[f]; it[f] = (f === 'qty' || f === 'price') ? ofNum(v) : v;
+  if((f === 'qty' || f === 'price') && ofNum(old) !== it[f]) (c.changes = c.changes || []).push({ k: ofK(), at: ofNow(), by: ofMe(), txt: `${f === 'qty' ? 'كمية' : 'سعر'} "${it.n}" من ${ofQ(old)} لـ ${ofQ(it[f])}` });
+  c.updatedAt = ofNow(); ofSave(); ofRender();
+}
+function ofCtItemDel(id, k){ const c = ofCt(id); if(!c) return; if(ofExtracts(id).some(e=> ofNum((e.cur || {})[k]))){ showToast('البند ده عليه مستخلصات — مينفعش يتشال'); return; } c.items = c.items.filter(i=> i.k !== k); ofSave(); ofRender(); }
+function ofSubPick(id){
+  const c = ofCt(id); const src = ofProjItems(c.projectId); const leaves = ofLeaves(src.items), codes = ofCodes(src.items);
+  if(!leaves.length){ showToast('اعتمد تسعيرة أو اعمل عقد العميل الأول'); return; }
+  const taken = {}; ofArr('ofContracts').filter(x=> x.projectId === c.projectId && x.kind === 'sub' && x.id !== id).forEach(x=> (x.items || []).forEach(i=> taken[i.k] = (taken[i.k] || 0) + ofNum(i.qty)));
+  const have = new Set(c.items.map(i=> i.k));
+  ofDlg('+ بنود لمقاول الباطن', `<div class="hint">ممكن تقسم كمية البند على أكتر من مقاول — الكمية المقترحة = الباقي اللي مش متوزع.</div>
+    <div class="of-scroll"><table class="of-t"><tr><th></th><th>#</th><th>البند</th><th>الباقي</th><th>الكمية</th><th>سعر المقاول</th></tr>
+    ${leaves.filter(i=> !have.has(i.k)).map(i=>{ const left = Math.max(0, ofNum(i.qty) - (taken[i.k] || 0)); const bu = ofApproved(c.projectId) ? ofGroupLab(c.projectId, i) : 0;
+      return `<tr><td><input type="checkbox" class="ofsp-c" data-k="${i.k}"></td><td class="c">${codes[i.k]}</td><td>${ofE(i.n)} <small>${ofE(i.u)}</small></td><td class="v">${ofQ(left)}</td>
+      <td><input class="of-in ofsp-q" data-k="${i.k}" inputmode="decimal" value="${left}"></td><td><input class="of-in ofsp-p" data-k="${i.k}" inputmode="decimal" value="${bu ? ofR(bu) : ''}" placeholder="سعر الوحدة"></td></tr>`; }).join('')}
+    </table></div><div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofSubPickSave('${id}')">ضيف المختار</button></div>`);
+}
+// سعر مقترح لمقاول الباطن = المصنعيات + العمالة من تحليل البند
+function ofGroupLab(pid, it){ const pr = ofApproved(pid); const src = pr && pr.items.find(i=> i.k === it.k); return src ? (src.comps || []).filter(c=> c.t === 'wrk' || c.t === 'lab').reduce((s, c)=> s + ofNum(c.q) * ofNum(c.p), 0) : 0; }
+function ofSubPickSave(id){
+  const c = ofCt(id); const src = ofProjItems(c.projectId).items; let n = 0;
+  document.querySelectorAll('.ofsp-c:checked').forEach(ch=>{ const k = ch.dataset.k, it = src.find(i=> i.k === k); if(!it) return;
+    const q = ofNum(document.querySelector(`.ofsp-q[data-k="${k}"]`).value), p = ofNum(document.querySelector(`.ofsp-p[data-k="${k}"]`).value);
+    c.items.push({ k, pk: '', n: it.n, u: it.u, qty: q, price: p, mode: 'lab' }); n++; });
+  if(!n){ showToast('اختار بند واحد على الأقل'); return; }
+  ofDlgClose(); ofSave(); ofRender();
+}
+async function ofDelContract(id){
+  const c = ofCt(id); if(!c) return;
+  if(ofExtracts(id).length){ showToast('العقد عليه مستخلصات — امسحها الأول'); return; }
+  if(!(await ofAdminDelete('مسح العقد'))) return; state.ofContracts = ofArr('ofContracts').filter(x=> x.id !== id); await ofSaveNow(); ofBack();
+}
+
+/* =============================== ٤) المستخلصات =============================== */
+function ofVExtracts(cid){
+  const list = ofArr('ofContracts').filter(c=> c.projectId === OF.pid);
+  if(!list.length) return ofEmpty('🧾', 'لازم يبقى فيه عقد الأول (📝 العقود)');
+  const c = (cid && ofCt(cid)) || list.find(x=> x.kind === 'client') || list[0];
+  const s = ofContractStatus(c), stg = ofStages(c);
+  return `<div class="of-chips">${list.map(x=> `<button type="button" class="${x.id === c.id ? 'on' : ''}" onclick="OF.arg='${x.id}'; ofRender()">${ofE(ofCtName(x))}</button>`).join('')}</div>
+    <div class="of-bar"><button type="button" class="btn btn-primary btn-sm" onclick="ofNewExtract('${c.id}')">+ مستخلص جديد</button>
+      <span class="of-calc"><span>المعتمد <b>${ofM(s.approvedNet)}</b></span><span>${c.kind === 'client' ? 'اتحصّل' : 'اتدفع'} <b>${ofM(s.paid)}</b></span><span>الباقي <b class="${s.left > 0.5 ? 'bad' : 'ok'}">${ofM(s.left)}</b></span></span></div>
+    ${s.exs.length ? `<div class="of-scroll"><table class="of-t"><tr><th>رقم</th><th>التاريخ</th><th>الحالة</th><th>قيمة الأعمال الحالية</th><th>الصافي</th><th>الإنجاز</th></tr>
+      ${s.exs.slice().reverse().map(e=>{ const r = s.run[e.id], ap = ofIsApproved(e, c); const pc = s.value ? r.grossTot / s.value * 100 : 0;
+        return `<tr class="lnk" onclick="ofGo('extract','${e.id}')"><td><b>${e.no}</b>${e.final ? ' <span class="of-tag">ختامي</span>' : ''}</td><td>${ofDate(e.date)}</td><td><span class="of-tag ${ap ? 'g' : ''}">${stg[e.stage || 0]}</span></td><td class="v">${ofM(r.gross)}</td><td class="v"><b>${ofM(r.net)}</b></td><td class="v">${ofPct(pc)}</td></tr>`; }).join('')}</table></div>`
+      : ofEmpty('🧾', 'لسه مفيش مستخلصات على العقد ده')}`;
+}
+function ofNewExtract(cid){
+  const c = ofCt(cid); if(!c) return; const exs = ofExtracts(cid);
+  if(exs.some(e=> !ofIsApproved(e, c))){ showToast('فيه مستخلص لسه ما اتعتمدش — اعتمده الأول'); return; }
+  if(exs.some(e=> e.final)){ showToast('المستخلص الختامي اتعمل خلاص'); return; }
+  if(c.paused && !confirm('العقد موقوف مؤقتاً — تعمل مستخلص برضه؟')) return;
+  const ex = { id: uid(), contractId: cid, projectId: c.projectId, no: (exs.length ? exs[exs.length - 1].no : 0) + 1, date: ofToday(), cur: {}, adds: [], deds: [], final: false, relRet: false, stage: 0, log: [{ st: 0, by: ofMe(), at: ofNow(), act: 'اتعمل' }], by: ofMe(), createdAt: ofNow() };
+  ofArr('ofExtracts').push(ex); ofSave(); ofGo('extract', ex.id);
+}
+function ofEx(id){ return ofArr('ofExtracts').find(e=> e.id === id); }
+function ofVExtract(id){
+  const ex = ofEx(id); if(!ex) return ofEmpty('🤷', 'المستخلص ده اتمسح'); const c = ofCt(ex.contractId); if(!c) return ofEmpty('🤷', 'العقد بتاعه اتمسح');
+  const r = ofContractRun(c)[ex.id], stg = ofStages(c), ed = !(ex.stage || 0), ap = ofIsApproved(ex, c);
+  const codes = ofCodes(c.kind === 'client' ? c.items : ofProjItems(c.projectId).items);
+  const rows = r.rows.map(x=> `<tr><td class="c">${codes[x.it.k] || ''}</td><td>${ofE(x.it.n)}</td><td>${ofE(x.it.u)}</td><td class="v">${ofQ(x.it.qty)}</td><td class="v">${ofQ(x.pq)}</td>
+    <td>${ed ? `<input class="of-in" inputmode="decimal" value="${x.cq || ''}" onchange="ofExCur('${id}','${x.it.k}',this.value)">` : `<b>${ofQ(x.cq)}</b>`}</td>
+    <td class="v">${ofQ(x.tq)}</td><td class="v ${x.pct > 100.01 ? 'bad' : ''}">${ofPct(x.pct)}</td><td class="v">${ofM(x.it.price)}</td><td class="v"><b>${ofM(x.cv)}</b></td></tr>`).join('');
+  const lst = (arr, f)=> (arr || []).map(a=> `<div class="of-ad">${ed ? `<input value="${ofE(a.n)}" onchange="ofExAd('${id}','${f}','${a.k}','n',this.value)" placeholder="البيان"><input class="s" inputmode="decimal" value="${a.a || ''}" onchange="ofExAd('${id}','${f}','${a.k}','a',this.value)"><button type="button" class="of-mini d" onclick="ofExAdDel('${id}','${f}','${a.k}')">✕</button>` : `<span>${ofE(a.n)}</span><b>${ofM(a.a)}</b>`}</div>`).join('');
+  const next = (ex.stage || 0) + 1, lastSt = stg.length - 1;
+  const canNext = !ap && (next < lastSt || v3IsAdmin());
+  return `<div class="of-bar"><b>مستخلص رقم ${ex.no} — ${ofE(ofCtName(c))}</b>
+      ${ed ? `<input type="date" value="${ofE(ex.date)}" onchange="ofExSet('${id}','date',this.value)">` : `<span>${ofDate(ex.date)}</span>`}
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofPdfExtract('${id}')">📄 PDF</button>
+      ${ed ? `<button type="button" class="btn btn-ghost btn-sm of-del" onclick="ofDelExtract('${id}')">🗑️</button>` : ''}</div>
+    <div class="of-stages">${stg.map((s, i)=> `<span class="${i < (ex.stage || 0) || ap ? 'done' : i === (ex.stage || 0) ? 'cur' : ''}">${i < (ex.stage || 0) || (ap && i === lastSt) ? '✓ ' : ''}${s}</span>`).join('<i>‹</i>')}</div>
+    <div class="of-bar">${ap ? '<span class="of-tag g">✅ معتمد للصرف</span>' : canNext ? `<button type="button" class="btn btn-primary btn-sm" onclick="ofExNext('${id}')">✅ ${next === 1 ? 'ابعته للمراجعة' : 'اعتماد'}: ${stg[next]}</button>` : `<span class="hint">الاعتماد النهائي للأدمن</span>`}
+      ${(ex.stage || 0) > 0 && v3IsAdmin() ? `<button type="button" class="btn btn-ghost btn-sm" onclick="ofExBack('${id}')">↩️ رجّعه مسودة</button>` : ''}
+      ${ed && c.kind === 'client' ? `<button type="button" class="btn btn-ghost btn-sm" onclick="ofExFill('${id}')">📏 املاه من حصر الإنجاز</button>` : ''}</div>
+    ${ed ? '' : '<div class="hint">🔒 المستخلص مقفول للتعديل بعد ما اتبعت للمراجعة — الأدمن يقدر يرجّعه مسودة.</div>'}
+    <div class="of-scroll"><table class="of-t"><tr><th>#</th><th>البند</th><th>الوحدة</th><th>كمية العقد</th><th>السابق</th><th>الحالي</th><th>الإجمالي</th><th>٪</th><th>السعر</th><th>قيمة الحالي</th></tr>${rows}</table></div>
+    <div class="of-two">
+      <div><div class="of-sub-h">➕ إضافات (تعليات، تشوينات…) ${ed ? `<button type="button" class="of-mini" onclick="ofExAdAdd('${id}','adds')">+</button>` : ''}</div>${lst(ex.adds, 'adds') || '<small class="of-none">مفيش</small>'}</div>
+      <div><div class="of-sub-h">➖ خصومات تانية ${ed ? `<button type="button" class="of-mini" onclick="ofExAdAdd('${id}','deds')">+</button>` : ''}</div>${lst(ex.deds, 'deds') || '<small class="of-none">مفيش</small>'}</div></div>
+    ${ed ? `<label class="of-chk"><input type="checkbox" ${ex.final ? 'checked' : ''} onchange="ofExSet('${id}','final',this.checked)"> 🏁 مستخلص ختامي (بيخصم باقي الدفعة المقدمة كله)</label>
+      ${ex.final ? `<label class="of-chk"><input type="checkbox" ${ex.relRet ? 'checked' : ''} onchange="ofExSet('${id}','relRet',this.checked)"> رد تأمين الأعمال المحجوز (${ofM(r.retBefore + r.ret)})</label>` : ''}` : ''}
+    <table class="of-t sm">
+      <tr><td>قيمة الأعمال الحالية</td><td class="v">${ofM(r.gross)}</td></tr>
+      ${r.advDed ? `<tr><td>− خصم الدفعة المقدمة ${ex.final ? '(الباقي كله)' : ofPct(ofNum(c.advPct))}</td><td class="v">${ofM(r.advDed)}</td></tr>` : ''}
+      ${r.ret ? `<tr><td>− تأمين أعمال ${ofPct(ofNum(c.retPct))}</td><td class="v">${ofM(r.ret)}</td></tr>` : ''}
+      ${r.retRel ? `<tr><td>+ رد تأمين الأعمال</td><td class="v">${ofM(r.retRel)}</td></tr>` : ''}
+      ${r.vat ? `<tr><td>+ ضريبة القيمة المضافة ${ofPct(ofNum(c.vatPct))}</td><td class="v">${ofM(r.vat)}</td></tr>` : ''}
+      ${r.adds ? `<tr><td>+ إضافات</td><td class="v">${ofM(r.adds)}</td></tr>` : ''}${r.deds ? `<tr><td>− خصومات</td><td class="v">${ofM(r.deds)}</td></tr>` : ''}
+      <tr class="big"><td>= صافي المستخلص</td><td class="v">${ofM(r.net)}</td></tr>
+      <tr><td><small>إجمالي الأعمال لحد المستخلص ده (سابق + حالي)</small></td><td class="v"><small>${ofM(r.grossTot)}</small></td></tr></table>
+    ${ap ? (c.kind === 'client' ? `<div class="of-bar"><button type="button" class="btn btn-gold btn-sm" onclick="ofPayDlg('${c.id}','${id}')">💰 سجّل دفعة من العميل</button></div>`
+      : `<div class="of-bar"><button type="button" class="btn btn-gold btn-sm" onclick="ofPayDlg('${c.id}','${id}')">💸 اصرف للمقاول</button></div>`) : ''}
+    <details class="of-log"><summary>📜 سجل الاعتماد</summary>${(ex.log || []).map(l=> `<div>• ${ofE(l.act || stg[l.st] || '')} <small>— ${ofE(l.by)} ${ofDate(l.at)} ${new Date(l.at).toLocaleTimeString('ar-EG', { hour:'numeric', minute:'2-digit' })}</small></div>`).join('')}</details>`;
+}
+function ofExSet(id, f, v){ const ex = ofEx(id); if(!ex || (ex.stage || 0)) return; ex[f] = v; if(f === 'final' && !v) ex.relRet = false; ex.updatedAt = ofNow(); ofSave(); ofRender(); }
+function ofExCur(id, k, v){ const ex = ofEx(id); if(!ex || (ex.stage || 0)) return; ex.cur = ex.cur || {}; const n = ofNum(v); if(n) ex.cur[k] = n; else delete ex.cur[k]; ex.updatedAt = ofNow(); ofSave(); ofRender(); }
+function ofExAdAdd(id, f){ const ex = ofEx(id); if(!ex) return; (ex[f] = ex[f] || []).push({ k: ofK(), n: '', a: 0 }); ofSave(); ofRender(); }
+function ofExAd(id, f, k, g, v){ const ex = ofEx(id); const a = ex && (ex[f] || []).find(x=> x.k === k); if(!a) return; a[g] = g === 'a' ? ofNum(v) : v; ofSave(); ofRender(); }
+function ofExAdDel(id, f, k){ const ex = ofEx(id); if(!ex) return; ex[f] = (ex[f] || []).filter(x=> x.k !== k); ofSave(); ofRender(); }
+async function ofExNext(id){
+  const ex = ofEx(id); const c = ex && ofCt(ex.contractId); if(!c) return; const stg = ofStages(c), next = (ex.stage || 0) + 1;
+  if(next >= stg.length) return;
+  if(next === stg.length - 1 && !v3IsAdmin()){ showToast('الاعتماد النهائي للأدمن'); return; }
+  const r = ofContractRun(c)[ex.id];
+  if(next === 1 && !r.gross && !r.adds && !(ex.final && r.retRel)){ showToast('المستخلص فاضي — اكتب الكميات الحالية'); return; }
+  if(next === 1 && r.rows.some(x=> x.pct > 100.01) && !confirm('فيه بنود الإجمالي فيها عدّى كمية العقد — تكمل؟')) return;
+  if(!confirm(`اعتماد "${stg[next]}" للمستخلص رقم ${ex.no}؟`)) return;
+  ex.stage = next; (ex.log = ex.log || []).push({ st: next, by: ofMe(), at: ofNow(), act: stg[next] });
+  await ofSaveNow(); ofRender(); showToast('✅ ' + stg[next]);
+}
+async function ofExBack(id){ const ex = ofEx(id); if(!ex || !v3IsAdmin()) return; const why = prompt('ليه بيرجع مسودة؟ (اختياري)') ; if(why === null) return; ex.stage = 0; (ex.log = ex.log || []).push({ st: 0, by: ofMe(), at: ofNow(), act: 'رجع مسودة' + (why ? ': ' + why : '') }); await ofSaveNow(); ofRender(); }
+function ofExFill(id){
+  const ex = ofEx(id); const c = ex && ofCt(ex.contractId); if(!c) return;
+  const r = ofContractRun(c)[ex.id], done = ofDone(c.projectId); let n = 0; ex.cur = {};
+  r.rows.forEach(x=>{ const v = ofR((done[x.it.k] || 0) - x.pq); if(v > 0){ ex.cur[x.it.k] = v; n++; } });
+  ofSave(); ofRender(); showToast(n ? `📏 اتملا ${n} بند من حصر الإنجاز` : 'مفيش إنجاز جديد بعد المستخلص اللي فات');
+}
+async function ofDelExtract(id){
+  const ex = ofEx(id); if(!ex) return; const later = ofExtracts(ex.contractId).some(e=> e.no > ex.no);
+  if(later){ showToast('فيه مستخلصات بعده — امسح الأحدث الأول'); return; }
+  if(!(await ofAdminDelete('مسح المستخلص'))) return; state.ofExtracts = ofArr('ofExtracts').filter(e=> e.id !== id); await ofSaveNow(); ofBack();
+}
+function ofPayDlg(cid, exId){
+  const c = ofCt(cid); if(!c) return; const s = ofContractStatus(c);
+  ofDlg(c.kind === 'client' ? '💰 دفعة من العميل' : '💸 صرف لمقاول الباطن', `
+    <div class="hint">${c.kind === 'client' ? 'بتتسجل "قبض" عادي على المشروع — بتظهر في الحسابات والخزنة.' : 'بتتسجل "مصروف" على المشروع — بتظهر في الحسابات وفلوس المشروع.'} الباقي: <b>${ofM(s.left)}</b></div>
+    <div class="of-grid"><label>المبلغ<input id="ofp-a" inputmode="decimal" value="${s.left > 0 ? ofR(s.left) : ''}"></label>
+      <label>الطريقة<select id="ofp-m">${(c.kind === 'client' ? ['كاش','شيك','تحويل بنكي'] : OF_PAY).map(m=> `<option>${m}</option>`).join('')}</select></label>
+      <label class="w2">البيان<input id="ofp-d" value="${c.kind === 'client' ? 'دفعة مستخلص' : 'دفعة مستخلص — ' + ofE(c.party)}${exId && ofEx(exId) ? ' رقم ' + ofEx(exId).no : ''}"></label></div>
+    <div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofPaySave('${cid}','${exId || ''}')">💾 سجّل</button></div>`);
+}
+async function ofPaySave(cid, exId){
+  const c = ofCt(cid), p = c && ofProj(c.projectId); if(!p) return;
+  const amount = ofNum(ofVal('ofp-a')); if(!(amount > 0)){ showToast('اكتب مبلغ صحيح'); return; }
+  const rec = { id: uid(), amount, project: p.name, description: ofVal('ofp-d'), method: ofVal('ofp-m'), by: ofMe(), date: ofNow(), ofContractId: cid };
+  if(exId) rec.ofExtractId = exId;
+  if(c.kind === 'client') (state.income = state.income || []).push(rec);
+  else { if(c.supplierId) rec.supplierId = c.supplierId; const subK = (c.items || []).length === 1 ? c.items[0].k : ''; if(subK) rec.boqK = subK; (state.expenses = state.expenses || []).push(rec); }
+  ofDlgClose(); await ofSaveNow(); try{ renderEverything(); }catch(e){} ofRender(); showToast('✅ اتسجلت');
+}
+
+/* =============================== ٥) مخطط التنفيذ =============================== */
+function ofVPlan(){
+  const src = ofProjItems(OF.pid), leaves = ofLeaves(src.items), codes = ofCodes(src.items);
+  if(!leaves.length) return ofEmpty('📅', 'المخطط بيتبني على بنود المشروع — اعتمد تسعيرة أو اعمل عقد العميل الأول');
+  const pl = ofPlan(OF.pid), phases = pl ? pl.phases : [];
+  const done = ofDone(OF.pid), dph = ofDonePh(OF.pid), today = ofToday();
+  // شريط زمني
+  const ds = phases.filter(p=> p.start && p.end); let gantt = '';
+  if(ds.length){
+    const a = Math.min(...ds.map(p=> +new Date(p.start))), b = Math.max(...ds.map(p=> +new Date(p.end))) + 864e5, span = b - a || 1;
+    const tpos = (+new Date(today) - a) / span * 100;
+    gantt = `<div class="of-gantt">${ds.map(p=>{ const l = (+new Date(p.start) - a) / span * 100, w = Math.max(2, (+new Date(p.end) + 864e5 - +new Date(p.start)) / span * 100);
+      const tot = leaves.reduce((s, it)=> s + ofNum((p.q || {})[it.k]) * ofNum(it.price), 0), dn = leaves.reduce((s, it)=> s + Math.min(ofNum((p.q || {})[it.k]), dph[p.k + '|' + it.k] || 0) * ofNum(it.price), 0);
+      const pc = tot ? dn / tot * 100 : 0, exp = ofFrac(p.start, p.end, today) * 100;
+      return `<div class="of-g-row"><span class="of-g-n">${ofE(p.name)}</span><div class="of-g-track"><div class="of-g-bar ${pc + 5 < exp ? 'late' : ''}" style="right:${l}%;width:${w}%"><i style="width:${Math.min(100, pc)}%"></i></div></div><b>${ofPct(pc)}</b></div>`; }).join('')}
+      ${tpos >= 0 && tpos <= 100 ? `<div class="of-g-today" style="right:calc(110px + (100% - 160px) * ${tpos / 100})"><span>النهارده</span></div>` : ''}</div>`;
+  }
+  const head = phases.map(p=> `<th class="ph"><input value="${ofE(p.name)}" onchange="ofPhSet('${p.k}','name',this.value)"><div><input type="date" value="${ofE(p.start)}" onchange="ofPhSet('${p.k}','start',this.value)"><input type="date" value="${ofE(p.end)}" onchange="ofPhSet('${p.k}','end',this.value)"></div><button type="button" class="of-mini d" onclick="ofPhDel('${p.k}')">✕</button></th>`).join('');
+  const rows = leaves.map(it=>{ const alloc = phases.reduce((s, p)=> s + ofNum((p.q || {})[it.k]), 0), left = ofNum(it.qty) - alloc;
+    return `<tr><td class="c">${codes[it.k]}</td><td>${ofE(it.n)} <small>${ofE(it.u)}</small></td><td class="v">${ofQ(it.qty)}</td>
+      ${phases.map(p=> `<td><input class="of-in" inputmode="decimal" value="${(p.q || {})[it.k] || ''}" onchange="ofPhQ('${p.k}','${it.k}',this.value)"></td>`).join('')}
+      <td class="v ${Math.abs(left) > 0.001 ? (left < 0 ? 'bad' : 'warn') : 'ok'}">${ofQ(left)}</td><td class="v">${ofQ(done[it.k] || 0)}</td></tr>`; }).join('');
+  return `<div class="hint">قسّم كميات البنود على مراحل التنفيذ (دور أول، دور تاني، تشطيب…) وحط لكل مرحلة تاريخ بداية ونهاية. البرنامج بيحسب المفروض يكون اتنفذ قد إيه لحد النهارده ويقارنه بحصر الإنجاز.</div>
+    ${gantt}
+    <div class="of-bar"><button type="button" class="btn btn-primary btn-sm" onclick="ofPhAdd()">+ مرحلة</button>
+      ${phases.length ? `<button type="button" class="btn btn-ghost btn-sm" onclick="ofPhFill()">↘️ وزّع الباقي على مرحلة</button>` : ''}</div>
+    ${phases.length ? `<div class="of-scroll"><table class="of-t plan"><tr><th>#</th><th>البند</th><th>الكمية</th>${head}<th>مش متوزع</th><th>اتنفذ</th></tr>${rows}</table></div>` : ofEmpty('📅', 'ضيف أول مرحلة')}`;
+}
+function ofPhAdd(){ const pl = ofEnsurePlan(OF.pid); const last = pl.phases[pl.phases.length - 1]; const st = last && last.end ? last.end : ofToday();
+  const e = new Date(st + 'T12:00:00'); e.setDate(e.getDate() + 30);
+  pl.phases.push({ k: ofK(), name: 'المرحلة ' + (pl.phases.length + 1), start: st, end: e.toISOString().slice(0, 10), q: {} }); pl.updatedAt = ofNow(); ofSave(); ofRender(); }
+function ofPhFind(k){ const pl = ofPlan(OF.pid); return pl && pl.phases.find(p=> p.k === k); }
+function ofPhSet(k, f, v){ const p = ofPhFind(k); if(!p) return; p[f] = v; if(f === 'start' && p.end && v > p.end) p.end = v; ofSave(); ofRender(); }
+function ofPhQ(k, ik, v){ const p = ofPhFind(k); if(!p) return; p.q = p.q || {}; const n = ofNum(v); if(n) p.q[ik] = n; else delete p.q[ik]; ofSave(); ofRender(); }
+function ofPhDel(k){ const pl = ofPlan(OF.pid); const p = ofPhFind(k); if(!p) return; if(ofArr('ofProgress').some(l=> l.ph === k)){ showToast('المرحلة دي عليها حصر إنجاز — مينفعش تتشال'); return; } if(!confirm(`تشيل "${p.name}"؟`)) return; pl.phases = pl.phases.filter(x=> x.k !== k); ofSave(); ofRender(); }
+function ofPhFill(){
+  const pl = ofPlan(OF.pid); if(!pl || !pl.phases.length) return;
+  ofDlg('↘️ وزّع الباقي', `<div class="field"><label>الكميات اللي لسه مش متوزعة تروح على:</label><select id="ofph-t">${pl.phases.map(p=> `<option value="${p.k}">${ofE(p.name)}</option>`).join('')}</select></div>
+    <div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofPhFillRun()">وزّع</button></div>`);
+}
+function ofPhFillRun(){
+  const pl = ofPlan(OF.pid), t = pl.phases.find(p=> p.k === ofVal('ofph-t')); if(!t) return;
+  ofLeaves(ofProjItems(OF.pid).items).forEach(it=>{ const alloc = pl.phases.reduce((s, p)=> s + ofNum((p.q || {})[it.k]), 0), left = ofR(ofNum(it.qty) - alloc); if(left > 0){ t.q = t.q || {}; t.q[it.k] = ofR(ofNum(t.q[it.k]) + left); } });
+  ofDlgClose(); ofSave(); ofRender();
+}
+
+/* =============================== حصر الإنجاز =============================== */
+function ofVProgress(){
+  const src = ofProjItems(OF.pid), leaves = ofLeaves(src.items), codes = ofCodes(src.items);
+  if(!leaves.length) return ofEmpty('📏', 'حصر الإنجاز بيتعمل على بنود المشروع — اعتمد تسعيرة أو اعمل عقد العميل الأول');
+  const pl = ofPlan(OF.pid), phases = pl ? pl.phases : [], done = ofDone(OF.pid), today = ofToday();
+  const cur = phases.find(p=> p.start <= today && p.end >= today) || phases[0];
+  const logs = ofArr('ofProgress').filter(l=> l.projectId === OF.pid).sort((a, b)=> (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const totalRev = leaves.reduce((s, it)=> s + ofNum(it.qty) * ofNum(it.price), 0), doneRev = leaves.reduce((s, it)=> s + Math.min(done[it.k] || 0, ofNum(it.qty)) * ofNum(it.price), 0);
+  return `<div class="of-kpis">${ofKpiCard('نسبة الإنجاز الفعلية', ofPct(totalRev ? doneRev / totalRev * 100 : 0), 'بقيمة البنود')}${ofKpiCard('قيمة الأعمال المنفذة', ofM(doneRev))}${ofKpiCard('عدد مرات الحصر', logs.length)}</div>
+    <div class="of-bar"><label class="of-inl">تاريخ الحصر <input type="date" id="ofpg-d" value="${today}"></label>
+      ${phases.length ? `<label class="of-inl">المرحلة <select id="ofpg-ph"><option value="">—</option>${phases.map(p=> `<option value="${p.k}" ${cur && cur.k === p.k ? 'selected' : ''}>${ofE(p.name)}</option>`).join('')}</select></label>` : ''}
+      <label class="of-inl">ملاحظة <input id="ofpg-n" placeholder="اختياري"></label></div>
+    <div class="of-scroll"><table class="of-t"><tr><th>#</th><th>البند</th><th>الوحدة</th><th>الكمية</th><th>اتنفذ لحد دلوقتي</th><th>٪</th><th>المنفذ النهارده</th></tr>
+      ${leaves.map(it=>{ const d = done[it.k] || 0, pc = ofNum(it.qty) ? d / ofNum(it.qty) * 100 : 0;
+        return `<tr><td class="c">${codes[it.k]}</td><td>${ofE(it.n)}</td><td>${ofE(it.u)}</td><td class="v">${ofQ(it.qty)}</td><td class="v">${ofQ(d)}</td>
+        <td><div class="of-pbar"><i style="width:${Math.min(100, pc)}%"></i><span>${ofPct(pc)}</span></div></td><td><input class="of-in ofpg-q" data-k="${it.k}" inputmode="decimal" placeholder="0"></td></tr>`; }).join('')}</table></div>
+    <div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofProgSave()">💾 سجّل الحصر</button></div>
+    ${logs.length ? `<div class="of-sub-h">📜 آخر الحصر</div><div class="of-scroll"><table class="of-t sm"><tr><th>التاريخ</th><th>البند</th><th>الكمية</th><th>المرحلة</th><th>مين</th><th></th></tr>
+      ${logs.slice(0, 60).map(l=>{ const it = leaves.find(i=> i.k === l.k), ph = phases.find(p=> p.k === l.ph);
+        return `<tr><td>${ofDate(l.date)}</td><td>${ofE(it ? it.n : '—')}${l.note ? `<br><small>${ofE(l.note)}</small>` : ''}</td><td class="v">${ofQ(l.qty)} ${ofE(it ? it.u : '')}</td><td>${ofE(ph ? ph.name : '')}</td><td>${ofE(l.by)}</td>
+        <td>${v3IsAdmin() ? `<button type="button" class="of-mini d" onclick="ofProgDel('${l.id}')">✕</button>` : ''}</td></tr>`; }).join('')}</table></div>` : ''}`;
+}
+async function ofProgSave(){
+  const date = ofVal('ofpg-d') || ofToday(), ph = ofVal('ofpg-ph'), note = ofVal('ofpg-n'); let n = 0;
+  document.querySelectorAll('.ofpg-q').forEach(inp=>{ const q = ofNum(inp.value); if(!q) return;
+    ofArr('ofProgress').push({ id: uid(), projectId: OF.pid, date, k: inp.dataset.k, ph: ph || '', qty: q, note, by: ofMe(), createdAt: ofNow() }); n++; });
+  if(!n){ showToast('اكتب كمية في بند واحد على الأقل'); return; }
+  await ofSaveNow(); ofRender(); showToast(`✅ اتسجل حصر ${n} بند`);
+}
+async function ofProgDel(id){ if(!(await ofAdminDelete('مسح سطر حصر الإنجاز'))) return; state.ofProgress = ofArr('ofProgress').filter(l=> l.id !== id); await ofSaveNow(); ofRender(); }
+
+/* =============================== مؤشرات الأداء =============================== */
+function ofVKpi(){
+  const K = ofKpi(OF.pid), p = ofProj(OF.pid), codes = ofCodes(ofProjItems(OF.pid).items);
+  if(!K.rows.length) return ofEmpty('📈', 'المؤشرات بتتحسب من بنود المشروع — اعتمد تسعيرة أو اعمل عقد العميل الأول');
+  const idx = (v, good)=> v == null ? '—' : `<span class="${v >= 1 ? 'ok' : v >= 0.9 ? 'warn' : 'bad'}">${v.toFixed(2)}</span>`;
+  const spiTxt = K.SPI == null ? (K.hasPlan ? 'لسه مفيش شغل مخطط لحد النهارده' : 'محتاج مخطط تنفيذ') : K.SPI >= 1 ? 'ماشيين في الميعاد أو أسرع' : `متأخرين — بننجز ${Math.round(K.SPI * 100)}٪ من المخطط`;
+  const cpiTxt = K.CPI == null ? 'لسه مفيش مصروف' : K.CPI >= 1 ? 'بنصرف أقل من الميزانية أو قدها' : `بنصرف أكتر — كل ١٠٠ ج اتصرف عملت شغل بـ${Math.round(K.CPI * 100)} ج`;
+  const untagged = (state.expenses || []).filter(e=> p && projectMatchesName(p, e.project) && !e.boqK).sort((a, b)=> (b.date || '').localeCompare(a.date || ''));
+  const leaves = K.rows.map(r=> r.it);
+  const opts = `<option value="">— اربطه ببند —</option>` + leaves.map(it=> `<option value="${it.k}">${codes[it.k]} ${ofE(it.n)}</option>`).join('');
+  return `<div class="of-kpis">
+      ${ofKpiCard('الإنجاز الفعلي', ofPct(K.phys), 'قيمة الشغل المنفذ ÷ الميزانية')}
+      ${ofKpiCard('المفروض لحد النهارده', K.hasPlan ? ofPct(K.plannedPct) : '—', 'من مخطط التنفيذ')}
+      ${ofKpiCard('اتصرف من الميزانية', ofPct(K.finPct), ofM(K.AC) + ' من ' + ofM(K.BAC))}
+      ${ofKpiCard('مؤشر الوقت SPI', idx(K.SPI), spiTxt, K.SPI != null && K.SPI < 0.9 ? 'warn' : '')}
+      ${ofKpiCard('مؤشر التكلفة CPI', idx(K.CPI), cpiTxt, K.CPI != null && K.CPI < 0.9 ? 'warn' : '')}
+      ${ofKpiCard('التكلفة المتوقعة في الآخر EAC', K.EAC != null ? ofM(K.EAC) : '—', K.VAC != null ? (K.VAC >= 0 ? 'أقل من الميزانية بـ ' + ofM(K.VAC) : 'هتعدّي الميزانية بـ ' + ofM(-K.VAC)) : '', K.VAC != null && K.VAC < 0 ? 'warn' : '')}
+      ${ofKpiCard('محتاجين نصرف كمان ETC', K.ETC != null ? ofM(K.ETC) : '—', 'لحد ما المشروع يخلص')}
+      ${ofKpiCard('الربح المتوقع', K.EAC != null ? ofM(K.REV - K.EAC) : ofM(K.REV - K.BAC), 'قيمة العقد ' + ofM(K.REV), (K.EAC != null ? K.REV - K.EAC : K.REV - K.BAC) < 0 ? 'warn' : 'ok')}
+    </div>
+    <details class="of-log"><summary>❓ يعني إيه الأرقام دي؟</summary>
+      <div>• <b>الميزانية (BAC)</b>: تكلفة المشروع كله من التسعيرة المعتمدة = ${ofM(K.BAC)}.</div>
+      <div>• <b>قيمة المنفذ (EV)</b>: الكميات اللي اتنفذت × تكلفتها في الميزانية = ${ofM(K.EV)}.</div>
+      <div>• <b>المخطط (PV)</b>: اللي كان المفروض يتنفذ لحد النهارده حسب مخطط التنفيذ = ${ofM(K.PV)}.</div>
+      <div>• <b>الفعلي (AC)</b>: كل اللي اتصرف على المشروع من الحسابات = ${ofM(K.AC)}.</div>
+      <div>• SPI = EV ÷ PV (أقل من ١ = متأخرين). CPI = EV ÷ AC (أقل من ١ = بنصرف أكتر من الميزانية). EAC = الميزانية ÷ CPI.</div></details>
+    <div class="of-sub-h">📊 المخطط قصاد الفعلي — لكل بند</div>
+    <div class="of-scroll"><table class="of-t"><tr><th>#</th><th>البند</th><th>الكمية</th><th>المفروض لحد النهارده</th><th>اتنفذ</th><th>انحراف الكمية</th><th>ميزانية المنفذ</th><th>المصروف عليه</th><th>انحراف التكلفة</th></tr>
+      ${K.rows.map(r=>{ const dq = r.done - r.planned, dc = r.actual ? r.ev - r.actual : null;
+        return `<tr><td class="c">${codes[r.it.k]}</td><td>${ofE(r.it.n)} <small>${ofE(r.it.u)}</small></td><td class="v">${ofQ(r.q)}</td><td class="v">${K.hasPlan ? ofQ(r.planned) : '—'}</td><td class="v">${ofQ(r.done)}</td>
+        <td class="v ${K.hasPlan ? (dq < -0.001 ? 'bad' : 'ok') : ''}">${K.hasPlan ? (dq > 0 ? '+' : '') + ofQ(dq) : '—'}</td><td class="v">${ofM(r.ev)}</td><td class="v">${r.actual ? ofM(r.actual) : '—'}</td>
+        <td class="v ${dc == null ? '' : dc < 0 ? 'bad' : 'ok'}">${dc == null ? '—' : (dc > 0 ? '+' : '') + ofM(dc)}</td></tr>`; }).join('')}</table></div>
+    <div class="hint">"المصروف عليه" = المصروفات اللي اتربطت بالبند (من العُهد، أو دفعات مقاول الباطن، أو بإيدك من تحت). مربوط ${ofM(K.tagged)} من ${ofM(K.AC)}.</div>
+    ${untagged.length ? `<details class="of-log"><summary>🔗 مصروفات المشروع اللي مش مربوطة ببند (${untagged.length})</summary>
+      <div class="of-scroll"><table class="of-t sm">${untagged.slice(0, 80).map(e=> `<tr><td>${ofDate(e.date)}</td><td>${ofE(e.description || '')}</td><td class="v">${ofM(e.amount)}</td><td><select class="of-sel" onchange="ofTagExp('${e.id}',this.value)">${opts}</select></td></tr>`).join('')}</table></div></details>` : ''}`;
+}
+function ofTagExp(id, k){ const e = (state.expenses || []).find(x=> x.id === id); if(!e || !k) return; e.boqK = k; ofSave(); ofRender(); }
+
+/* =============================== ٦) العُهد =============================== */
+function ofVCustody(){
+  const all = ofArr('ofCustody').filter(c=> !OF.pid || c.projectId === OF.pid).sort((a, b)=> (a.closed ? 1 : 0) - (b.closed ? 1 : 0) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const open = all.filter(c=> !c.closed), held = open.reduce((s, c)=> s + ofCustBal(c).bal, 0), pend = all.reduce((s, c)=> s + ofCustBal(c).pending, 0);
+  return `<div class="of-kpis">${ofKpiCard('عُهد مفتوحة', open.length)}${ofKpiCard('فلوس مع الناس', ofM(held), 'لسه ما اتصرفتش')}${ofKpiCard('مستني اعتماد', ofM(pend), 'بنود صرف من العُهد', pend ? 'warn' : '')}</div>
+    <div class="of-bar"><button type="button" class="btn btn-primary btn-sm" onclick="ofCustNew()">+ عهدة جديدة</button></div>
+    <div class="hint">العهدة = فلوس بتديها لحد (مهندس/مشرف) يصرف منها في الموقع. هو بيسجل بنود الصرف، والأدمن يعتمدها → تبقى مصروف على المشروع (والبند لو اختاره). الفلوس اللي لسه مع الناس بتتحسب في معادلة الخزنة.</div>
+    ${all.map(c=>{ const b = ofCustBal(c), p = ofProj(c.projectId); return `<div class="of-card ${c.closed ? 'dim' : b.pending ? 'warn' : ''}" onclick="ofGo('cust','${c.id}')">
+      <div class="of-card-h"><b>💼 ${ofE(c.person)}</b><span class="of-tag">#${c.no}</span>${c.closed ? '<span class="of-tag g">اتقفلت</span>' : ''}${b.pending ? `<span class="of-tag r">⏳ ${ofM(b.pending)} مستني اعتماد</span>` : ''}</div>
+      <div class="of-card-row"><span>${ofE(p ? p.name : 'من غير مشروع')}</span><span>اتسلم ${ofM(b.total)}</span><span>اتصرف ${ofM(b.spent)}</span><span>معاه <b>${ofM(b.bal)}</b></span></div></div>`; }).join('') || ofEmpty('💼', 'مفيش عُهد')}`;
+}
+function ofCustNew(){
+  const people = [...new Set([...(typeof usersActive === 'function' ? usersActive().map(u=> u.name) : []), ...(state.workers || []).filter(w=> !w.archived).map(w=> w.name)].filter(Boolean))];
+  const projs = (state.projects || []).filter(p=> !p.archived);
+  ofDlg('💼 عهدة جديدة', `<div class="of-grid">
+    <label class="w2">مع مين؟<input id="ofc-p" list="ofc-pl" placeholder="اسم المهندس / المشرف"><datalist id="ofc-pl">${people.map(n=> `<option value="${ofE(n)}">`).join('')}</datalist></label>
+    <label>المشروع<select id="ofc-pj"><option value="">— أكتر من مشروع —</option>${projs.map(p=> `<option value="${p.id}" ${p.id === OF.pid ? 'selected' : ''}>${ofE(p.name)}</option>`).join('')}</select></label>
+    <label>المبلغ<input id="ofc-a" inputmode="decimal"></label>
+    <label>اتصرفت من<select id="ofc-acc"><option value="">— مش هتتخصم من حساب —</option>${(state.safeAccounts || []).map(a=> `<option value="${a.id}">${ofE((a.icon || '') + ' ' + a.name)} (${ofM(a.balance)})</option>`).join('')}</select></label>
+    <label>التاريخ<input type="date" id="ofc-d" value="${ofToday()}"></label>
+    <label class="w2">ملاحظة<input id="ofc-n" placeholder="مثلاً: مصاريف نقل وخامات صغيرة"></label></div>
+    <div class="hint">لو اخترت حساب، رصيده بيقل بالمبلغ (وبيتسجل في هيستوري الحساب).</div>
+    <div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofCustNewSave()">💾 سلّم العهدة</button></div>`);
+}
+async function ofCustNewSave(){
+  const person = (ofVal('ofc-p') || '').trim(), amount = ofNum(ofVal('ofc-a'));
+  if(!person){ showToast('اكتب اسم اللي استلم'); return; } if(!(amount > 0)){ showToast('اكتب المبلغ'); return; }
+  const no = ofArr('ofCustody').reduce((m, c)=> Math.max(m, c.no || 0), 0) + 1, acc = ofVal('ofc-acc');
+  const c = { id: uid(), no, person, projectId: ofVal('ofc-pj'), amount, acc, date: ofVal('ofc-d') || ofToday(), note: ofVal('ofc-n'), lines: [], rets: [], adds: [], closed: false, by: ofMe(), createdAt: ofNow() };
+  if(acc) ofSafeMove(acc, -amount, `عهدة #${no} لـ ${person}`);
+  ofArr('ofCustody').push(c); ofDlgClose(); await ofSaveNow(); try{ renderEverything(); }catch(e){} ofGo('cust', c.id);
+}
+function ofCu(id){ return ofArr('ofCustody').find(c=> c.id === id); }
+function ofVCust(id){
+  const c = ofCu(id); if(!c) return ofEmpty('🤷', 'العهدة دي اتمسحت'); const b = ofCustBal(c), p = ofProj(c.projectId), admin = v3IsAdmin();
+  const lines = (c.lines || []).slice().sort((a, b)=> (b.date || '').localeCompare(a.date || ''));
+  const itemName = (pid, k)=>{ if(!k) return ''; const it = ofLeaves(ofProjItems(pid).items).find(i=> i.k === k); return it ? it.n : ''; };
+  const moves = [...(c.adds || []).map(a=> ({ ...a, t: 'add' })), ...(c.rets || []).map(a=> ({ ...a, t: 'ret' }))].sort((a, b)=> (b.date || '').localeCompare(a.date || ''));
+  return `<div class="of-bar"><b>💼 عهدة #${c.no} — ${ofE(c.person)}</b><span>${ofE(p ? p.name : 'أكتر من مشروع')} · ${ofDate(c.date)}</span>${c.closed ? '<span class="of-tag g">اتقفلت</span>' : ''}</div>
+    <div class="of-kpis">${ofKpiCard('اتسلم', ofM(b.total))}${ofKpiCard('اتصرف', ofM(b.spent), b.pending ? 'منهم ' + ofM(b.pending) + ' مستني اعتماد' : '')}${ofKpiCard('رجع', ofM(b.ret))}${ofKpiCard('معاه دلوقتي', ofM(b.bal), '', b.bal < -0.5 ? 'warn' : 'ok')}</div>
+    ${c.note ? `<div class="hint">${ofE(c.note)}</div>` : ''}
+    ${c.closed ? '' : `<div class="of-bar"><button type="button" class="btn btn-primary btn-sm" onclick="ofCustLineDlg('${id}')">+ بند صرف</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofCustMoveDlg('${id}','add')">➕ زوّد العهدة</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ofCustMoveDlg('${id}','ret')">↩️ رجّع فلوس</button>
+      ${admin && Math.abs(b.bal) < 0.5 && !b.pending ? `<button type="button" class="btn btn-gold btn-sm" onclick="ofCustClose('${id}')">✅ اقفل العهدة</button>` : ''}</div>`}
+    ${b.bal < -0.5 ? `<div class="step-warn">صرف أكتر من اللي معاه بـ ${ofM(-b.bal)} — زوّد العهدة أو راجع البنود.</div>` : ''}
+    <div class="of-scroll"><table class="of-t"><tr><th>التاريخ</th><th>البيان</th><th>المشروع / البند</th><th>المبلغ</th><th>الحالة</th><th></th></tr>
+      ${lines.map(l=>{ const lp = ofProj(l.pid); return `<tr class="${l.st === 'x' ? 'dim' : ''}"><td>${ofDate(l.date)}</td><td>${ofE(l.desc)}<br><small>${ofE(l.by || '')}</small></td><td>${ofE(lp ? lp.name : '—')}${l.ik ? `<br><small>${ofE(itemName(l.pid, l.ik))}</small>` : ''}</td><td class="v"><b>${ofM(l.amt)}</b></td>
+        <td>${l.st === 'ok' ? '<span class="of-tag g">✅ اتعتمد</span>' : l.st === 'x' ? '<span class="of-tag r">اترفض</span>' : '<span class="of-tag">⏳ مستني</span>'}</td>
+        <td>${l.st === 'p' && admin ? `<button type="button" class="of-mini g" onclick="ofCustLineOk('${id}','${l.k}')">✓</button><button type="button" class="of-mini d" onclick="ofCustLineX('${id}','${l.k}')">✕</button>` : ''}
+          ${l.st === 'p' && !admin && l.by === ofMe() ? `<button type="button" class="of-mini d" onclick="ofCustLineDel('${id}','${l.k}')">🗑</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="of-none">لسه مفيش بنود صرف</td></tr>'}</table></div>
+    ${moves.length ? `<div class="of-sub-h">حركات العهدة</div>${moves.map(m=> `<div class="of-ad"><span>${m.t === 'add' ? '➕ زيادة' : '↩️ رجوع'} — ${ofDate(m.date)} ${ofE(m.by || '')}</span><b>${ofM(m.amt)}</b></div>`).join('')}` : ''}
+    ${admin ? `<div class="of-bar end"><button type="button" class="btn btn-ghost btn-sm of-del" onclick="ofCustDel('${id}')">🗑️ مسح العهدة</button></div>` : ''}`;
+}
+function ofCustLineDlg(id){
+  const c = ofCu(id); if(!c) return; const projs = (state.projects || []).filter(p=> !p.archived);
+  ofDlg('+ بند صرف من العهدة', `<div class="of-grid">
+    <label class="w2">اتصرف على إيه؟<input id="ofl-d" placeholder="مثلاً: نقل رملة"></label>
+    <label>المبلغ<input id="ofl-a" inputmode="decimal"></label><label>التاريخ<input type="date" id="ofl-dt" value="${ofToday()}"></label>
+    <label>المشروع<select id="ofl-p" onchange="ofCustItemOpts()">${projs.map(p=> `<option value="${p.id}" ${p.id === (c.projectId || OF.pid) ? 'selected' : ''}>${ofE(p.name)}</option>`).join('')}</select></label>
+    <label>بند الأعمال (اختياري)<select id="ofl-i"></select></label></div>
+    <div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofCustLineSave('${id}')">💾 سجّل</button></div>`);
+  ofCustItemOpts();
+}
+function ofCustItemOpts(){ const pid = ofVal('ofl-p'), sel = document.getElementById('ofl-i'); if(!sel) return; const src = ofProjItems(pid), codes = ofCodes(src.items);
+  sel.innerHTML = '<option value="">—</option>' + ofLeaves(src.items).map(it=> `<option value="${it.k}">${codes[it.k]} ${ofE(it.n)}</option>`).join(''); }
+async function ofCustLineSave(id){
+  const c = ofCu(id); if(!c) return; const amt = ofNum(ofVal('ofl-a')), desc = (ofVal('ofl-d') || '').trim();
+  if(!desc){ showToast('اكتب البيان'); return; } if(!(amt > 0)){ showToast('اكتب المبلغ'); return; } if(!ofVal('ofl-p')){ showToast('اختار المشروع'); return; }
+  (c.lines = c.lines || []).push({ k: ofK(), date: ofVal('ofl-dt') || ofToday(), amt, desc, pid: ofVal('ofl-p'), ik: ofVal('ofl-i'), st: 'p', by: ofMe(), at: ofNow() });
+  ofDlgClose(); await ofSaveNow(); ofRender(); showToast('⏳ اتسجل — مستني اعتماد الأدمن');
+}
+async function ofCustLineOk(id, k){
+  if(!v3IsAdmin()) return; const c = ofCu(id); const l = c && c.lines.find(x=> x.k === k); if(!l || l.st !== 'p') return;
+  const p = ofProj(l.pid); if(!p){ showToast('المشروع بتاع البند ده مش موجود'); return; }
+  const rec = { id: uid(), amount: ofNum(l.amt), project: p.name, description: `عهدة ${c.person}: ${l.desc}`, method: 'عهدة', by: l.by || c.person, date: new Date((l.date || ofToday()) + 'T12:00:00').toISOString(), custodyId: c.id };
+  if(l.ik) rec.boqK = l.ik;
+  (state.expenses = state.expenses || []).push(rec); l.st = 'ok'; l.expId = rec.id; l.okBy = ofMe(); l.okAt = ofNow();
+  await ofSaveNow(); try{ renderEverything(); }catch(e){} ofRender(); showToast('✅ اتعتمد واتسجل مصروف على ' + p.name);
+}
+async function ofCustLineX(id, k){ const c = ofCu(id); const l = c && c.lines.find(x=> x.k === k); if(!l || !v3IsAdmin()) return; if(!confirm('ترفض البند ده؟ (المبلغ بيفضل محسوب على اللي معاه)')) return; l.st = 'x'; l.okBy = ofMe(); l.okAt = ofNow(); await ofSaveNow(); ofRender(); }
+async function ofCustLineDel(id, k){ const c = ofCu(id); if(!c) return; c.lines = c.lines.filter(x=> !(x.k === k && x.st === 'p')); await ofSaveNow(); ofRender(); }
+function ofCustMoveDlg(id, t){
+  const c = ofCu(id); if(!c) return; const b = ofCustBal(c);
+  ofDlg(t === 'add' ? '➕ زوّد العهدة' : '↩️ رجّع فلوس من العهدة', `<div class="of-grid">
+    <label>المبلغ<input id="ofm-a" inputmode="decimal" value="${t === 'ret' && b.bal > 0 ? ofR(b.bal) : ''}"></label><label>التاريخ<input type="date" id="ofm-d" value="${ofToday()}"></label>
+    <label class="w2">${t === 'add' ? 'اتصرفت من' : 'رجعت على'}<select id="ofm-acc"><option value="">— مش على حساب —</option>${(state.safeAccounts || []).map(a=> `<option value="${a.id}" ${a.id === c.acc ? 'selected' : ''}>${ofE((a.icon || '') + ' ' + a.name)}</option>`).join('')}</select></label></div>
+    <div class="of-bar end"><button type="button" class="btn btn-primary" onclick="ofCustMoveSave('${id}','${t}')">💾 سجّل</button></div>`);
+}
+async function ofCustMoveSave(id, t){
+  const c = ofCu(id); if(!c) return; const amt = ofNum(ofVal('ofm-a')); if(!(amt > 0)){ showToast('اكتب المبلغ'); return; }
+  const acc = ofVal('ofm-acc'), mv = { k: ofK(), date: ofVal('ofm-d') || ofToday(), amt, acc, by: ofMe(), at: ofNow() };
+  (c[t === 'add' ? 'adds' : 'rets'] = c[t === 'add' ? 'adds' : 'rets'] || []).push(mv);
+  if(acc) ofSafeMove(acc, t === 'add' ? -amt : amt, `${t === 'add' ? 'زيادة' : 'رجوع'} عهدة #${c.no} — ${c.person}`);
+  ofDlgClose(); await ofSaveNow(); try{ renderEverything(); }catch(e){} ofRender();
+}
+async function ofCustClose(id){ const c = ofCu(id); if(!c) return; if(!confirm('تقفل العهدة؟')) return; c.closed = true; c.closedAt = ofNow(); c.closedBy = ofMe(); await ofSaveNow(); ofRender(); }
+async function ofCustDel(id){
+  const c = ofCu(id); if(!c) return; if((c.lines || []).some(l=> l.st === 'ok')){ showToast('العهدة عليها بنود اتعتمدت (بقت مصروفات) — اقفلها بدل ما تمسحها'); return; }
+  if(!(await ofAdminDelete('مسح العهدة'))) return; state.ofCustody = ofArr('ofCustody').filter(x=> x.id !== id); await ofSaveNow(); ofBack();
+}
+
+/* =============================== كل المشاريع =============================== */
+function ofVOffice(){
+  const projs = (state.projects || []).filter(p=> !p.archived);
+  const rows = projs.map(p=>{
+    const pr = ofApproved(p.id), cc = ofClientContract(p.id), K = ofKpi(p.id), s = cc ? ofContractStatus(cc) : null;
+    const pend = ofArr('ofExtracts').filter(e=> e.projectId === p.id && (()=>{ const c = ofCt(e.contractId); return c && !ofIsApproved(e, c); })()).length;
+    return `<tr class="lnk" onclick="ofOpenProject('${p.id}','${cc ? 'kpi' : 'boq'}')"><td><b>${ofE(p.name)}</b></td><td>${pr ? '✅' : ofArr('ofPricings').some(x=> x.projectId === p.id) ? '📝' : '—'}</td>
+      <td class="v">${cc ? ofM(s.value) : '—'}</td><td class="v">${s ? ofM(s.approvedNet) : '—'}</td><td class="v ${s && s.left > 0.5 ? 'bad' : ''}">${s ? ofM(s.left) : '—'}</td>
+      <td class="v">${K.rows.length ? ofPct(K.phys) : '—'}</td><td class="v">${K.hasPlan ? ofPct(K.plannedPct) : '—'}</td>
+      <td class="v">${K.SPI != null ? `<span class="${K.SPI >= 1 ? 'ok' : K.SPI >= .9 ? 'warn' : 'bad'}">${K.SPI.toFixed(2)}</span>` : '—'}</td><td class="v">${K.CPI != null && K.rows.length ? `<span class="${K.CPI >= 1 ? 'ok' : K.CPI >= .9 ? 'warn' : 'bad'}">${K.CPI.toFixed(2)}</span>` : '—'}</td>
+      <td>${pend ? `<span class="of-tag r">${pend}</span>` : ''}</td></tr>`; }).join('');
+  const held = ofCustodyHeld(), pendC = ofArr('ofCustody').reduce((s, c)=> s + ofCustBal(c).pending, 0);
+  return `<div class="of-kpis">${ofKpiCard('مشاريع ليها تسعيرة معتمدة', projs.filter(p=> ofApproved(p.id)).length + ' / ' + projs.length)}
+      ${ofKpiCard('مستخلصات مستنية اعتماد', ofArr('ofExtracts').filter(e=>{ const c = ofCt(e.contractId); return c && !ofIsApproved(e, c); }).length)}
+      ${ofKpiCard('فلوس في العُهد', ofM(held), pendC ? ofM(pendC) + ' مستني اعتماد' : '', pendC ? 'warn' : '')}</div>
+    <div class="of-scroll"><table class="of-t"><tr><th>المشروع</th><th>تسعيرة</th><th>قيمة العقد</th><th>مستخلصات معتمدة</th><th>باقي على العميل</th><th>الإنجاز</th><th>المفروض</th><th>SPI</th><th>CPI</th><th>⏳</th></tr>
+    ${rows || '<tr><td colspan="10" class="of-none">مفيش مشاريع</td></tr>'}</table></div>
+    <div class="hint">دوس على أي مشروع يفتح المكتب الفني بتاعه. SPI أقل من ١ = متأخر عن المخطط. CPI أقل من ١ = بيصرف أكتر من الميزانية.</div>`;
+}
+
+/* =============================== PDF =============================== */
+async function ofPdf(title, inner, fname){
+  if(!window.html2canvas || !window.jspdf){ showToast('مكتبة الـ PDF مش متاحة'); return; }
+  showToast('جاري تجهيز الـ PDF...');
+  const ci = state.companyInfo || {};
+  const box = document.createElement('div'); box.className = 'of-print';
+  box.innerHTML = `<div class="of-pr-h">${ci.logoDataUrl ? `<img src="${ci.logoDataUrl}">` : ''}<div><b>${ofE(ci.name || 'IBTKAR Architecture Development')}</b><small>${ofE([ci.phone, ci.address].filter(Boolean).join(' · '))}</small></div><h1>${ofE(title)}</h1></div>${inner}
+    <div class="of-pr-f">${ofE(ci.name || 'IBTKAR')} — ${new Date().toLocaleDateString('ar-EG')}</div>`;
+  document.body.appendChild(box);
+  try{
+    const canvas = await html2canvas(box, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+    const W = 595.28, H = 841.89, pxPerPt = canvas.width / W, pageH = Math.floor(H * pxPerPt);
+    for(let y = 0, i = 0; y < canvas.height; y += pageH, i++){
+      const h = Math.min(pageH, canvas.height - y), c2 = document.createElement('canvas'); c2.width = canvas.width; c2.height = h;
+      const cx = c2.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c2.width, h); cx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      if(i) pdf.addPage(); pdf.addImage(c2.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, W, h / pxPerPt);
+    }
+    await shareBlob(pdf.output('blob'), fname.replace(/\s+/g, '-') + '.pdf', 'application/pdf', title);
+  }catch(e){ console.error(e); showToast('حصلت مشكلة في الـ PDF'); }
+  box.remove();
+}
+function ofPrTable(items, cols){
+  let rows = '';
+  ofWalk(items, (it, code, d)=>{ const g = ofIsGroup(items, it);
+    rows += g ? `<tr class="grp"><td>${code}</td><td colspan="${cols.length - 1}" style="padding-inline-start:${6 + d * 12}px"><b>${ofE(it.n)}</b></td></tr>`
+      : `<tr><td>${code}</td>${cols.slice(1).map(c=> `<td class="${c.v ? 'v' : ''}" ${c.k === 'n' ? `style="padding-inline-start:${6 + d * 12}px"` : ''}>${c.f(it)}</td>`).join('')}</tr>`; });
+  return `<table><tr>${cols.map(c=> `<th>${c.t}</th>`).join('')}</tr>${rows}</table>`;
+}
+function ofPdfQuote(id){
+  const q = ofQt(id); if(!q) return; const p = ofProj(q.projectId), T = ofQuoteTotals(q);
+  const t = ofPrTable(q.items, [{ t: '#' }, { t: 'البند', k: 'n', f: i=> ofE(i.n) }, { t: 'الوحدة', f: i=> ofE(i.u) }, { t: 'الكمية', v: 1, f: i=> ofQ(i.qty) }, { t: 'سعر الوحدة', v: 1, f: i=> ofM(i.price) }, { t: 'الإجمالي', v: 1, f: i=> ofM(ofNum(i.qty) * ofNum(i.price)) }]);
+  ofPdf(`عرض سعر رقم ${q.no}`, `<div class="of-pr-meta"><span>المشروع: <b>${ofE(p ? p.name : '')}</b></span><span>العميل: <b>${ofE(p ? p.client || '' : '')}</b></span><span>التاريخ: <b>${ofDate(q.date)}</b></span></div>${t}
+    <table class="sum"><tr><td>الإجمالي</td><td>${ofM(T.sub)}</td></tr>${T.disc ? `<tr><td>الخصم</td><td>${ofM(T.disc)}</td></tr>` : ''}${T.vat ? `<tr><td>ضريبة القيمة المضافة ${ofPct(ofNum(q.vat))}</td><td>${ofM(T.vat)}</td></tr>` : ''}<tr class="big"><td>الإجمالي النهائي</td><td>${ofM(T.total)} ج.م</td></tr></table>
+    ${q.notes ? `<div class="of-pr-n">${ofE(q.notes).replace(/\n/g, '<br>')}</div>` : ''}`, `عرض-سعر-${q.no}-${p ? p.name : ''}`);
+}
+function ofPdfContract(id){
+  const c = ofCt(id); if(!c) return; const p = ofProj(c.projectId), v = ofContractValue(c);
+  const items = c.kind === 'client' ? c.items : c.items.map(i=> Object.assign({}, i, { pk: '' }));
+  const t = ofPrTable(items, [{ t: '#' }, { t: 'البند', k: 'n', f: i=> ofE(i.n) }, { t: 'الوحدة', f: i=> ofE(i.u) }, { t: 'الكمية', v: 1, f: i=> ofQ(i.qty) }, { t: 'سعر الوحدة', v: 1, f: i=> ofM(i.price) }, { t: 'الإجمالي', v: 1, f: i=> ofM(ofNum(i.qty) * ofNum(i.price)) }]);
+  ofPdf(c.kind === 'client' ? 'عقد اتفاق' : 'عقد مقاول باطن', `<div class="of-pr-meta"><span>المشروع: <b>${ofE(p ? p.name : '')}</b></span><span>${c.kind === 'client' ? 'العميل' : 'المقاول'}: <b>${ofE(c.party)}</b></span><span>التاريخ: <b>${ofDate(c.date)}</b></span></div>${t}
+    <table class="sum"><tr class="big"><td>قيمة العقد</td><td>${ofM(v)} ج.م</td></tr>${c.vatPct ? `<tr><td>+ ضريبة القيمة المضافة ${ofPct(ofNum(c.vatPct))}</td><td>${ofM(v * ofNum(c.vatPct) / 100)}</td></tr>` : ''}
+      ${c.adv ? `<tr><td>دفعة مقدمة (بتتخصم ${ofPct(ofNum(c.advPct))} من كل مستخلص)</td><td>${ofM(c.adv)}</td></tr>` : ''}${c.retPct ? `<tr><td>تأمين أعمال</td><td>${ofPct(ofNum(c.retPct))} من كل مستخلص</td></tr>` : ''}</table>
+    ${c.notes ? `<div class="of-pr-n">${ofE(c.notes).replace(/\n/g, '<br>')}</div>` : ''}<div class="of-pr-sig"><span>الطرف الأول</span><span>الطرف الثاني</span></div>`, `عقد-${p ? p.name : ''}-${c.party || ''}`);
+}
+function ofPdfExtract(id){
+  const ex = ofEx(id); const c = ex && ofCt(ex.contractId); if(!c) return; const p = ofProj(c.projectId), r = ofContractRun(c)[ex.id], stg = ofStages(c);
+  const rows = r.rows.filter(x=> x.tq || x.cq).map(x=> `<tr><td>${ofE(x.it.n)}</td><td>${ofE(x.it.u)}</td><td class="v">${ofQ(x.it.qty)}</td><td class="v">${ofQ(x.pq)}</td><td class="v">${ofQ(x.cq)}</td><td class="v">${ofQ(x.tq)}</td><td class="v">${ofPct(x.pct)}</td><td class="v">${ofM(x.it.price)}</td><td class="v">${ofM(x.cv)}</td></tr>`).join('');
+  ofPdf(`مستخلص ${ex.final ? 'ختامي' : 'جاري'} رقم ${ex.no}`, `<div class="of-pr-meta"><span>المشروع: <b>${ofE(p ? p.name : '')}</b></span><span>${c.kind === 'client' ? 'العميل' : 'المقاول'}: <b>${ofE(c.party)}</b></span><span>التاريخ: <b>${ofDate(ex.date)}</b></span><span>الحالة: <b>${stg[ex.stage || 0]}</b></span></div>
+    <table><tr><th>البند</th><th>الوحدة</th><th>كمية العقد</th><th>السابق</th><th>الحالي</th><th>الإجمالي</th><th>٪</th><th>السعر</th><th>قيمة الحالي</th></tr>${rows}</table>
+    <table class="sum"><tr><td>قيمة الأعمال الحالية</td><td>${ofM(r.gross)}</td></tr>${r.advDed ? `<tr><td>خصم الدفعة المقدمة</td><td>(${ofM(r.advDed)})</td></tr>` : ''}${r.ret ? `<tr><td>تأمين أعمال ${ofPct(ofNum(c.retPct))}</td><td>(${ofM(r.ret)})</td></tr>` : ''}
+      ${r.retRel ? `<tr><td>رد تأمين الأعمال</td><td>${ofM(r.retRel)}</td></tr>` : ''}${r.vat ? `<tr><td>ضريبة القيمة المضافة</td><td>${ofM(r.vat)}</td></tr>` : ''}
+      ${(ex.adds || []).map(a=> `<tr><td>+ ${ofE(a.n)}</td><td>${ofM(a.a)}</td></tr>`).join('')}${(ex.deds || []).map(a=> `<tr><td>− ${ofE(a.n)}</td><td>(${ofM(a.a)})</td></tr>`).join('')}
+      <tr class="big"><td>صافي المستخلص</td><td>${ofM(r.net)} ج.م</td></tr><tr><td>إجمالي الأعمال لحد تاريخه</td><td>${ofM(r.grossTot)}</td></tr></table>
+    <div class="of-pr-sig">${stg.slice(1).map(s=> `<span>${s}</span>`).join('')}</div>`, `مستخلص-${ex.no}-${p ? p.name : ''}-${c.party || ''}`);
+}
+
+/* =============================== ربط بباقي البرنامج =============================== */
+// معادلة الخزنة: الفلوس اللي في العُهد = فلوس الشركة برة الخزنة
+{ const _se2 = safeEquation; safeEquation = function(){
+  const eq = _se2(); eq.custody = ofCustodyHeld();
+  if(eq.custody){ eq.actual = Math.round((eq.actual + eq.custody) * 100) / 100; eq.diff = Math.round((eq.actual - eq.expected) * 100) / 100; }
+  return eq;
+}; }
+{ const _rs2 = renderSafe; renderSafe = function(){
+  _rs2(); const eq = safeEquation(); if(!eq.custody) return;
+  const body = document.getElementById('safe-body'); const rows = body ? [...body.querySelectorAll('.wr-t tr')] : [];
+  const act = rows.find(r=> r.textContent.includes('اللي في الخزنة فعلاً')); if(!act) return;
+  act.insertAdjacentHTML('beforebegin', `<tr><td>+ فلوس في العُهد مع الناس (<a href="#" onclick="event.preventDefault(); closeModal('overlay-safe'); ofOpenGlobal('custody')">💼 العُهد</a>)</td><td class="v">${fmtMoney(eq.custody)}</td></tr>`);
+  act.querySelector('td b').textContent = 'اللي في الخزنة + العُهد';
+}; }
+// إشعارات التغييرات
+{ const _dr2 = describeRecord; describeRecord = function(r, key, parent){
+  const pn = (()=>{ const p = r && r.projectId && ofProj(r.projectId); return p ? ' — ' + p.name : ''; })();
+  switch(key){
+    case 'ofPricings': return ['all', `📋 تسعيرة: ${r.name || ''}${pn}${r.approved ? ' (معتمدة)' : ''}`];
+    case 'ofQuotes': return ['all', `💬 عرض سعر رقم ${r.no || ''}${pn}`];
+    case 'ofContracts': return ['all', `📝 ${r.kind === 'client' ? 'عقد العميل' : 'عقد مقاول باطن'} ${r.party || ''}${pn}`];
+    case 'ofExtracts': { const c = ofCt(r.contractId); return ['all', `🧾 مستخلص رقم ${r.no || ''} — ${c ? ofCtName(c) : ''}${pn} (${ofStages(c)[r.stage || 0] || ''})`]; }
+    case 'ofPlans': return ['all', `📅 مخطط التنفيذ${pn}`];
+    case 'ofProgress': return ['all', `📏 حصر إنجاز ${r.qty || ''}${pn}`];
+    case 'ofCustody': return ['money', `💼 عهدة #${r.no || ''} — ${r.person || ''} ${fmtMoney(ofNum(r.amount))}`];
+    case 'ofModels': return ['all', `🧩 نموذج بند: ${r.name || ''}`];
+  }
+  return _dr2(r, key, parent);
+}; }
+// تحديث الشاشة لما بيانات تيجي من جهاز تاني (من غير ما يبوّظ الكتابة)
+{ const _re3 = renderEverything; renderEverything = function(){
+  const out = _re3.apply(this, arguments);
+  try{ if(OF.open){ const a = document.activeElement; const typing = a && (a.closest('#of-ov') || a.closest('#of-dlg')) && /INPUT|TEXTAREA|SELECT/.test(a.tagName); if(!typing && !document.getElementById('of-dlg').classList.contains('show')) ofRender(); } }catch(e){}
+  return out;
+}; }
+// مداخل: صفحة المشروع، الإعدادات، الحسابات، والقايمة الجانبية في الكمبيوتر
+(function ofEntrances(){
+  const groups = document.querySelector('#overlay-project-dashboard .pd-groups') || document.querySelector('.pd-groups');
+  if(groups && !document.getElementById('pd-g-office')) groups.insertAdjacentHTML('beforeend', `<div class="pd-group g5" id="pd-g-office"><div class="pd-group-t">📐 المكتب الفني والعقود</div><div class="pd-tiles">
+    <button type="button" class="btn pd-tile" onclick="ofOpenProject(null,'boq')">📋 الكميات والتسعير</button>
+    <button type="button" class="btn pd-tile" onclick="ofOpenProject(null,'contracts')">📝 العقود والمستخلصات</button>
+    <button type="button" class="btn pd-tile" onclick="ofOpenProject(null,'plan')">📅 التنفيذ والإنجاز</button>
+    <button type="button" class="btn pd-tile" onclick="ofOpenProject(null,'kpi')">📈 مؤشرات الأداء</button>
+    <button type="button" class="btn pd-tile" onclick="ofOpenProject(null,'custody')">💼 العُهد</button></div></div>`);
+  const sg = [...document.querySelectorAll('#overlay-settings .pd-group.g3 .pd-tiles, .pd-group.g3 .pd-tiles')].find(t=> t.innerHTML.includes('openCatalogEditor'));
+  if(sg) sg.insertAdjacentHTML('beforeend', `<button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); ofOpenGlobal('models')">🧩 نماذج البنود (تحليل الأسعار)</button>`);
+  const acts = [...document.querySelectorAll('.topbar-actions')].find(t=> t.innerHTML.includes('openMoneyReport()'));
+  if(acts) acts.insertAdjacentHTML('beforeend', `<button class="btn btn-ghost" onclick="ofOpenGlobal('custody')">💼 العُهد</button>`);
+  const me = document.getElementById('dk-me');
+  if(me) me.insertAdjacentHTML('beforebegin', `<button class="nav-btn" onclick="ofOpenGlobal('office')"><span class="nav-icon">📐</span><span>المكتب الفني</span></button>
+    <button class="nav-btn" onclick="ofOpenGlobal('custody')"><span class="nav-icon">💼</span><span>العُهد</span></button>`);
+})();
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && OF.open){ if(document.getElementById('of-dlg').classList.contains('show')) ofDlgClose(); else ofBack(); } });
 </script>
 </body>
 </html>
