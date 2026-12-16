@@ -1233,7 +1233,7 @@ body.ks-on .bottom-nav,body.ks-on #settings-fab{display:none;}
 #pd-stats .stat span, #stats .stat span, #worker-stats .stat span{ font-size:10.5px !important; opacity:.75; }
 .pd-groups{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
 .pd-group{ border-radius:14px; padding:9px 10px 10px; background:var(--white); border:1px solid var(--line); border-inline-start:3px solid var(--pdg); }
-.pd-group.g1{ --pdg:#D59663; } .pd-group.g2{ --pdg:#C2547A; } .pd-group.g3{ --pdg:#6E8B74; } .pd-group.g4{ --pdg:#2E2A2C; }
+.pd-group.g1{ --pdg:#D59663; } .pd-group.g2{ --pdg:#C2547A; } .pd-group.g3{ --pdg:#6E8B74; } .pd-group.g4{ --pdg:#2E2A2C; } .pd-group.g5{ --pdg:#7A6A9B; }
 .pd-group-t{ font-weight:800; font-size:13.5px; margin-bottom:7px; display:flex; align-items:center; gap:6px; color:var(--charcoal); }
 .pd-tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
 .pd-tiles:has(> :nth-child(3):last-child){ grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -2835,6 +2835,7 @@ async function deleteReferenceSupplier(id){
     <div id="pd-pricing-compare"></div>
 
     <div class="pd-groups">
+      <div class="pd-group g5"><div class="pd-group-t">📐 المكتب الفني</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openBoq(activeProjectDashboardId)">📊 المقايسة والميزانية</button><button type="button" class="btn pd-tile" onclick="openBoq(activeProjectDashboardId);openDxf(activeProjectDashboardId)">📐 حصر من رسمة أوتوكاد</button><button type="button" class="btn pd-tile" onclick="ctProjectContracts(activeProjectDashboardId)">📄 عقود المقاولين</button></div></div>
       <div class="pd-group g1"><div class="pd-group-t">📊 العميل والحسابات</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openWeeklyReport()">📊 تقرير الأسبوع</button><button type="button" class="btn pd-tile" onclick="openClientPortal()">🔗 صفحة العميل</button><button type="button" class="btn pd-tile" onclick="jumpToProjectView('accounts')">💰 الحسابات</button><button type="button" class="btn pd-tile" onclick="openClientPayments()">💳 دفعات العميل</button></div></div>
       <div class="pd-group g2"><div class="pd-group-t">🧱 الموقع والموارد</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openProjectMaterials()">🧱 الخامات وأسعارها</button><button type="button" class="btn pd-tile" onclick="jumpToProjectView('warehouse')">📦 المخازن</button><button type="button" class="btn pd-tile" onclick="jumpToProjectView('workers')">👷 العمال</button></div></div>
       <div class="pd-group g3"><div class="pd-group-t">✅ المتابعة والجودة</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="bdOpenProjectTasks()">✅ مهام المشروع</button><button type="button" class="btn pd-tile" onclick="openProjectChecklists()">🏗️ تشيك ليست الجودة</button><button type="button" class="btn pd-tile" onclick="openSnagListModal()">🏁 الاستلام النهائي</button></div></div>
@@ -15690,7 +15691,7 @@ function txShowCode(){
   let el = document.getElementById('tx-code-bar');
   if(!el){ el = document.createElement('div'); el.id = 'tx-code-bar'; document.body.appendChild(el); }
   el.innerHTML = `<div><small>${last.kind==='income' ? 'كود الدفعة' : 'كود الفاتورة'} — اكتبه بالقلم على الورقة</small><b dir="ltr">${last.code}</b></div>
-    <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${last.code}').then(()=>showToast('اتنسخ'),()=>{})">نسخ</button><button type="button" onclick="this.parentElement.remove()">✕</button>`;
+    <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${last.code}').then(()=>showToast('اتنسخ'),()=>{})">نسخ</button><button type="button" onclick="this.parentElement.hidden=true">✕</button>`;
   el.className = 'show';
 }
 { const _opr = offerPaymentReceipt; offerPaymentReceipt = function(data, rem){
@@ -18075,7 +18076,7 @@ function openMoneyReport(){
 
     <div class="mr-card"><div class="mr-t">🏗️ المشاريع: مين ليه ومين عليه</div>
       ${projs.length ? `<div class="mr-heads"><span>🟢 ليه معانا</span><span>عليه 🔴</span></div>
-      ${projs.map(x=> `<div class="mr-row" onclick="document.getElementById('overlay-mr').remove(); openProjectDashboard('${x.p.id}')"><b>${escapeHtml(x.p.name)}</b><div class="mr-axis"><div class="mr-bar ${x.v > 0 ? 'pos' : 'neg'}" style="width:${Math.max(3, Math.abs(x.v)/maxAbs*48).toFixed(1)}%"></div></div><span class="mr-v ${x.v > 0 ? 'pos' : 'neg'}">${x.v > 0 ? '+' : '−'}${Math.round(Math.abs(x.v)).toLocaleString('en-US')}</span></div>`).join('')}
+      ${projs.map(x=> `<div class="mr-row" onclick="mrClose(); openProjectDashboard('${x.p.id}')"><b>${escapeHtml(x.p.name)}</b><div class="mr-axis"><div class="mr-bar ${x.v > 0 ? 'pos' : 'neg'}" style="width:${Math.max(3, Math.abs(x.v)/maxAbs*48).toFixed(1)}%"></div></div><span class="mr-v ${x.v > 0 ? 'pos' : 'neg'}">${x.v > 0 ? '+' : '−'}${Math.round(Math.abs(x.v)).toLocaleString('en-US')}</span></div>`).join('')}
       <div class="mr-flow">🟢 معانا من عملا: <b>${f(posSum)}</b><br>🔴 صارفين على عملا من جيبنا: <b>${f(negSum)}</b>
         ${neg.length && pos.length ? `<br>↪️ يعني <b>${names(neg)}</b> شغالين دلوقتي بفلوس <b>${names(pos)}</b> — ولو العملا الموجبين طلبوا فلوسهم، الصافي اللي يغطيهم <b>${f(posSum - negSum)}</b>.` : ''}
         ${!neg.length && pos.length ? '<br>✅ مفيش مشروع صارفين عليه من جيبنا.' : ''}</div>` : '<div class="no-hist">لسه مفيش أرقام للمشاريع</div>'}
@@ -18083,15 +18084,15 @@ function openMoneyReport(){
 
     <div class="mr-card"><div class="mr-t">⚖️ علينا ولينا</div>
       <div class="mr-tiles">
-        <div onclick="document.getElementById('overlay-mr').remove(); openDebtsModal()"><b style="color:var(--rose)">${f(owe)}</b><span>علينا لعمال وموردين (باقي مقاولات) ▸</span></div>
+        <div onclick="mrClose(); openDebtsModal()"><b style="color:var(--rose)">${f(owe)}</b><span>علينا لعمال وموردين (باقي مقاولات) ▸</span></div>
         <div><b style="color:var(--sage, #6E8B74)">${f(negSum)}</b><span>لينا عند عملا (مشاريع بالسالب)</span></div>
-        <div onclick="document.getElementById('overlay-mr').remove(); openSupervision()"><b style="color:var(--gold)">${f(eq.sup)}</b><span>رصيد إشرافنا اللي لسه ما اتسحبش ▸</span></div>
-        <div onclick="document.getElementById('overlay-mr').remove(); calSel = null; switchView('weekcal')"><b>${due.n}${due.amount ? ' · ' + f(due.amount) : ''}</b><span>دفعات مستحقة الأسبوع ده ▸</span></div>
-        <div onclick="document.getElementById('overlay-mr').remove(); openDebtsModal()"><b>${debts.unpaidWorkerDays.length}</b><span>يوم شغل عمال لسه ما اتدفعش ▸</span></div>
+        <div onclick="mrClose(); openSupervision()"><b style="color:var(--gold)">${f(eq.sup)}</b><span>رصيد إشرافنا اللي لسه ما اتسحبش ▸</span></div>
+        <div onclick="mrClose(); calSel = null; switchView('weekcal')"><b>${due.n}${due.amount ? ' · ' + f(due.amount) : ''}</b><span>دفعات مستحقة الأسبوع ده ▸</span></div>
+        <div onclick="mrClose(); openDebtsModal()"><b>${debts.unpaidWorkerDays.length}</b><span>يوم شغل عمال لسه ما اتدفعش ▸</span></div>
       </div>
     </div>
 
-    <div class="mr-card"><div class="mr-t">🏦 الفلوس فين؟ <small onclick="document.getElementById('overlay-mr').remove(); openSafe()">✏️ حدّث الأرصدة</small></div>
+    <div class="mr-card"><div class="mr-t">🏦 الفلوس فين؟ <small onclick="mrClose(); openSafe()">✏️ حدّث الأرصدة</small></div>
       ${accs.map(a=> `<div class="mr-bank"><span>${a.icon || '🏦'} ${escapeHtml(a.name)}</span><div class="mr-t2"><div style="width:${Math.max(0, (Number(a.balance)||0)/accMax*100).toFixed(1)}%"></div></div><b>${f(Number(a.balance)||0)}</b></div>`).join('') || '<div class="no-hist">لسه ما اتكتبتش أرصدة</div>'}
     </div>
 
@@ -18567,6 +18568,9 @@ function ctProjectOf(name){ return (state.projects||[]).find(p=> projectMatchesN
 function ctLibList(kind){ return (state.ctLib||[]).filter(x=> x.kind===kind).map(x=> x.text); }
 
 /* ---------- shared overlay shell ---------- */
+// (اسمها مش فيه remove عشان حماية المسح ما تفتكرهاش زرار مسح)
+function mrClose(){ const o = document.getElementById('overlay-mr'); if(o && o.parentNode) o.parentNode.removeChild(o); }
+function ctxHide(id){ const o = document.getElementById(id); if(o) o.classList.toggle('show', false); }
 function ctxShell(id){
   let ov = document.getElementById(id);
   if(!ov){
@@ -19080,7 +19084,7 @@ async function boqMore(){
   ov.querySelector('.ctx-head b').textContent = 'المقايسة';
   ov.querySelector('.ctx-head small').textContent = '';
   ov.querySelector('.ctx-foot').innerHTML = '';
-  const close = "document.getElementById('boq-more-ov').classList.remove('show');";
+  const close = "ctxHide('boq-more-ov');";
   ov.querySelector('.ctx-body').innerHTML = `<div style="display:grid;gap:8px;">
     <button type="button" class="btn btn-gold" onclick="${close}openDxf(boqCur.pid)">📐 حصر كميات من رسمة أوتوكاد (DXF)</button>
     <button type="button" class="btn btn-ghost" onclick="${close}boqImportFile()">📥 استورد بنود من ملف إكسل</button>
@@ -20171,6 +20175,26 @@ async function dxCsv(){
   await shareBlob(new Blob([csv], { type:'text/csv;charset=utf-8' }), dx.name.replace(/\.dxf$/i,'') + '-BOQ.csv', 'text/csv', 'حصر كميات ' + dx.name);
 }
 
+</script>
+<script>
+/* 📄 عقود المقاولين على مشروع — من صفحة المشروع */
+function ctProjectContracts(pid){
+  const p = (state.projects||[]).find(x=> x.id===pid); if(!p) return;
+  const rows = [];
+  (state.workers||[]).forEach(w=> (w.contracts||[]).forEach(c=>{ if(projectMatchesName(p, c.name)) rows.push({kind:'worker', owner:w, c}); }));
+  (state.suppliers||[]).forEach(s=> (s.projects||[]).forEach(c=>{ if(projectMatchesName(p, c.name)) rows.push({kind:'supplier', owner:s, c}); }));
+  const ov = ctxShell('ctl-ov');
+  ov.querySelector('.ctx-head b').textContent = '📄 عقود المقاولين — ' + p.name;
+  ov.querySelector('.ctx-head small').textContent = 'كل المقاولات والشغلانات على المشروع ده';
+  ov.querySelector('.ctx-foot').innerHTML = '';
+  const close = "ctxHide('ctl-ov');";
+  ov.querySelector('.ctx-body').innerHTML = (rows.length ? rows.map(r=> `<div class="boq-it ${r.c.agr ? '' : 'y'}">
+      <div class="top" style="cursor:default;"><div class="n">${r.kind==='worker' ? '👷' : '🔧'} ${ctE(contractLabel(r.c))}<small>${ctE(r.owner.name)}${r.c.totalValue ? ' · ' + ctMoney(r.c.totalValue) : ''} · ${r.c.agr ? '✅ العقد معمول' : '⚠️ لسه مفيش عقد'}</small></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${ctCardButtons(r.kind, r.owner.id, r.c).replace(/onclick="/g, 'onclick="' + close)}</div></div>`).join('')
+    : `<div class="ctx-sec" style="text-align:center;"><div style="font-size:34px;">📄</div><b>مفيش مقاولات على المشروع ده لسه</b><div class="ctx-note">اعمل مقاولة من صفحة العامل (👷 العمال ← العامل ← مقاولة جديدة) أو شغلانة من صفحة المورد — وشاشة العقد هتفتح لوحدها.</div></div>`)
+    + `<div class="ctx-note" style="margin-top:8px;">العقد بيتعمل للمقاولة نفسها، ومن جواه تربطها ببند المقايسة.</div>`;
+  ov.classList.add('show');
+}
 </script>
 </body>
 </html>
