@@ -20128,7 +20128,7 @@ function dxCalc(){
     return;
   }
   try{ dx.boq = IbtkarBOQ.calculate(dx.t, dx.a); }catch(e){ dx.err = ctE(e.message).replace(/\n/g,'<br>'); dx.boq = null; dxRender(); document.querySelector('#dxf-ov .ctx-body').scrollTop = 0; return; }
-  dx.err = ''; dx.pick = {}; dx.rates = {};
+  dx.err = ''; dx.pick = dx.pick || {}; dx.rates = dx.rates || {};
   const p = (state.projects||[]).find(x=> x.id===dx.pid); const b = p && boqFor(p);
   dx.boq.items.forEach(it=>{ dx.pick[it.key] = true; const old = b && (b.items||[]).find(x=> x.dk==='dxf:'+it.key); if(old && ctNum(old.r)) dx.rates[it.key] = old.r; });
   dxRender();
@@ -20153,7 +20153,8 @@ function dxRenderResult(){
   </div>`;
 }
 async function dxToBoq(){
-  const p = (state.projects||[]).find(x=> x.id===dx.pid); if(!p || !dx.boq) return;
+  const p = (state.projects||[]).find(x=> x.id===dx.pid); if(!p) return;
+  if(!dx.boq){ showToast(dx.adv ? 'دوس احسب الأول' : 'لسه الكميات ما اتحسبتش — جاوب السؤال اللي فوق'); return; }
   const b = boqEnsure(p); let added = 0, updated = 0;
   dx.boq.items.forEach(it=>{
     if(!dx.pick[it.key]) return;
@@ -20163,7 +20164,7 @@ async function dxToBoq(){
     Object.assign(x, { n: it.ar, u: DX_UNITS[it.unit] || it.unit, q: String(it.gross), note: `${it.code}${it.note ? ' — ' + it.note : ''} (من رسمة ${dx.name})` });
     if(rate) x.r = String(rate); else if(!x.r) x.r = '';
   });
-  b.dxf = { name: dx.name, at: new Date().toISOString(), by: getDeviceUser(), answers: JSON.parse(JSON.stringify(dx.a)) };
+  b.dxf = { name: dx.name, at: new Date().toISOString(), by: getDeviceUser(), answers: JSON.parse(JSON.stringify(dx.a)), simple: JSON.parse(JSON.stringify(dx.S || {})), adv: !!dx.adv, opts: JSON.parse(JSON.stringify(dx.opts || {})) };
   await saveState();
   document.getElementById('dxf-ov').classList.remove('show');
   const bo = document.getElementById('boq-ov'); if(boqCur.pid===p.id && bo && bo.classList.contains('show')) boqRender(); else openBoq(p.id);
@@ -20195,6 +20196,149 @@ function ctProjectContracts(pid){
     + `<div class="ctx-note" style="margin-top:8px;">العقد بيتعمل للمقاولة نفسها، ومن جواه تربطها ببند المقايسة.</div>`;
   ov.classList.add('show');
 }
+</script>
+<script>
+/* ============================================================
+   📐 الحصر البسيط: الرسمة ← ٣ اختيارات جاهزة ← الكميات على طول
+   كل التفاصيل التانية بتتملي تلقائي بأرقام معتادة (وتقدر تعدلها من «تفاصيل»)
+   ============================================================ */
+const DXS_FLOORS = { porcelain:'بورسلين', ceramic:'سيراميك', marble:'رخام', hdf:'HDF', granite:'جرانيت' };
+const DXS_SCOPE = { masonry:'🧱 مباني', plaster:'🪣 محارة', paint:'🎨 دهانات', floors:'⬜ أرضيات ووزر', walltile:'🚿 سيراميك حوائط', plumbing:'🚰 سباكة' };
+function dxDefaultS(){ return { H: 3, dryFloor:'porcelain', wetFloor:'ceramic', scope:{ masonry:true, plaster:true, paint:true, floors:true, walltile:true, plumbing:true }, unitsOk:false }; }
+const dxR2 = x=> Math.round(x*100)/100;
+function dxUnitsOk(t){ const big = Math.max(...t.drawing_size_m); return t.units.source!=='تخمين من حجم الرسمة' && big >= 3 && big <= 300; }
+// يملى كل الإجابات من الرسمة + اختيارات بسيطة
+function dxAuto(t, S){
+  const a = IbtkarBOQ.draftAnswers(t), H = S.H, notes = [];
+  a.unitsConfirmed = (dxUnitsOk(t) || S.unitsOk) ? true : null;
+  a.ceilingHeight_m = H; a.beamDrop_m = 0; a.wallsUnderBeam = false;
+  // الحوائط: أقرب سُمك (١٢ أو ٢٥)
+  const lens = {};
+  for(const [l, v] of Object.entries(t.walls.length_by_thickness_m)){
+    const cm = parseInt(l, 10);
+    if(a.masonry.wallTypes[cm]==null) a.masonry.wallTypes[cm] = cm < 18 ? 12 : 25;
+    const real = a.masonry.wallTypes[cm];
+    if(v >= IbtkarBOQ.RULES.ignoreWallUnder_m && real) lens[real] = (lens[real]||0) + v;
+  }
+  const mainWall = Number(Object.keys(lens).sort((x,y)=> lens[y]-lens[x])[0]) || 0;
+  a.masonry.include = !!(S.scope.masonry && mainWall);
+  if(S.scope.masonry && !mainWall) notes.push('الحوائط ما اتقرتش من الرسمة، فالمباني مش محسوبة.');
+  a.masonry.corners = {};
+  const ops = {};
+  (t.openings||[]).forEach(o=>{
+    const door = o.kind==='باب';
+    let w = o.width_cm ? o.width_cm/100 : (door ? 0.9 : 1.2); if(w < 0.4 || w > 4) w = door ? 0.9 : 1.2;
+    let h = o.height_cm ? o.height_cm/100 : (door ? 2.1 : 1.2); h = Math.min(h, H - 0.05);
+    const k = o.kind + dxR2(w) + 'x' + dxR2(h);
+    ops[k] = ops[k] || { kind:o.kind, w:dxR2(w), h:dxR2(h), n:0, wall: mainWall || 25, gap:true }; ops[k].n++;
+  });
+  a.masonry.openings = Object.values(ops);
+  if(a.masonry.openings.length) notes.push(`الفتحات من الرسمة: ارتفاع الباب ٢.١٠ م والشباك ١.٢٠ م (لو مش مكتوب).`);
+  a.plaster = { internal: !!S.scope.plaster, ceilings: !!S.scope.plaster, external_m2: 0 };
+  a.paint = { walls: !!S.scope.paint, ceilings: !!S.scope.paint };
+  a.skirtingHeight_m = 0.1;
+  const fx = {};
+  for(const r of t.rooms){
+    const x = a.rooms[r.id], wet = ['حمام','مطبخ','غسيل'].includes(r.type), bath = r.type==='حمام';
+    x.floor = !S.scope.floors ? 'none' : (wet || r.type==='بلكونة' ? S.wetFloor : S.dryFloor);
+    x.skirting = !!S.scope.floors && !wet;
+    x.wallTileHeight_m = S.scope.walltile && wet ? Math.min(bath ? 2.4 : 1.5, H) : 0;
+    x.wallTile = 'ceramic';
+    const big = r.perimeter_m > 3.5;
+    x.doors = big ? [{ w: bath ? 0.8 : 0.9, h: Math.min(2.1, H - 0.05), n:1 }] : [];
+    x.windows = !big || r.type==='طرقة' || r.type==='بلكونة' ? [] : bath ? [{ w:0.6, h:0.6, n:1, sill: Math.max(0, Math.min(1.6, H - 0.7)) }] : [{ w:1.2, h:1.2, n:1, sill:0.9 }];
+    if(bath){ fx.wc = (fx.wc||0)+1; fx.basin = (fx.basin||0)+1; fx.shower = (fx.shower||0)+1; fx.heater = (fx.heater||0)+1; fx.floorDrain = (fx.floorDrain||0)+1; }
+    if(r.type==='مطبخ') fx.sink = (fx.sink||0)+1;
+    if(r.type==='غسيل'){ fx.washer = (fx.washer||0)+1; fx.floorDrain = (fx.floorDrain||0)+1; }
+  }
+  if(t.rooms.length) notes.push('كل مكان: باب ٠.٩٠×٢.١٠ (الحمام ٠.٨٠) وشباك ١.٢٠×١.٢٠ (الحمام ٠.٦٠×٠.٦٠) — تقديري.', `سيراميك الحوائط: الحمام ${Math.min(2.4, H)} م والمطبخ ${Math.min(1.5, H)} م. الوزرة ١٠ سم.`);
+  const detected = a.fixtures && Object.values(a.fixtures).some(n=> n > 0);
+  if(!S.scope.plumbing) a.fixtures = {};
+  else if(detected) notes.push('الأجهزة الصحية متعدّة من الرسمة.');
+  else { a.fixtures = fx; if(Object.keys(fx).length) notes.push('الأجهزة الصحية مقدّرة من عدد الحمامات والمطابخ (حوض + قاعدة + شاور + سخان + بيبة لكل حمام).'); }
+  if((a.unknownFixtures||[]).length) notes.push('فيه بلوكات سباكة مش معروف نوعها ومتحسبتش: ' + a.unknownFixtures.join('، '));
+  a.unknownFixtures = [];
+  const L = Math.round(Math.max(5, ...t.drawing_size_m));
+  a.mains = { ppr_m: L, upvc110_m: L };
+  if(Object.values(a.fixtures||{}).some(n=> n > 0)) notes.push(`الخط الرئيسي للتغذية والصرف ${L} م (قد طول الرسمة).`);
+  return { a, notes };
+}
+function dxSimpleCompute(){
+  const { a, notes } = dxAuto(dx.t, dx.S);
+  dx.a = a; dx.autoNotes = notes; dx.err = ''; dx.boq = null;
+  if(a.unitsConfirmed !== true || !dx.t.rooms.length) return;
+  try{ dx.boq = IbtkarBOQ.calculate(dx.t, a); }
+  catch(e){ dx.err = ctE(e.message.split('\n')[0]); }
+  if(dx.boq){ dx.pick = dx.pick || {}; dx.boq.items.forEach(it=>{ if(dx.pick[it.key]===undefined) dx.pick[it.key] = true; }); }
+}
+function dxRenderSimple(){
+  const t = dx.t, S = dx.S, body = document.querySelector('#dxf-ov .ctx-body');
+  const walls = Object.values(t.walls.length_by_thickness_m).reduce((s,v)=> s+v, 0);
+  const chips = (vals, cur, fn)=> `<div class="ctx-chips" style="margin:0;">${vals.map(([v,l])=> `<button type="button" class="${String(cur)===String(v)?'on':''}" onclick="${fn}('${v}')">${l}</button>`).join('')}</div>`;
+  let h = '';
+  if(dx.reused) h += `<div class="boq-alert g">♻️ الرسمة دي اتحسبت قبل كده — رجّعت اختياراتك.</div>`;
+  h += `<div class="ctx-sec"><h3>📐 اتقرا من الرسمة</h3><div class="boq-nums" style="font-size:13.5px;">
+      <span>الأماكن: <b>${t.rooms.length}</b> (${t.rooms_total_m2} م²)</span><span>الحوائط: <b>${dxR2(walls)} م</b></span><span>الفتحات: <b>${(t.openings||[]).length}</b></span></div>
+      ${t.rooms.length ? `<div class="ctx-note" style="margin-top:6px;line-height:1.9;">${t.rooms.map(r=> `${ctE(r.name)} <b>${r.area_m2}</b>م²`).join(' · ')}</div>` : ''}</div>`;
+  if(!t.rooms.length){
+    h += `<div class="boq-alert r">مالقيتش أماكن مقفولة في الرسمة 😕<br>من الأوتوكاد: اعمل BOUNDARY جوه كل أوضة (بيعمل شكل مقفول)، أو حط الأوض على ليرة اسمها ROOM، واحفظ DXF تاني.</div>`;
+  }else if(dx.a.unitsConfirmed !== true){
+    const sz = t.drawing_size_m;
+    h += `<div class="ctx-sec" style="border-color:var(--rose);"><h3>📏 سؤال واحد بس الأول</h3>
+      <div style="font-size:14px;margin-bottom:8px;">الرسمة طالعة <b>${sz.join(' × ')} متر</b> — ده صح؟</div>
+      <div class="ctx-chips"><button type="button" class="on" onclick="dx.S.unitsOk=true;dxRefresh()">آه صح</button><button type="button" onclick="dxUnits('mm')">لأ، الرسمة بالمللي</button><button type="button" onclick="dxUnits('cm')">بالسنتي</button><button type="button" onclick="dxUnits('m')">بالمتر</button></div></div>`;
+  }
+  h += `<div class="ctx-sec"><h3>اختيارات سريعة <small>غيّر لو محتاج — والكميات بتتحسب لوحدها</small></h3>
+    <label class="l">ارتفاع السقف</label>${chips([[2.8,'٢.٨٠'],[3,'٣.٠٠'],[3.2,'٣.٢٠'],[3.5,'٣.٥٠']], S.H, 'dxSH')}
+    <label class="l">أرضية الأوض والصالات</label>${chips(['porcelain','ceramic','marble','hdf'].map(k=> [k, DXS_FLOORS[k]]), S.dryFloor, 'dxSDry')}
+    <label class="l">أرضية الحمامات والمطبخ</label>${chips(['ceramic','porcelain'].map(k=> [k, DXS_FLOORS[k]]), S.wetFloor, 'dxSWet')}
+    <label class="l">الشغل اللي هنعمله</label><div class="ctx-chips" style="margin:0;">${Object.keys(DXS_SCOPE).map(k=> `<button type="button" class="${S.scope[k]?'on':''}" onclick="dxSScope('${k}')">${DXS_SCOPE[k]}</button>`).join('')}</div>
+  </div>`;
+  if(dx.err) h += `<div class="boq-alert r">⚠️ ${dx.err}<br><a href="#" onclick="event.preventDefault();dxAdvanced()">افتح التفاصيل وظبطها</a></div>`;
+  h += `<div id="dx-res"></div>`;
+  if(dx.boq) h += `<details class="ctx-sec" style="margin-top:4px;"><summary style="cursor:pointer;font-weight:800;font-size:13.5px;">💡 إحنا افترضنا إيه؟</summary>${[...(dx.autoNotes||[]), ...t.warnings].map(n=> `<div class="ctx-note">• ${ctE(n)}</div>`).join('')}<div class="ctx-note">لو حاجة مش مظبوطة: <a href="#" onclick="event.preventDefault();dxAdvanced()">⚙️ عدّل التفاصيل بنفسك</a></div></details>`;
+  body.innerHTML = h;
+  if(dx.boq) dxRenderResult();
+}
+function dxRefresh(){ dxSimpleCompute(); dxRenderSimple(); }
+function dxSH(v){ dx.S.H = Number(v); dxRefresh(); }
+function dxSDry(v){ dx.S.dryFloor = v; dxRefresh(); }
+function dxSWet(v){ dx.S.wetFloor = v; dxRefresh(); }
+function dxSScope(k){ dx.S.scope[k] = !dx.S.scope[k]; dxRefresh(); }
+function dxUnits(u){ dx.opts.units = u; dx.S.unitsOk = true; dxRun(false); }
+function dxFoot(){
+  const f = document.querySelector('#dxf-ov .ctx-foot');
+  f.innerHTML = dx.adv
+    ? `<button type="button" class="btn btn-gold" onclick="dxCalc()">🧮 احسب</button><button type="button" class="btn btn-ghost" onclick="dxSimple()">↩️ رجوع للبسيط</button>`
+    : `<button type="button" class="btn btn-gold" onclick="dxToBoq()">➕ ضيف للمقايسة</button><button type="button" class="btn btn-ghost" onclick="dxAdvanced()">⚙️ تفاصيل</button>`;
+}
+function dxAdvanced(){ dx.adv = true; dx.reused = false; dxFoot(); dxRender(); document.querySelector('#dxf-ov .ctx-body').scrollTop = 0; }
+function dxSimple(){ if(!confirm('ترجع للحساب البسيط؟ التعديلات اللي عملتها في التفاصيل هتتلغي.')) return; dx.adv = false; dxFoot(); dxRefresh(); }
+dxRun = function(fresh){
+  try{ dx.t = IbtkarBOQ.takeoff(dx.bytes, Object.assign({ name: dx.name }, dx.opts)); }
+  catch(e){ alert('مش قادر أقرا الرسمة:\n' + e.message); return; }
+  const p = (state.projects||[]).find(x=> x.id===dx.pid), b = p && boqFor(p);
+  if(fresh){
+    const old = b && b.dxf && b.dxf.name===dx.name ? b.dxf : null;
+    dx.S = old && old.simple ? JSON.parse(JSON.stringify(old.simple)) : dxDefaultS();
+    if(old && old.opts) dx.opts = JSON.parse(JSON.stringify(old.opts));
+    dx.reused = !!old; dx.adv = !!(old && old.adv); dx.rates = {}; dx.pick = {}; dx.txt = {};
+    (b && b.items || []).forEach(x=>{ if(x.dk && ctNum(x.r)) dx.rates[x.dk.slice(4)] = x.r; });
+    if(fresh && old && old.opts && old.opts.units) try{ dx.t = IbtkarBOQ.takeoff(dx.bytes, Object.assign({ name: dx.name }, dx.opts)); }catch(e){}
+  }
+  const ov = ctxShell('dxf-ov');
+  ov.querySelector('.ctx-head b').textContent = '📐 حصر الكميات من الرسمة';
+  ov.querySelector('.ctx-head small').textContent = dx.name;
+  dxFoot();
+  dxSimpleCompute();
+  if(dx.adv){
+    const old = b && b.dxf && b.dxf.name===dx.name ? b.dxf.answers : null;
+    if(old){ const d = dx.a; Object.keys(d).forEach(k=>{ if(k!=='rooms' && old[k]!==undefined) d[k] = old[k]; }); Object.keys(d.rooms).forEach(id=>{ const o = old.rooms && old.rooms[id]; if(o && o.name===d.rooms[id].name) d.rooms[id] = o; }); }
+    dxRender();
+  }else dxRenderSimple();
+  ov.classList.add('show');
+  ov.querySelector('.ctx-body').scrollTop = 0;
+};
 </script>
 </body>
 </html>
