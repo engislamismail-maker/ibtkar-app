@@ -1,0 +1,2242 @@
+{
+ "version": 1,
+ "currency": "EGP",
+ "rule": "لو المصدر اختلف ناخد السعر الأغلى؛ مع موان بناخد السعر قبل الخصم",
+ "sources": {
+  "بناية": "bnaia.com (API: dashboard.bnaia.com/api/v1/products?search=)",
+  "موان مصر": "mawanmasr.com",
+  "المشرقي": "mashreqy.com",
+  "محجوب": "mahgoub.com",
+  "السلاب": "ahmedelsallab.com"
+ },
+ "tabs": {
+  "paint": "النقاشة (سعر العبوة، المفتاح = اسم الخامة)",
+  "wire": "الكهرباء (لفة 100 م)",
+  "plumb": "السباكة (المفتاح = كود البند)",
+  "tile": "السيراميك",
+  "mas": "المباني",
+  "pla": "المحارة",
+  "gyp": "الجبسون (ج/م²)",
+  "hvmp": "التكييفات (نوع|حصان)"
+ },
+ "updated": "2026-12-17",
+ "checkedAt": "2026-12-17T12:39:42.084Z",
+ "items": [
+  {
+   "id": "wire|1.5",
+   "tab": "wire",
+   "key": "1.5",
+   "item": "سلك 1.5 مم (لفة 100 م)",
+   "price": 1479.63,
+   "source": "بناية — السويدي مجدول",
+   "note": "السلاب (إنيرچيا السويدي): 1,481",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors",
+     "pid": 5505,
+     "vid": 11678,
+     "label": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors — Cable Size & Color - Cable Size - 1.5 mm² - Red",
+     "mult": 1,
+     "last": 1479.63,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "wire|2",
+   "tab": "wire",
+   "key": "2",
+   "item": "سلك 2 مم (لفة 100 م)",
+   "price": 1967.73,
+   "source": "بناية — السويدي مجدول",
+   "note": "السلاب: 1,969",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors",
+     "pid": 5505,
+     "vid": 11679,
+     "label": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors — Cable Size & Color - Cable Size - 2 mm² - Red",
+     "mult": 1,
+     "last": 1967.73,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "wire|4",
+   "tab": "wire",
+   "key": "4",
+   "item": "سلك 4 مم (لفة 100 م)",
+   "price": 3723.15,
+   "source": "بناية — السويدي مجدول",
+   "note": "السلاب: 3,724",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors",
+     "pid": 5505,
+     "vid": 11681,
+     "label": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors — Cable Size & Color - Cable Size - 4 mm² - Red",
+     "mult": 1,
+     "last": 3723.15,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "wire|6",
+   "tab": "wire",
+   "key": "6",
+   "item": "سلك 6 مم (لفة 100 م)",
+   "price": 5605.52,
+   "source": "بناية — السويدي مجدول",
+   "note": "السلاب: 5,607",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors",
+     "pid": 5505,
+     "vid": 11682,
+     "label": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors — Cable Size & Color - Cable Size - 6 mm² - Red",
+     "mult": 1,
+     "last": 5605.52,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "wire|10",
+   "tab": "wire",
+   "key": "10",
+   "item": "سلك 10 مم (لفة 100 م)",
+   "price": 9209.38,
+   "source": "بناية — السويدي مجدول",
+   "note": "",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors",
+     "pid": 5505,
+     "vid": 11683,
+     "label": "El Sewedy Stranded Copper Electrical Cable, Different Diameters & Colors — Cable Size & Color - Cable Size - 10 mm² - Red",
+     "mult": 1,
+     "last": 9209.38,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b4",
+   "tab": "plumb",
+   "key": "b4",
+   "item": "طبة اختبار ½ بوصة",
+   "price": 7.5,
+   "source": "المشرقي — باننجر BR",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "باننجر طبة اختبار",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 7.5
+    }
+   ]
+  },
+  {
+   "id": "plumb|b7",
+   "tab": "plumb",
+   "key": "b7",
+   "item": "كوع لحام 25 مم",
+   "price": 22.5,
+   "source": "المشرقي — باننجر BR",
+   "note": "السعر لكوع 45°، الـ 90° مش معروض",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "باننجر كوع 25",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 22.5
+    }
+   ]
+  },
+  {
+   "id": "plumb|b9",
+   "tab": "plumb",
+   "key": "b9",
+   "item": "تيه لحام 25 مم",
+   "price": 28.5,
+   "source": "المشرقي — باننجر BR",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "باننجر تيه 25",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 28.5
+    }
+   ]
+  },
+  {
+   "id": "plumb|c2",
+   "tab": "plumb",
+   "key": "c2",
+   "item": "محبس دفن رئيسي 25 مم",
+   "price": 731,
+   "source": "المشرقي — باننجر BR إليت",
+   "note": "مش متوفر حاليًا",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "باننجر محبس دفن إليت",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 731
+    }
+   ]
+  },
+  {
+   "id": "plumb|c3",
+   "tab": "plumb",
+   "key": "c3",
+   "item": "محبس زاوية",
+   "price": 297,
+   "source": "المشرقي — إيديال ستاندرد",
+   "note": "من 130 لـ 297 حسب الماركة",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "إيديال ستاندرد محبس زاوية",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 297
+    }
+   ]
+  },
+  {
+   "id": "plumb|c4",
+   "tab": "plumb",
+   "key": "c4",
+   "item": "بدن خلاط دفن شاور",
+   "price": 3995,
+   "source": "المشرقي — جروهي بالمحول",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "جروهي بدن خلاط دفن بالمحول",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 3995
+    }
+   ]
+  },
+  {
+   "id": "plumb|c5",
+   "tab": "plumb",
+   "key": "c5",
+   "item": "خزان دفن",
+   "price": 6950,
+   "source": "المشرقي — جروهي شاسيه كامل بالوش",
+   "note": "جبريت 6,195 / ديورافيت 6,055",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "جروهي شاسيه كامل بالوش",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 6950
+    }
+   ]
+  },
+  {
+   "id": "plumb|e5",
+   "tab": "plumb",
+   "key": "e5",
+   "item": "واي 4 بوصة (مشترك 45° 110 مم)",
+   "price": 265,
+   "source": "المشرقي — سمارت هوم",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "سمارت هوم واي 110",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 265
+    }
+   ]
+  },
+  {
+   "id": "plumb|g3",
+   "tab": "plumb",
+   "key": "g3",
+   "item": "وصلة مرنة سخان",
+   "price": 71.5,
+   "source": "المشرقي — FLOW 60 سم",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "FLOW 60 سم",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 71.5
+    }
+   ]
+  },
+  {
+   "id": "plumb|i1",
+   "tab": "plumb",
+   "key": "i1",
+   "item": "حوض وش بالخلاط",
+   "price": 4693.85,
+   "source": "محجوب (روكا جيرالدا بالعامود 2,139) + المشرقي (خلاط إيديال ستاندرد 2,555)",
+   "note": "",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "mahgoub",
+     "pid": "set513",
+     "label": "روكا جيرالدا حوض بالعامود",
+     "mult": 1,
+     "last": 2138.85,
+     "checkedAt": "2026-12-17"
+    },
+    {
+     "site": "mashreqy",
+     "label": "خلاط إيديال ستاندرد",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 2555
+    }
+   ]
+  },
+  {
+   "id": "plumb|i2",
+   "tab": "plumb",
+   "key": "i2",
+   "item": "قاعدة بخزان ظاهر",
+   "price": 3278.11,
+   "source": "محجوب — طقم فيكتوريا بالخزان",
+   "note": "قبل الخصم 3,755",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "mahgoub",
+     "pid": "set526",
+     "label": "طقم فيكتوريا بالخزان",
+     "mult": 1,
+     "last": 3278.11,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|i4",
+   "tab": "plumb",
+   "key": "i4",
+   "item": "شطاف",
+   "price": 1095,
+   "source": "المشرقي — إيديال ستاندرد بالخرطوم",
+   "note": "محجوب: من 189",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "إيديال ستاندرد شطاف",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 1095
+    }
+   ]
+  },
+  {
+   "id": "plumb|i5",
+   "tab": "plumb",
+   "key": "i5",
+   "item": "وش خلاط الدفن",
+   "price": 3626.24,
+   "source": "محجوب — جروهي يوروستايل",
+   "note": "",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "mahgoub",
+     "pid": "1420001993",
+     "label": "جروهي يوروستايل وش خلاط دفن كروم",
+     "mult": 1,
+     "last": 3626.24,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|i6",
+   "tab": "plumb",
+   "key": "i6",
+   "item": "بانيو",
+   "price": 10065,
+   "source": "المشرقي — ريد سي رمسيس 170×70",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "ريد سي رمسيس 170×70",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 10065
+    }
+   ]
+  },
+  {
+   "id": "plumb|i7",
+   "tab": "plumb",
+   "key": "i7",
+   "item": "حوض مطبخ",
+   "price": 4750,
+   "source": "المشرقي — ألفا هاند ميد 75×40",
+   "note": "الخلاط مش محسوب",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mashreqy",
+     "label": "ألفا هاند ميد 75×40",
+     "mult": 1,
+     "manual": "المشرقي بيمنع البرامج الأوتوماتيك — السعر ده بيتحدّث يدوي",
+     "last": 4750
+    }
+   ]
+  },
+  {
+   "id": "plumb|a1",
+   "tab": "plumb",
+   "key": "a1",
+   "item": "ماسورة PPR 20 مم (عود 4 م)",
+   "price": 152.12,
+   "source": "بناية — باننجر BR — PN20",
+   "note": "سعر المتر 38.03",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR SDR 6 Water Supply Pipe PN 20, 4 Meter, Green",
+     "pid": 1920,
+     "vid": 4061,
+     "label": "BR SDR 6 Water Supply Pipe PN 20, 4 Meter, Green — Diameter - ½ inch (20 mm)",
+     "mult": 4,
+     "last": 38.03,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|a2",
+   "tab": "plumb",
+   "key": "a2",
+   "item": "ماسورة PPR 25 مم (عود 4 م)",
+   "price": 253.8,
+   "source": "بناية — باننجر BR — PN20",
+   "note": "سعر المتر 63.45",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR SDR 6 Water Supply Pipe PN 20, 4 Meter, Green",
+     "pid": 1920,
+     "vid": 4062,
+     "label": "BR SDR 6 Water Supply Pipe PN 20, 4 Meter, Green — Diameter - ¾ inch (25 mm)",
+     "mult": 4,
+     "last": 63.45,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|a3",
+   "tab": "plumb",
+   "key": "a3",
+   "item": "ماسورة PPR 32 مم (عود 4 م)",
+   "price": 365.4,
+   "source": "بناية — باننجر BR — PN20",
+   "note": "سعر المتر 91.35",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR SDR 6 Water Supply Pipe PN 20, 4 Meter, Green",
+     "pid": 1920,
+     "vid": 4063,
+     "label": "BR SDR 6 Water Supply Pipe PN 20, 4 Meter, Green — Diameter - 1 inch (32 mm)",
+     "mult": 4,
+     "last": 91.35,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b1",
+   "tab": "plumb",
+   "key": "b1",
+   "item": "كوع لحام 20 مم",
+   "price": 15.07,
+   "source": "بناية — باننجر BR — 90°",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Elbow 90°, Green",
+     "pid": 1937,
+     "vid": 4131,
+     "label": "BR Water Supply Elbow 90°, Green — Diameter - ½ inch (20 mm)",
+     "mult": 1,
+     "last": 15.07,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b2",
+   "tab": "plumb",
+   "key": "b2",
+   "item": "تيه لحام 20 مم",
+   "price": 22.05,
+   "source": "بناية — باننجر BR",
+   "note": "الشريف: 18.86",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Tee, Green",
+     "pid": 1952,
+     "vid": 4254,
+     "label": "BR Water Supply Tee, Green — Diameter - ½ inch (20 mm)",
+     "mult": 1,
+     "last": 22.05,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b3",
+   "tab": "plumb",
+   "key": "b3",
+   "item": "كوع نحاس سن داخلي 20 مم",
+   "price": 92.7,
+   "source": "بناية — الشريف",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "none",
+     "label": "الشريف كوع نحاس سن داخلي 20",
+     "mult": 1,
+     "manual": "مش معروض على بناية دلوقتي",
+     "last": 92.7
+    }
+   ]
+  },
+  {
+   "id": "plumb|b6",
+   "tab": "plumb",
+   "key": "b6",
+   "item": "جلبة 20 مم",
+   "price": 15.3,
+   "source": "بناية — باننجر BR",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Socket, Green",
+     "pid": 2810,
+     "vid": 4295,
+     "label": "BR Water Supply Socket, Green — Diameter - ½ inch (20 mm)",
+     "mult": 1,
+     "last": 15.3,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b10",
+   "tab": "plumb",
+   "key": "b10",
+   "item": "مسلوب 25 × 20 مم",
+   "price": 22.95,
+   "source": "بناية — باننجر BR",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Reducer, Green",
+     "pid": 1949,
+     "vid": 4196,
+     "label": "BR Water Supply Reducer, Green — Diameter - ½ / ¾ inch (20 / 25 mm)",
+     "mult": 1,
+     "last": 22.95,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b11",
+   "tab": "plumb",
+   "key": "b11",
+   "item": "جلبة 25 مم",
+   "price": 17.1,
+   "source": "بناية — باننجر BR",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Socket, Green",
+     "pid": 2810,
+     "vid": 4296,
+     "label": "BR Water Supply Socket, Green — Diameter - ¾ inch (25 mm)",
+     "mult": 1,
+     "last": 17.1,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b12",
+   "tab": "plumb",
+   "key": "b12",
+   "item": "كوع لحام 32 مم",
+   "price": 40.5,
+   "source": "بناية — باننجر BR — 90°",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Elbow 90°, Green",
+     "pid": 1937,
+     "vid": 4133,
+     "label": "BR Water Supply Elbow 90°, Green — Diameter - 1 inch (32 mm)",
+     "mult": 1,
+     "last": 40.5,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b13",
+   "tab": "plumb",
+   "key": "b13",
+   "item": "تيه مسلوب 32 × 25 مم",
+   "price": 66.15,
+   "source": "بناية — باننجر BR",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Reducing Tee, Green",
+     "pid": 1950,
+     "vid": 4225,
+     "label": "BR Water Supply Reducing Tee, Green — Diameter - ¾ / 1 inch (25 / 32 mm)",
+     "mult": 1,
+     "last": 66.15,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b14",
+   "tab": "plumb",
+   "key": "b14",
+   "item": "جلبة 32 مم",
+   "price": 29.02,
+   "source": "بناية — باننجر BR",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Water Supply Socket, Green",
+     "pid": 2810,
+     "vid": 4297,
+     "label": "BR Water Supply Socket, Green — Diameter - 1 inch (32 mm)",
+     "mult": 1,
+     "last": 29.02,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|b16",
+   "tab": "plumb",
+   "key": "b16",
+   "item": "يونيون (لاكور) 32 مم",
+   "price": 360,
+   "source": "موان مصر — أكواثيرم",
+   "note": "سعر \"يبدأ من\"، راجعه للمقاس",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mawan",
+     "label": "أكواثيرم يونيون 32",
+     "mult": 1,
+     "manual": "المنتج مش معروض على متجر موان دلوقتي — السعر بيتحدّث يدوي",
+     "last": 360
+    }
+   ]
+  },
+  {
+   "id": "plumb|c1",
+   "tab": "plumb",
+   "key": "c1",
+   "item": "محبس رئيسي 32 مم",
+   "price": 788.4,
+   "source": "بناية — باننجر BR — محبس بلية نحاس",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "BR Ball Valve, Brass, Green",
+     "pid": 1909,
+     "vid": 4002,
+     "label": "BR Ball Valve, Brass, Green — Diameter - 1 inch (32 mm)",
+     "mult": 1,
+     "last": 788.4,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|d1",
+   "tab": "plumb",
+   "key": "d1",
+   "item": "ماسورة PVC 2 بوصة (4 م)",
+   "price": 283.48,
+   "source": "بناية — كيسيل رمادي",
+   "note": "سعر المتر 70.87 (50 مم × 1.8)",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Pipe, 3 Meter, Grey",
+     "pid": 1749,
+     "vid": 3633,
+     "label": "Kessel Drainage Pipe, 3 Meter, Grey — Thickness - 1.8 mm",
+     "mult": 4,
+     "last": 70.87,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|d2",
+   "tab": "plumb",
+   "key": "d2",
+   "item": "ماسورة PVC 3 بوصة (4 م)",
+   "price": 399.6,
+   "source": "بناية — كيسيل رمادي",
+   "note": "سعر المتر 99.90 (75 مم × 1.9)",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Pipe, 3 Meter, Grey",
+     "pid": 1749,
+     "vid": 3636,
+     "label": "Kessel Drainage Pipe, 3 Meter, Grey — Thickness - 1.9 mm",
+     "mult": 4,
+     "last": 99.9,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|d3",
+   "tab": "plumb",
+   "key": "d3",
+   "item": "ماسورة PVC 4 بوصة (4 م)",
+   "price": 776.72,
+   "source": "بناية — كيسيل رمادي",
+   "note": "سعر المتر 194.18 (110 مم × 2.7)",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Pipe, 3 Meter, Grey",
+     "pid": 1749,
+     "vid": 3638,
+     "label": "Kessel Drainage Pipe, 3 Meter, Grey — Thickness - 2.7 mm",
+     "mult": 4,
+     "last": 194.18,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|e1",
+   "tab": "plumb",
+   "key": "e1",
+   "item": "كوع 2 بوصة",
+   "price": 31.95,
+   "source": "بناية — كيسيل 90°",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Elbow 90°, Grey",
+     "pid": 1821,
+     "vid": 3800,
+     "label": "Kessel Drainage Elbow 90°, Grey — Diameter - 1 ½ inch (50 mm)",
+     "mult": 1,
+     "last": 31.95,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|e2",
+   "tab": "plumb",
+   "key": "e2",
+   "item": "تيه 2 بوصة",
+   "price": 66.15,
+   "source": "بناية — كيسيل 90°",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Branch 90°, Grey",
+     "pid": 1809,
+     "vid": 3767,
+     "label": "Kessel Drainage Branch 90°, Grey — Diameter - 1 ½ / 1 ½ inch (50 / 50 mm)",
+     "mult": 1,
+     "last": 66.15,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|e3",
+   "tab": "plumb",
+   "key": "e3",
+   "item": "كوع 3 بوصة",
+   "price": 65.25,
+   "source": "بناية — كيسيل 90°",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Elbow 90°, Grey",
+     "pid": 1821,
+     "vid": 3802,
+     "label": "Kessel Drainage Elbow 90°, Grey — Diameter - 3 inch (75 mm)",
+     "mult": 1,
+     "last": 65.25,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|e4",
+   "tab": "plumb",
+   "key": "e4",
+   "item": "كوع 4 بوصة",
+   "price": 79.88,
+   "source": "بناية — كيسيل 90°",
+   "note": "45°: 80.32",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Elbow 90°, Grey",
+     "pid": 1821,
+     "vid": 3803,
+     "label": "Kessel Drainage Elbow 90°, Grey — Diameter - 4 inch (110 mm)",
+     "mult": 1,
+     "last": 79.88,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|e8",
+   "tab": "plumb",
+   "key": "e8",
+   "item": "جاليتراب بالغطاء",
+   "price": 1424.02,
+   "source": "بناية — سمارت هوم 4/3 بوصة",
+   "note": "موان: 730 للـ 4/4",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Smart Home Drainage Gully Trap with Slotted Plastic Cover 4 / 3 inch (110 / 75 mm), Black",
+     "pid": 3076,
+     "vid": 5201,
+     "label": "Smart Home Drainage Gully Trap with Slotted Plastic Cover 4 / 3 inch (110 / 75 mm), Black",
+     "mult": 1,
+     "last": 1424.02,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|g1",
+   "tab": "plumb",
+   "key": "g1",
+   "item": "سخان كهربا 50 لتر",
+   "price": 3000,
+   "source": "بناية — يونيون إير",
+   "note": "30 لتر: 2,399",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "none",
+     "label": "يونيون إير سخان 50 لتر",
+     "mult": 1,
+     "manual": "مش معروض على بناية دلوقتي",
+     "last": 3000
+    }
+   ]
+  },
+  {
+   "id": "mas|brick",
+   "tab": "mas",
+   "key": "brick",
+   "item": "ألف طوبة أحمر دبل",
+   "price": 2450,
+   "source": "موان مصر",
+   "note": "سعر قبل الخصم، بعد الخصم 2,100",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mawan",
+     "label": "طوب أحمر دبل (الألف)",
+     "mult": 1,
+     "manual": "المنتج مش معروض على متجر موان دلوقتي — السعر بيتحدّث يدوي",
+     "last": 2450
+    }
+   ]
+  },
+  {
+   "id": "mas|cem",
+   "tab": "mas",
+   "key": "cem",
+   "item": "طن أسمنت",
+   "price": 4966.2,
+   "source": "بناية — حلوان (شكارة 248.31 × 20)",
+   "note": "موان: طرة 180 للشكارة، السهم 3,600 للطن",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Helwan Ordinary Portland Cement, 42.5 N, 50 Kg",
+     "pid": 4891,
+     "vid": 7809,
+     "label": "Helwan Ordinary Portland Cement, 42.5 N, 50 Kg",
+     "mult": 20,
+     "last": 248.31,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "mas|sand",
+   "tab": "mas",
+   "key": "sand",
+   "item": "متر رملة",
+   "price": 190,
+   "source": "موان مصر — رمل ناعم أصفر",
+   "note": "سعر قبل الخصم، بعد الخصم 145",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mawan",
+     "label": "رمل ناعم أصفر",
+     "mult": 1,
+     "manual": "المنتج مش معروض على متجر موان دلوقتي — السعر بيتحدّث يدوي",
+     "last": 190
+    }
+   ]
+  },
+  {
+   "id": "pla|cem",
+   "tab": "pla",
+   "key": "cem",
+   "item": "طن أسمنت (محارة)",
+   "price": 4966.2,
+   "source": "بناية — حلوان",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Helwan Ordinary Portland Cement, 42.5 N, 50 Kg",
+     "pid": 4891,
+     "vid": 7809,
+     "label": "Helwan Ordinary Portland Cement, 42.5 N, 50 Kg",
+     "mult": 20,
+     "last": 248.31,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "pla|sand",
+   "tab": "pla",
+   "key": "sand",
+   "item": "متر رملة (محارة)",
+   "price": 190,
+   "source": "موان مصر",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mawan",
+     "label": "رمل ناعم أصفر",
+     "mult": 1,
+     "manual": "المنتج مش معروض على متجر موان دلوقتي — السعر بيتحدّث يدوي",
+     "last": 190
+    }
+   ]
+  },
+  {
+   "id": "tile|cem",
+   "tab": "tile",
+   "key": "cem",
+   "item": "طن أسمنت (أرضيات)",
+   "price": 4966.2,
+   "source": "بناية — حلوان",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Helwan Ordinary Portland Cement, 42.5 N, 50 Kg",
+     "pid": 4891,
+     "vid": 7809,
+     "label": "Helwan Ordinary Portland Cement, 42.5 N, 50 Kg",
+     "mult": 20,
+     "last": 248.31,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "tile|sand",
+   "tab": "tile",
+   "key": "sand",
+   "item": "متر رملة (ردم)",
+   "price": 190,
+   "source": "موان مصر",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "mawan",
+     "label": "رمل ناعم أصفر",
+     "mult": 1,
+     "manual": "المنتج مش معروض على متجر موان دلوقتي — السعر بيتحدّث يدوي",
+     "last": 190
+    }
+   ]
+  },
+  {
+   "id": "gyp|أبيض",
+   "tab": "gyp",
+   "key": "أبيض",
+   "item": "جبسون أبيض (م²)",
+   "price": 164.06,
+   "source": "بناية — كناوف 12.5 مم (لوح 472.50 ÷ 2.88)",
+   "note": "اللوح بس، من غير القطاعات والمصنعية",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Knauf Regular Gypsum Board, White, Different Sizes",
+     "pid": 5559,
+     "vid": 9530,
+     "label": "Knauf Regular Gypsum Board, White, Different Sizes — Thickness - 12.5 mm",
+     "mult": 0.3472222222222222,
+     "last": 472.5,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "gyp|أخضر (ضد الرطوبة)",
+   "tab": "gyp",
+   "key": "أخضر (ضد الرطوبة)",
+   "item": "جبسون أخضر (م²)",
+   "price": 182.29,
+   "source": "بناية — كناوف 12.5 مم (لوح 525)",
+   "note": "اللوح بس",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Knauf Moisture Resistant Gypsum Board, Green, Different Sizes",
+     "pid": 5560,
+     "vid": 9534,
+     "label": "Knauf Moisture Resistant Gypsum Board, Green, Different Sizes — Thickness - 12.5 mm",
+     "mult": 0.3472222222222222,
+     "last": 525,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "gyp|أحمر (ضد الحريق)",
+   "tab": "gyp",
+   "key": "أحمر (ضد الحريق)",
+   "item": "جبسون أحمر (م²)",
+   "price": 195.05,
+   "source": "بناية — كناوف 12.5 مم (لوح 561.75)",
+   "note": "اللوح بس",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Knauf Fire Resistant Gypsum Board, Red, Different Sizes",
+     "pid": 5561,
+     "vid": 9605,
+     "label": "Knauf Fire Resistant Gypsum Board, Red, Different Sizes — Thickness - 12.5 mm",
+     "mult": 0.3472222222222222,
+     "last": 561.75,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|سبليت|1.5",
+   "tab": "hvmp",
+   "key": "سبليت|1.5",
+   "item": "تكييف سبليت 1.5 حصان",
+   "price": 43547.75,
+   "source": "بناية — شارب إنفرتر",
+   "note": "كاريير إنفرتر 31,180 — من غير التركيب",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Sharp Hi-Wall Split Inverter Digital Plasmacluster Air Conditioner, 1.5 HP Cooling Only, Silver",
+     "pid": 5033,
+     "vid": 8196,
+     "label": "Sharp Hi-Wall Split Inverter Digital Plasmacluster Air Conditioner, 1.5 HP Cooling Only, Silver",
+     "mult": 1,
+     "last": 43547.75,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|سبليت|2.25",
+   "tab": "hvmp",
+   "key": "سبليت|2.25",
+   "item": "تكييف سبليت 2.25 حصان",
+   "price": 51796.44,
+   "source": "بناية — شارب إنفرتر",
+   "note": "من غير التركيب",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Sharp Hi-Wall Split Inverter Digital Plasmacluster Air Conditioner, 2.25 HP Cooling Only, Silver",
+     "pid": 5039,
+     "vid": 8202,
+     "label": "Sharp Hi-Wall Split Inverter Digital Plasmacluster Air Conditioner, 2.25 HP Cooling Only, Silver",
+     "mult": 1,
+     "last": 51796.44,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|سبليت|3",
+   "tab": "hvmp",
+   "key": "سبليت|3",
+   "item": "تكييف سبليت 3 حصان",
+   "price": 53977.97,
+   "source": "بناية — كاريير إكس كوول إنفرتر",
+   "note": "ميديا 51,813 — من غير التركيب",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Carrier X Cool Split Inverter Air Conditioner, 3 HP Cooling Only",
+     "pid": 5208,
+     "vid": 12785,
+     "label": "Carrier X Cool Split Inverter Air Conditioner, 3 HP Cooling Only",
+     "mult": 1,
+     "last": 53977.97,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|كونسيلد|1.5",
+   "tab": "hvmp",
+   "key": "كونسيلد|1.5",
+   "item": "تكييف كونسيلد 1.5 حصان",
+   "price": 40779,
+   "source": "بناية — كاريير كلاسي كول برو",
+   "note": "من غير الدكت والتركيب",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 1.5 HP Cooling and Heating",
+     "pid": 1756,
+     "vid": 3649,
+     "label": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 1.5 HP Cooling and Heating",
+     "mult": 1,
+     "last": 40779,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|كونسيلد|2.25",
+   "tab": "hvmp",
+   "key": "كونسيلد|2.25",
+   "item": "تكييف كونسيلد 2.25 حصان",
+   "price": 47039.71,
+   "source": "بناية — كاريير",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 2.25 HP Cooling and Heating",
+     "pid": 1757,
+     "vid": 3650,
+     "label": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 2.25 HP Cooling and Heating",
+     "mult": 1,
+     "last": 47039.71,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|كونسيلد|3",
+   "tab": "hvmp",
+   "key": "كونسيلد|3",
+   "item": "تكييف كونسيلد 3 حصان",
+   "price": 58425.74,
+   "source": "بناية — كاريير",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 3 HP Cooling and Heating",
+     "pid": 1758,
+     "vid": 3651,
+     "label": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 3 HP Cooling and Heating",
+     "mult": 1,
+     "last": 58425.74,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|كونسيلد|4",
+   "tab": "hvmp",
+   "key": "كونسيلد|4",
+   "item": "تكييف كونسيلد 4 حصان",
+   "price": 76199.81,
+   "source": "بناية — كاريير",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 4 HP Cooling and Heating",
+     "pid": 1759,
+     "vid": 3652,
+     "label": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 4 HP Cooling and Heating",
+     "mult": 1,
+     "last": 76199.81,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "hvmp|كونسيلد|5",
+   "tab": "hvmp",
+   "key": "كونسيلد|5",
+   "item": "تكييف كونسيلد 5 حصان",
+   "price": 97486.66,
+   "source": "بناية — كاريير",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 5 HP Cooling and Heating",
+     "pid": 1760,
+     "vid": 3653,
+     "label": "Carrier ClassiCool Pro Ducted Concealed Air Conditioner, 5 HP Cooling and Heating",
+     "mult": 1,
+     "last": 97486.66,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "tile|adh",
+   "tab": "tile",
+   "key": "adh",
+   "item": "شكارة مادة لاصقة",
+   "price": 480.15,
+   "source": "محجوب — كابا 20 كجم",
+   "note": "لاصق بورسلين 25 كجم: 1,004",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "mahgoub",
+     "pid": "1720000892",
+     "label": "كابا لاصق 20 كجم",
+     "mult": 1,
+     "last": 480.15,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC المقاوم 0017 — 0.65 لتر",
+   "tab": "paint",
+   "key": "GLC المقاوم 0017 — 0.65 لتر",
+   "item": "GLC المقاوم 0017 — 0.65 لتر",
+   "price": 50,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Al Moukawem 0017 Sealer, White",
+     "pid": 1258,
+     "vid": 2534,
+     "label": "GLC Al Moukawem 0017 Sealer, White — Packaging - 0.65 Liter",
+     "mult": 1,
+     "last": 50,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC المقاوم 0017 — 2.4 لتر",
+   "tab": "paint",
+   "key": "GLC المقاوم 0017 — 2.4 لتر",
+   "item": "GLC المقاوم 0017 — 2.4 لتر",
+   "price": 196,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Al Moukawem 0017 Sealer, White",
+     "pid": 1258,
+     "vid": 2535,
+     "label": "GLC Al Moukawem 0017 Sealer, White — Packaging - 2.4 Liter",
+     "mult": 1,
+     "last": 196,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC المقاوم 0017 — 9 لتر",
+   "tab": "paint",
+   "key": "GLC المقاوم 0017 — 9 لتر",
+   "item": "GLC المقاوم 0017 — 9 لتر",
+   "price": 477.36,
+   "source": "بناية",
+   "note": "موان: 490 (الحجم مش مكتوب)",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Al Moukawem 0017 Sealer, White",
+     "pid": 1258,
+     "vid": 2536,
+     "label": "GLC Al Moukawem 0017 Sealer, White — Packaging - 9 Liter",
+     "mult": 1,
+     "last": 477.36,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC المقاوم 0017 — 14 لتر",
+   "tab": "paint",
+   "key": "GLC المقاوم 0017 — 14 لتر",
+   "item": "GLC المقاوم 0017 — 14 لتر",
+   "price": 696.6,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Al Moukawem 0017 Sealer, White",
+     "pid": 1258,
+     "vid": 2537,
+     "label": "GLC Al Moukawem 0017 Sealer, White — Packaging - 14 Liter",
+     "mult": 1,
+     "last": 696.6,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC ستورم شيلد بنيتريتنج سيلر — 0.75 لتر",
+   "tab": "paint",
+   "key": "GLC ستورم شيلد بنيتريتنج سيلر — 0.75 لتر",
+   "item": "GLC ستورم شيلد بنيتريتنج سيلر — 0.75 لتر",
+   "price": 235,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC STORM SHIELD Sealer, Transparent",
+     "pid": 1261,
+     "vid": 2570,
+     "label": "GLC STORM SHIELD Sealer, Transparent — Packaging - 0.75 Liter",
+     "mult": 1,
+     "last": 235,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC ستورم شيلد بنيتريتنج سيلر — 3 لتر",
+   "tab": "paint",
+   "key": "GLC ستورم شيلد بنيتريتنج سيلر — 3 لتر",
+   "item": "GLC ستورم شيلد بنيتريتنج سيلر — 3 لتر",
+   "price": 977.4,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC STORM SHIELD Sealer, Transparent",
+     "pid": 1261,
+     "vid": 2571,
+     "label": "GLC STORM SHIELD Sealer, Transparent — Packaging - 3 Liter",
+     "mult": 1,
+     "last": 977.4,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC ستورم شيلد بنيتريتنج سيلر — 20 لتر",
+   "tab": "paint",
+   "key": "GLC ستورم شيلد بنيتريتنج سيلر — 20 لتر",
+   "item": "GLC ستورم شيلد بنيتريتنج سيلر — 20 لتر",
+   "price": 5665,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC STORM SHIELD Sealer, Transparent",
+     "pid": 1261,
+     "vid": 2572,
+     "label": "GLC STORM SHIELD Sealer, Transparent — Packaging - 20 Liter",
+     "mult": 1,
+     "last": 5665,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC معجون داي-تون 100 — 1 كجم",
+   "tab": "paint",
+   "key": "GLC معجون داي-تون 100 — 1 كجم",
+   "item": "GLC معجون داي-تون 100 — 1 كجم",
+   "price": 30,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Day-Tone 100 Putty, White",
+     "pid": 1256,
+     "vid": 2528,
+     "label": "GLC Day-Tone 100 Putty, White — Packaging - 1 kg",
+     "mult": 1,
+     "last": 30,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC معجون داي-تون 100 — 15 كجم",
+   "tab": "paint",
+   "key": "GLC معجون داي-تون 100 — 15 كجم",
+   "item": "GLC معجون داي-تون 100 — 15 كجم",
+   "price": 302.4,
+   "source": "بناية",
+   "note": "شكارة 230.72 — موان 215",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Day-Tone 100 Putty, White",
+     "pid": 1256,
+     "vid": 2529,
+     "label": "GLC Day-Tone 100 Putty, White — Packaging - 15 kg",
+     "mult": 1,
+     "last": 302.4,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC معجون داي-تون 100 — 20 كجم",
+   "tab": "paint",
+   "key": "GLC معجون داي-تون 100 — 20 كجم",
+   "item": "GLC معجون داي-تون 100 — 20 كجم",
+   "price": 340.01,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Day-Tone 100 Putty, White",
+     "pid": 1256,
+     "vid": 2530,
+     "label": "GLC Day-Tone 100 Putty, White — Packaging - 20 kg",
+     "mult": 1,
+     "last": 340.01,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC معجون أكريليك 900 — 4 كجم",
+   "tab": "paint",
+   "key": "GLC معجون أكريليك 900 — 4 كجم",
+   "item": "GLC معجون أكريليك 900 — 4 كجم",
+   "price": 114,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Acrylic Putty 900, White",
+     "pid": 1233,
+     "vid": 2385,
+     "label": "GLC Acrylic Putty 900, White — Packaging - 4 kg",
+     "mult": 1,
+     "last": 114,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC معجون أكريليك 900 — 15 كجم",
+   "tab": "paint",
+   "key": "GLC معجون أكريليك 900 — 15 كجم",
+   "item": "GLC معجون أكريليك 900 — 15 كجم",
+   "price": 564.96,
+   "source": "بناية",
+   "note": "شكارة 467.64",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Acrylic Putty 900, White",
+     "pid": 1233,
+     "vid": 2386,
+     "label": "GLC Acrylic Putty 900, White — Packaging - 15 kg",
+     "mult": 1,
+     "last": 564.96,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC سوبر داي-تون 3030 — 3.8 لتر",
+   "tab": "paint",
+   "key": "GLC سوبر داي-تون 3030 — 3.8 لتر",
+   "item": "GLC سوبر داي-تون 3030 — 3.8 لتر",
+   "price": 240.8,
+   "source": "بناية",
+   "note": "عبوة 4.25 كجم",
+   "updatedAt": "2026-12-17",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Super Day-Tone 3030, White",
+     "pid": 1247,
+     "vid": 2463,
+     "label": "GLC Super Day-Tone 3030, White — Packaging - 4.25 kg",
+     "mult": 1,
+     "last": 240.8,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC سوبر داي-تون 3030 — 14 لتر",
+   "tab": "paint",
+   "key": "GLC سوبر داي-تون 3030 — 14 لتر",
+   "item": "GLC سوبر داي-تون 3030 — 14 لتر",
+   "price": 658.79,
+   "source": "بناية",
+   "note": "14 كجم — موان 650",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Super Day-Tone 3030, White",
+     "pid": 1247,
+     "vid": 2466,
+     "label": "GLC Super Day-Tone 3030, White — Packaging - 14 kg",
+     "mult": 1,
+     "last": 658.79,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC داي-تون 200 — 3.5 لتر",
+   "tab": "paint",
+   "key": "GLC داي-تون 200 — 3.5 لتر",
+   "item": "GLC داي-تون 200 — 3.5 لتر",
+   "price": 615.85,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Day-Tone 200, White",
+     "pid": 1185,
+     "vid": 2142,
+     "label": "GLC Day-Tone 200, White — Packaging - 3.5 Liter",
+     "mult": 1,
+     "last": 615.85,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 20000 — 0.65 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 20000 — 0.65 لتر",
+   "item": "GLC جلتكس 20000 — 0.65 لتر",
+   "price": 125,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 20000, White",
+     "pid": 1242,
+     "vid": 2448,
+     "label": "GLC GELTEX 20000, White — Packaging - 0.65 Liter",
+     "mult": 1,
+     "last": 125,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 20000 — 2.5 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 20000 — 2.5 لتر",
+   "item": "GLC جلتكس 20000 — 2.5 لتر",
+   "price": 455,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 20000, White",
+     "pid": 1242,
+     "vid": 2449,
+     "label": "GLC GELTEX 20000, White — Packaging - 2.5 Liter",
+     "mult": 1,
+     "last": 455,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 20000 — 9 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 20000 — 9 لتر",
+   "item": "GLC جلتكس 20000 — 9 لتر",
+   "price": 1759.6,
+   "source": "بناية",
+   "note": "نسخة تانية 1,587",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 20000, White",
+     "pid": 1242,
+     "vid": 6059,
+     "label": "GLC GELTEX 20000, White — Packaging - 9 Liter",
+     "mult": 1,
+     "last": 1759.6,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 20000 — 18 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 20000 — 18 لتر",
+   "item": "GLC جلتكس 20000 — 18 لتر",
+   "price": 2850,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 20000, White",
+     "pid": 1242,
+     "vid": 2451,
+     "label": "GLC GELTEX 20000, White — Packaging - 18 Liter",
+     "mult": 1,
+     "last": 2850,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 25000 — 0.65 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 25000 — 0.65 لتر",
+   "item": "GLC جلتكس 25000 — 0.65 لتر",
+   "price": 140,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 25000, White",
+     "pid": 1241,
+     "vid": 2446,
+     "label": "GLC GELTEX 25000, White — Packaging - 0.65 Liter",
+     "mult": 1,
+     "last": 140,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 25000 — 2.5 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 25000 — 2.5 لتر",
+   "item": "GLC جلتكس 25000 — 2.5 لتر",
+   "price": 470,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 25000, White",
+     "pid": 1241,
+     "vid": 2447,
+     "label": "GLC GELTEX 25000, White — Packaging - 2.5 Liter",
+     "mult": 1,
+     "last": 470,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 15000 — 2.5 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 15000 — 2.5 لتر",
+   "item": "GLC جلتكس 15000 — 2.5 لتر",
+   "price": 450,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 15000, White",
+     "pid": 1243,
+     "vid": 2452,
+     "label": "GLC GELTEX 15000, White — Packaging - 2.5 Liter",
+     "mult": 1,
+     "last": 450,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC جلتكس 15000 — 9 لتر",
+   "tab": "paint",
+   "key": "GLC جلتكس 15000 — 9 لتر",
+   "item": "GLC جلتكس 15000 — 9 لتر",
+   "price": 1552.9,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC GELTEX 15000, White",
+     "pid": 1243,
+     "vid": 2453,
+     "label": "GLC GELTEX 15000, White — Packaging - 9 Liter",
+     "mult": 1,
+     "last": 1552.9,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC داي-ستون 7070 — 0.65 لتر",
+   "tab": "paint",
+   "key": "GLC داي-ستون 7070 — 0.65 لتر",
+   "item": "GLC داي-ستون 7070 — 0.65 لتر",
+   "price": 95,
+   "source": "بناية",
+   "note": "عبوة 0.6 لتر",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Day-Stone 7070, White",
+     "pid": 1250,
+     "vid": 2511,
+     "label": "GLC Day-Stone 7070, White — Packaging - 0.6 Liter",
+     "mult": 1,
+     "last": 95,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC داي-ستون 7070 — 2.5 لتر",
+   "tab": "paint",
+   "key": "GLC داي-ستون 7070 — 2.5 لتر",
+   "item": "GLC داي-ستون 7070 — 2.5 لتر",
+   "price": 330,
+   "source": "بناية",
+   "note": "عبوة 2.25 لتر",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Day-Stone 7070, White",
+     "pid": 1250,
+     "vid": 2512,
+     "label": "GLC Day-Stone 7070, White — Packaging - 2.25 Liter",
+     "mult": 1,
+     "last": 330,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC داي-ستون 7070 — 9 لتر",
+   "tab": "paint",
+   "key": "GLC داي-ستون 7070 — 9 لتر",
+   "item": "GLC داي-ستون 7070 — 9 لتر",
+   "price": 1256.1,
+   "source": "بناية",
+   "note": "موان 1,250",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Day-Stone 7070, White",
+     "pid": 1250,
+     "vid": 2513,
+     "label": "GLC Day-Stone 7070, White — Packaging - 9 Liter",
+     "mult": 1,
+     "last": 1256.1,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC سوبر لاك 786 — 0.7 لتر",
+   "tab": "paint",
+   "key": "GLC سوبر لاك 786 — 0.7 لتر",
+   "item": "GLC سوبر لاك 786 — 0.7 لتر",
+   "price": 170,
+   "source": "بناية",
+   "note": "عبوة 820 جم",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Super Lack 786, White",
+     "pid": 1237,
+     "vid": 2397,
+     "label": "GLC Super Lack 786, White — Packaging - 820 gram",
+     "mult": 1,
+     "last": 170,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC سوبر لاك 786 — 2 لتر",
+   "tab": "paint",
+   "key": "GLC سوبر لاك 786 — 2 لتر",
+   "item": "GLC سوبر لاك 786 — 2 لتر",
+   "price": 610.2,
+   "source": "بناية",
+   "note": "عبوة 2.1 لتر",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Super Lack 786, White",
+     "pid": 1237,
+     "vid": 2399,
+     "label": "GLC Super Lack 786, White — Packaging - 2.1 Liter",
+     "mult": 1,
+     "last": 610.2,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC سوبر لاك 786 — 4 لتر",
+   "tab": "paint",
+   "key": "GLC سوبر لاك 786 — 4 لتر",
+   "item": "GLC سوبر لاك 786 — 4 لتر",
+   "price": 980.5,
+   "source": "بناية",
+   "note": "عبوة 3.75 لتر",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Super Lack 786, White",
+     "pid": 1237,
+     "vid": 2400,
+     "label": "GLC Super Lack 786, White — Packaging - 3.75 Liter",
+     "mult": 1,
+     "last": 980.5,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC سوبر لاك 786 — 9 لتر",
+   "tab": "paint",
+   "key": "GLC سوبر لاك 786 — 9 لتر",
+   "item": "GLC سوبر لاك 786 — 9 لتر",
+   "price": 2240.25,
+   "source": "بناية",
+   "note": "عبوة 12 كجم",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Super Lack 786, White",
+     "pid": 1237,
+     "vid": 2398,
+     "label": "GLC Super Lack 786, White — Packaging - 12 kg",
+     "mult": 1,
+     "last": 2240.25,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC لؤلؤ — 0.7 لتر",
+   "tab": "paint",
+   "key": "GLC لؤلؤ — 0.7 لتر",
+   "item": "GLC لؤلؤ — 0.7 لتر",
+   "price": 215,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Loulo, White",
+     "pid": 1238,
+     "vid": 2404,
+     "label": "GLC Loulo, White — Packaging - 0.7 Liter",
+     "mult": 1,
+     "last": 215,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC لؤلؤ — 2 لتر",
+   "tab": "paint",
+   "key": "GLC لؤلؤ — 2 لتر",
+   "item": "GLC لؤلؤ — 2 لتر",
+   "price": 594,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Loulo, White",
+     "pid": 1238,
+     "vid": 2402,
+     "label": "GLC Loulo, White — Packaging - 2 Liter",
+     "mult": 1,
+     "last": 594,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|GLC لؤلؤ — 3.75 لتر",
+   "tab": "paint",
+   "key": "GLC لؤلؤ — 3.75 لتر",
+   "item": "GLC لؤلؤ — 3.75 لتر",
+   "price": 1000,
+   "source": "بناية",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "GLC Loulo, White",
+     "pid": 1238,
+     "vid": 2403,
+     "label": "GLC Loulo, White — Packaging - 3.75 Liter",
+     "mult": 1,
+     "last": 1000,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|Jotun فينوماستيك مذهل راقي (Wonderwall Lux) — 9 لتر",
+   "tab": "paint",
+   "key": "Jotun فينوماستيك مذهل راقي (Wonderwall Lux) — 9 لتر",
+   "item": "Jotun فينوماستيك مذهل راقي (Wonderwall Lux) — 9 لتر",
+   "price": 3437.4,
+   "source": "بناية — جوتن",
+   "note": "أقرب منتج: فينوماستيك مذهل حياة 9 لتر",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Jotun Fenomastic Majestic Life Antibacterial Emulsion Paint, Quarter Gloss, 9 L, Skylight (1624)",
+     "pid": 6318,
+     "vid": 12069,
+     "label": "Jotun Fenomastic Majestic Life Antibacterial Emulsion Paint, Quarter Gloss, 9 L, Skylight (1624)",
+     "mult": 1,
+     "last": 3437.4,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "paint|ورق صنفرة",
+   "tab": "paint",
+   "key": "ورق صنفرة",
+   "item": "ورق صنفرة",
+   "price": 30,
+   "source": "بناية",
+   "note": "فرخ صنفرة ماكينة",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Black Machine Sandpaper Sheet 150 Grit",
+     "pid": 6571,
+     "vid": 12430,
+     "label": "Black Machine Sandpaper Sheet 150 Grit",
+     "mult": 1,
+     "last": 30,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "plumb|e6",
+   "tab": "plumb",
+   "key": "e6",
+   "item": "مسلوب 4 × 2 بوصة",
+   "price": 75.82,
+   "source": "بناية — كيسيل لامركزي 50/110",
+   "note": "",
+   "updatedAt": "2026-12-04",
+   "status": "ok",
+   "parts": [
+    {
+     "site": "bnaia",
+     "q": "Kessel Drainage Eccentric Reducer, Grey",
+     "pid": 1791,
+     "vid": 3709,
+     "label": "Kessel Drainage Eccentric Reducer, Grey — Diameter - 1 ½ / 4 inch (50 / 110 mm)",
+     "mult": 1,
+     "last": 75.82,
+     "checkedAt": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "wire|16",
+   "tab": "wire",
+   "key": "16",
+   "item": "سلك 16 مم (لفة 100 م)",
+   "price": 13610.88,
+   "source": "بناية — النمر مجدول",
+   "note": "السويدي 16 مش معروض",
+   "updatedAt": "2026-12-04",
+   "status": "snapshot",
+   "parts": [
+    {
+     "site": "none",
+     "label": "النمر مجدول 16 مم",
+     "mult": 1,
+     "manual": "مش معروض على بناية دلوقتي",
+     "last": 13610.88
+    }
+   ]
+  }
+ ]
+}
