@@ -17360,10 +17360,15 @@ let pushFailSince = 0;
   catch(e){ if(!pushFailSince) pushFailSince = Date.now(); v3OfflineCheck(); throw e; }
 }; }
 // فيه حاجة متسجلة على الجهاز من أكتر من دقيقة ونص ولسه ما اتقبلتش على السيرفر، والنت شغال
+// ⚠️ بس بعد ما المزامنة تبدأ فعلاً وأول نسخة توصل (مش على شاشة القفل، ومش وهو لسه بينزّل البيانات) —
+// وبنعدّ من وقت ما المزامنة اشتغلت، مش من وقت ما الحاجة اتسجلت (ممكن تكون من امبارح والجهاز كان مقفول)
+let v3ReadyAt = 0;
+{ const _rh9 = syncHandleRemote; syncHandleRemote = function(){ const r = _rh9.apply(this, arguments); if(fbReady && !v3ReadyAt) v3ReadyAt = Date.now(); return r; }; }
 function serverRefusing(){
   if(navigator.onLine === false || !v3HasDirty()) return false;
-  const oldest = Math.min(...Object.values(v3Dirty).map(d=> Number(d && d.t) || Date.now()));
-  return Date.now() - oldest > 90000 || (pushFailSince && Date.now() - pushFailSince > 45000);
+  if(typeof syncListening === 'undefined' || !syncListening || !fbReady || !v3ReadyAt) return false;
+  const oldest = Math.max(v3ReadyAt, Math.min(...Object.values(v3Dirty).map(d=> Number(d && d.t) || Date.now())));
+  return Date.now() - oldest > 90000 || (pushFailSince && pushFailSince >= v3ReadyAt && Date.now() - pushFailSince > 45000);
 }
 { const _oc = v3OfflineCheck; v3OfflineCheck = function(){
   _oc();
@@ -18425,7 +18430,7 @@ if(IS_DESK){
    أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
    ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
    ===================================================================================== */
-const APP_BUILD = 2027010102;
+const APP_BUILD = 2027010103;
 const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
 const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-latest/ibtkar.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-latest/ibtkar-setup.exe' };
 let verServerBuild = 0;
