@@ -690,6 +690,7 @@ input[type="number"]{-moz-appearance:textfield;}
 .cl-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .cl-chips button{ border:1px solid var(--line); background:#fff; border-radius:16px; padding:3px 10px; font:inherit; font-size:12px; cursor:pointer; } .cl-chips small{ color:var(--muted); }
 /* 🖥️ نسخة الكمبيوتر */
 body.desk{ background:var(--cream,#F5F1EC); }
+body:not(.desk) .dk-only{ display:none !important; }
 body.desk .wrap{ max-width:none; margin:0 250px 0 0; padding:20px 26px 30px; }
 body.desk .bottom-nav{ position:fixed; top:0; bottom:0; right:0; left:auto; width:250px; height:auto; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px; padding:18px 14px; overflow-y:auto; border-top:0; border-radius:0; box-shadow:none; }
 body.desk .bottom-nav .nav-btn{ flex:none; flex-direction:row; justify-content:flex-start; gap:10px; width:100%; min-width:0; padding:9px 12px; border-radius:12px; font-size:14.5px; font-weight:700; text-align:start; position:relative; }
@@ -14088,20 +14089,22 @@ function safeDedupe(){
    بتشتغل بس جوّه برنامج الويندوز (window.IbtkarDesktop) — الموبايل زي ما هو.
    ===================================================================================== */
 const IS_DESK = !!(window.IbtkarDesktop && window.IbtkarDesktop.isDesktop) || /[?&]desk=1/.test(location.search);
-if(IS_DESK){
-  document.body.classList.add('desk');
+// شكل الكمبيوتر: بيتبني مرة واحدة — على الكمبيوتر على طول، وعلى الموبايل الفولد لما يتفتح (الشاشة تعرض)
+let deskBuilt = false;
+function deskBuild(){
+  if(deskBuilt) return; deskBuilt = true;
   // القايمة الجانبية = نفس زراير الشريط اللي تحت + لوحة التحكم + التقارير
   (function deskNav(){
     const nav = document.querySelector('.bottom-nav'); if(!nav) return;
-    nav.insertAdjacentHTML('afterbegin', `<div class="dk-logo"><div class="dk-m">IB</div><div><b>IBTKAR</b><small>Architecture Development</small></div></div>
-      <button class="nav-btn" id="nav-dash" onclick="switchView('dash')"><span class="nav-icon">📊</span><span>لوحة التحكم</span></button>`);
-    const pm = document.getElementById('nav-pricing'); if(pm) pm.insertAdjacentHTML('beforebegin', '<div class="dk-sep">الشغل</div>');
-    nav.insertAdjacentHTML('beforeend', `<div class="dk-sep">التقارير</div>
-      <button class="nav-btn" onclick="openMoneyReport()"><span class="nav-icon">🧭</span><span>تقرير الفلوس</span></button>
-      <button class="nav-btn" onclick="openCompanyLedger()"><span class="nav-icon">🏢</span><span>فلوس الشركة</span></button>
-      <button class="nav-btn" onclick="openSafe()"><span class="nav-icon">🏦</span><span>الخزنة</span></button>
-      <button class="nav-btn" onclick="openSettingsMenu()"><span class="nav-icon">⚙️</span><span>الإعدادات</span></button>
-      <div class="dk-me" id="dk-me"></div>`);
+    nav.insertAdjacentHTML('afterbegin', `<div class="dk-logo dk-only"><div class="dk-m">IB</div><div><b>IBTKAR</b><small>Architecture Development</small></div></div>
+      <button class="nav-btn dk-only" id="nav-dash" onclick="switchView('dash')"><span class="nav-icon">📊</span><span>لوحة التحكم</span></button>`);
+    const pm = document.getElementById('nav-pricing'); if(pm) pm.insertAdjacentHTML('beforebegin', '<div class="dk-sep dk-only">الشغل</div>');
+    nav.insertAdjacentHTML('beforeend', `<div class="dk-sep dk-only">التقارير</div>
+      <button class="nav-btn dk-only" onclick="openMoneyReport()"><span class="nav-icon">🧭</span><span>تقرير الفلوس</span></button>
+      <button class="nav-btn dk-only" onclick="openCompanyLedger()"><span class="nav-icon">🏢</span><span>فلوس الشركة</span></button>
+      <button class="nav-btn dk-only" onclick="openSafe()"><span class="nav-icon">🏦</span><span>الخزنة</span></button>
+      <button class="nav-btn dk-only" onclick="openSettingsMenu()"><span class="nav-icon">⚙️</span><span>الإعدادات</span></button>
+      <div class="dk-me dk-only" id="dk-me"></div>`);
     const view = document.createElement('div'); view.id = 'view-dash'; view.className = 'view'; view.style.display = 'none';
     const home = document.getElementById('view-home'); home.parentNode.insertBefore(view, home);
   })();
@@ -14120,8 +14123,9 @@ if(IS_DESK){
   }; }
   { const _re = renderEverything; renderEverything = function(){ _re(); try{ if(currentView === 'dash') renderDash(); deskMe(); }catch(e){ console.error('dash', e); } }; }
   // أول ما البرنامج يفتح: لوحة التحكم
-  (function deskStart(){ const t = setInterval(()=>{ if(typeof state !== 'undefined' && state && state.projects && document.getElementById('app-lock-screen').style.display === 'none'){ clearInterval(t); switchView('dash'); } }, 400); })();
+  (function deskStart(){ const t = setInterval(()=>{ if(typeof state !== 'undefined' && state && state.projects && document.getElementById('app-lock-screen').style.display === 'none'){ clearInterval(t); if(document.body.classList.contains('desk')) switchView('dash'); } }, 400); })();
 }
+if(IS_DESK){ document.body.classList.add('desk'); deskBuild(); }
 function deskMe(){
   const el = document.getElementById('dk-me'); if(!el) return;
   const me = getDeviceUser() || '—', on = typeof v3Conn !== 'undefined' ? v3Conn : true;
@@ -16632,5 +16636,52 @@ function payMountEdit(){
 .pd-inst-line{ cursor:pointer; }
 </style>
 <!-- V3MOD:mod_money.js:end -->
+<!-- V3MOD:mod_fold.js:start -->
+<script>
+/* =====================================================================================
+   V3 📱↔️📖 الموبايل الفولد (DRAFT)
+   مقفول (الشاشة القدامانية): شكل الموبايل العادي.
+   مفتوح (الشاشة عريضة ≥ ٧٠٠): شكل الكمبيوتر — القايمة الجانبية ولوحة التحكم بمعلومات أكتر.
+   بيتغيّر لوحده أول ما تفتح أو تقفل الموبايل، من غير ما البرنامج يقفل.
+   ===================================================================================== */
+const FOLD_MIN = 700;
+// لوحة التحكم كانت بتاخد "النهارده" من الكالندر اللي اتشال — نسخة صغيرة من غير الكالندر
+function calToday(){ return bdTodayStr(); }
+function calItems(ds){
+  const out = [], C = { pay: '#D98A3D', work: '#5FAF7A', meet: '#6C8EBF' };
+  try{ getPaymentRemindersForDate(ds).forEach(r=> out.push({ kind: 'pay', ic: '💰', color: C.pay, title: `دفعة ${r.type==='worker' ? 'مقاولة عامل' : 'مورد'}: ${r.personName}`, sub: r.amount ? 'إجمالي ' + fmtMoney(r.amount) : '' })); }catch(e){}
+  try{ (state.projects||[]).filter(p=> !p.archived).forEach(p=> installmentsStatus(p).forEach(i=>{ if(i.dueDate===ds && i.left>0) out.push({ kind: 'pay', ic: '💳', color: C.pay, title: `دفعة عميل: ${p.name}`, sub: `${i.what || ''} · ${fmtMoney(i.left)}` }); })); }catch(e){}
+  try{ getWorkerLogsForDate(ds).forEach(({worker, log})=> out.push({ kind: 'work', ic: '👷', color: C.work, title: worker.name, sub: '📍 ' + projLabel(log.project) + ' · يوم شغل متسجل' })); }catch(e){}
+  try{ getSupplierVisitsForDate(ds).forEach(({supplier, job})=> out.push({ kind: 'meet', ic: '🔧', color: C.meet, title: supplier.name, sub: `${job.type||''} — 📍 ${projLabel(job.project)}` })); }catch(e){}
+  return out;
+}
+let foldWide = null;
+function foldCheck(){
+  if(IS_DESK) return;
+  const wide = Math.min(window.innerWidth, screen.width || window.innerWidth) >= FOLD_MIN;
+  if(wide === foldWide) return; foldWide = wide;
+  document.body.classList.toggle('fold', wide);
+  if(wide){
+    deskBuild();
+    document.body.classList.add('desk');
+    if(typeof state !== 'undefined' && state && state.projects && document.getElementById('app-lock-screen').style.display === 'none'){ try{ switchView('dash'); }catch(e){} }
+    try{ deskMe(); }catch(e){}
+  } else {
+    document.body.classList.remove('desk');
+    if(typeof currentView !== 'undefined' && currentView === 'dash'){ try{ switchView('home'); }catch(e){} }
+  }
+  try{ if(typeof rsStatus === 'function') rsStatus(); }catch(e){}
+}
+let foldT = 0;
+window.addEventListener('resize', ()=>{ clearTimeout(foldT); foldT = setTimeout(foldCheck, 150); });
+foldCheck();
+</script>
+<style>
+body.desk.fold .wrap{ margin-right:210px; padding:16px 18px 30px; }
+body.desk.fold .bottom-nav{ width:210px; padding:14px 10px; }
+body.desk.fold #draft-banner{ margin-right:210px; }
+body.desk.fold .bottom-nav .nav-btn{ font-size:13.5px; padding:8px 10px; }
+</style>
+<!-- V3MOD:mod_fold.js:end -->
 </body>
 </html>
