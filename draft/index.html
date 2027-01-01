@@ -2774,7 +2774,7 @@ async function deleteReferenceSupplier(id){
       <div class="pd-group g1"><div class="pd-group-t">🔐 الحسابات والأمان</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsersAdmin()">👥 المستخدمين</button><button type="button" class="btn pd-tile" onclick="openSecuritySettings()">🔑 رقم فتح البرنامج</button><button type="button" class="btn pd-tile" onclick="openBioSettings()">👆 الفتح بالبصمة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openBackupPasswordGate()">🗂️ النسخ الاحتياطية</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openTrashModal()">🗑️ سلة المحذوفات</button></div></div>
       <div class="pd-group g2"><div class="pd-group-t">💰 الفلوس وكشف الحساب</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openStatementCategoriesEditor()">💰 بنود كشف الحساب</button><button type="button" class="btn pd-tile" onclick="openStatementTypesEditor()">🏷️ أنواع البنود</button><button type="button" class="btn pd-tile" onclick="openGeneralSettings()">📊 نسبة الإدارة ومدة السلة</button><button type="button" class="btn pd-tile" onclick="openCompanyInfoSettings()">🧾 بيانات الشركة للتقارير</button></div></div>
       <div class="pd-group g3"><div class="pd-group-t">🏗️ المشاريع والشغل</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openLocationsEditor()">📍 أسماء المشاريع في القوايم</button></div></div>
-      <div class="pd-group g4"><div class="pd-group-t">🔔 التنبيهات والسيرفر</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openV2Settings()">⏰ منبّه ٩ الصبح والتنبيهات</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); roSetManual(!roManual)">👁️ وضع القراءة بس</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUpdateCheck()">⬇️ حدّث البرنامج</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openArchive()">📦 الأرشيف والسنين</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsage()">📈 استهلاك Firebase</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openSerialAudit()">🔎 مراجعة الأرقام المسلسلة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openReceiptRestore()">📥 رجّع عمليات من إيصالات</button></div></div>
+      <div class="pd-group g4"><div class="pd-group-t">🔔 التنبيهات والسيرفر</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openV2Settings()">⏰ منبّه ٩ الصبح والتنبيهات</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); roSetManual(!roManual)">👁️ وضع القراءة بس</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUpdateCheck()">⬇️ حدّث البرنامج</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openArchive()">📦 الأرشيف والسنين</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openCashFlow()">📈 خطة الفلوس</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsage()">📈 استهلاك Firebase</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openSerialAudit()">🔎 مراجعة الأرقام المسلسلة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openReceiptRestore()">📥 رجّع عمليات من إيصالات</button></div></div>
     </div>
   </div>
 </div>
@@ -14239,7 +14239,7 @@ if(IS_DESK){
    أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
    ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
    ===================================================================================== */
-const APP_BUILD = 2027010104;
+const APP_BUILD = 2027010120;
 const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
 const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-draft/ibtkar-draft.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-draft/ibtkar-draft-setup.exe' };
 let verServerBuild = 0;
@@ -16310,5 +16310,255 @@ async function arcArchiveIdle(){
 @media (max-width:420px){ .arc-y-g{ grid-template-columns:repeat(3,1fr); } }
 </style>
 <!-- V3MOD:mod_archive.js:end -->
+<!-- V3MOD:mod_money.js:start -->
+<script>
+/* =====================================================================================
+   V3 💹 فلوس المشاريع (DRAFT)
+   ١) أوامر التغيير: أي شغل زيادة أو ناقص بيطلبه العميل — بسعره وأيامه — بيتبعت للعميل على
+      الواتساب ويتعلّم "وافق". الموافق عليه بيزود قيمة المشروع ومدته، وبيتعمل له قسط لوحده.
+      p.changes = [{id, no, what, amount, days, date, status:'pending'|'approved'|'rejected', at, by, decidedAt, note}]
+   ٢) أقساط العميل: تقسيم قيمة المشروع على أقساط بضغطة، وتذكير على رقم العميل نفسه.
+   ٣) ربحية المشروع: كسبنا كام لحد دلوقتي، والمتوقع في الآخر، وفلوس العميل مغطية المصروف ولا إحنا بنموّل.
+   ٤) خطة الفلوس: الـ٨ أسابيع الجاية — داخل إيه (أقساط) وخارج إيه (متوسط الصرف) والخزنة هتبقى كام.
+   ===================================================================================== */
+const CO_ST = { pending: { t: 'مستني موافقة العميل', c: 'pend' }, approved: { t: 'العميل وافق', c: 'ok' }, rejected: { t: 'العميل رفض', c: 'no' } };
+function coList(p){ return (p.changes || []).slice().sort((a, b)=> (a.no || 0) - (b.no || 0)); }
+function coApproved(p){ return coList(p).filter(c=> c.status === 'approved'); }
+function coSum(p){ return coApproved(p).reduce((s, c)=> s + (Number(c.amount) || 0), 0); }
+function coDays(p){ return coApproved(p).reduce((s, c)=> s + (Number(c.days) || 0), 0); }
+// المدة المخططة بتزيد بأيام أوامر التغيير الموافق عليها
+{ const _so = schedOf; schedOf = function(p){ const s = _so.apply(this, arguments); if(s && s.days && p && p.changes){ s.baseDays = s.days; s.days += coDays(p); } return s; }; }
+
+/* قيمة المشروع: الأقساط المتفق عليها، أو كشف الحساب، أو الميزانية — + أوامر التغيير */
+function projValue(p){
+  const inst = (p.installments || []).filter(i=> !i.co && !i.void).reduce((s, i)=> s + (Number(i.amount) || 0), 0);
+  let base = Number(p.contractValue) || 0, src = 'contract';
+  if(!base && inst){ base = inst; src = 'installments'; }
+  if(!base){ try{ const t = computeClientStatementTotals(ensureClientStatement(p)); if(Number(t.grandTotal)) { base = Number(t.grandTotal); src = 'statement'; } }catch(e){} }
+  return { base, changes: coSum(p), total: base + coSum(p), src };
+}
+
+/* ---------- ١) أوامر التغيير ---------- */
+let coPid = null;
+function openChanges(pid){
+  coPid = pid || activeProjectDashboardId;
+  let ov = document.getElementById('overlay-changes');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'overlay-changes'; ov.className = 'overlay'; ov.innerHTML = '<div class="modal" style="max-width:520px;"><div id="co-body"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal(\'overlay-changes\')">قفل</button></div></div>'; document.body.appendChild(ov); }
+  renderChanges(); ov.classList.add('show');
+}
+function renderChanges(){
+  const p = (state.projects || []).find(x=> x.id === coPid); const el = document.getElementById('co-body'); if(!p || !el) return;
+  const list = coList(p), v = projValue(p);
+  el.innerHTML = `<h2>🔁 أوامر التغيير — ${escapeHtml(p.name)}</h2>
+    <div class="sub">أي شغل زيادة (أو حاجة اتشالت) بعد الاتفاق: بسعره وأيامه، وتتبعت للعميل يوافق عليها قبل التنفيذ.</div>
+    <div class="co-sum"><span>قيمة المشروع الأصلية<b>${fmtMoney(v.base)}</b></span><span>أوامر موافق عليها<b class="${v.changes >= 0 ? 'ok' : 'bad'}">${v.changes >= 0 ? '+' : ''}${fmtMoney(v.changes)}</b></span><span>القيمة دلوقتي<b>${fmtMoney(v.total)}</b></span>${coDays(p) ? `<span>أيام زيادة<b>+${coDays(p)}</b></span>` : ''}</div>
+    <div class="co-list">${list.map(c=>`<div class="co-row ${CO_ST[c.status].c}">
+      <div class="co-main"><b>#${c.no} ${escapeHtml(c.what)}</b><small>${fmtDay(c.date)}${c.days ? ` · ${c.days > 0 ? '+' : ''}${c.days} يوم` : ''} · ${CO_ST[c.status].t}${c.by ? ' · ' + escapeHtml(c.by) : ''}</small>${c.note ? `<small>${escapeHtml(c.note)}</small>` : ''}</div>
+      <div class="co-amt">${c.amount >= 0 ? '+' : ''}${fmtMoney(c.amount)}</div>
+      <div class="co-act">${c.status === 'pending' ? `<button type="button" class="btn btn-ghost btn-sm" onclick="coSend('${c.id}')">💬 ابعت</button><button type="button" class="btn btn-primary btn-sm" onclick="coDecide('${c.id}','approved')">✓ وافق</button><button type="button" class="btn btn-ghost btn-sm" onclick="coDecide('${c.id}','rejected')">✕ رفض</button>` : `<button type="button" class="btn btn-ghost btn-sm" onclick="coDecide('${c.id}','pending')">↩️</button>`}</div>
+    </div>`).join('') || '<div class="no-hist">لسه مفيش أوامر تغيير</div>'}</div>
+    <div class="co-new"><div class="dp-q">➕ أمر تغيير جديد</div>
+      <div class="field"><label>الشغل (إيه اللي اتغيّر)</label><input id="coWhat" placeholder="مثلاً: نقل باب المطبخ + سيراميك زيادة في البلكونة"></div>
+      <div style="display:flex;gap:8px;"><div class="field" style="flex:1"><label>السعر (بالسالب لو حاجة اتشالت)</label><input id="coAmt" type="number" inputmode="decimal"></div>
+      <div class="field" style="flex:1"><label>أيام زيادة</label><input id="coDays" type="number" inputmode="numeric" placeholder="0"></div></div>
+      <div class="field"><label>ملاحظة (اختياري)</label><input id="coNote"></div>
+      <button type="button" class="btn btn-primary" onclick="coAdd()">سجّل وابعت للعميل</button></div>`;
+}
+function coMsg(p, c){
+  const company = (state.companyInfo && state.companyInfo.name) || 'IBTKAR';
+  return `أهلاً ${p.client || ''} 👋\nمن ${company} — مشروع ${p.name}\n\n🔁 أمر تغيير رقم ${c.no}:\n${c.what}\nالتكلفة: ${c.amount >= 0 ? '' : 'خصم '}${fmtMoney(Math.abs(c.amount))}${c.days ? `\nالمدة: ${c.days > 0 ? '+' : ''}${c.days} يوم` : ''}${c.note ? '\n' + c.note : ''}\n\nلو موافق ابعت "موافق" وهنبدأ فيه 🙏`;
+}
+async function coAdd(){
+  const p = (state.projects || []).find(x=> x.id === coPid); if(!p) return;
+  const what = document.getElementById('coWhat').value.trim(), amount = parseFloat(document.getElementById('coAmt').value), days = parseInt(document.getElementById('coDays').value) || 0, note = document.getElementById('coNote').value.trim();
+  if(!what){ showToast('اكتب الشغل اللي اتغيّر'); return; }
+  if(!isFinite(amount)){ showToast('اكتب السعر'); return; }
+  p.changes = p.changes || [];
+  const no = p.changes.reduce((m, c)=> Math.max(m, c.no || 0), 0) + 1;
+  const c = { id: uid(), no, what, amount, days, note, date: bdTodayStr(), status: 'pending', at: new Date().toISOString(), by: getDeviceUser() || '' };
+  p.changes.push(c);
+  await saveState(); renderChanges(); pdMoneyRefresh();
+  try{ feedPush(`🔁 أمر تغيير #${no} في ${p.name}: ${what} (${fmtMoney(amount)})`); }catch(e){}
+  coSend(c.id);
+}
+function coSend(id){
+  const p = (state.projects || []).find(x=> x.id === coPid); const c = p && (p.changes || []).find(x=> x.id === id); if(!c) return;
+  sendWa(p, p.clientWa ? 'client' : (p.waGroup ? 'group' : 'client'), coMsg(p, c));
+}
+async function coDecide(id, status){
+  const p = (state.projects || []).find(x=> x.id === coPid); const c = p && (p.changes || []).find(x=> x.id === id); if(!c) return;
+  c.status = status; c.decidedAt = status === 'pending' ? null : new Date().toISOString(); c.decidedBy = getDeviceUser() || '';
+  // قسط لوحده للأمر الموافق عليه (وبيتشال لو الموافقة اتلغت)
+  p.installments = p.installments || [];
+  const inst = p.installments.find(i=> i.co === c.id);
+  if(status === 'approved' && c.amount > 0){
+    if(inst){ inst.amount = c.amount; inst.void = false; inst.what = `أمر تغيير #${c.no}: ${c.what}`.slice(0, 80); }
+    else if(await v2Confirm(`تضيف قسط بـ${fmtMoney(c.amount)} لأمر التغيير ده في دفعات العميل؟`, 'أيوه، ضيفه', 'لا')){
+      const due = await appPrompt('ميعاد استحقاق القسط', bdAddDays(bdTodayStr(), 7), 'date');
+      p.installments.push({ id: uid(), what: `أمر تغيير #${c.no}: ${c.what}`.slice(0, 80), amount: c.amount, dueDate: due || bdAddDays(bdTodayStr(), 7), co: c.id });
+    }
+  } else if(inst){ inst.void = true; inst.amount = 0; }
+  await saveState(); renderChanges(); pdMoneyRefresh();
+  showToast(status === 'approved' ? '✓ اتسجلت موافقة العميل' : status === 'rejected' ? 'اتسجل إن العميل رفض' : 'رجع مستني الموافقة');
+}
+
+/* ---------- ٢) أقساط العميل: تقسيم بضغطة + تذكير على رقمه ---------- */
+// القسط الملغي بيفضل متسجل (المسح محتاج موافقة) بس ما بيتحسبش ولا بيظهر
+{ const _is = installmentsStatus; installmentsStatus = function(p){ if(!p || !(p.installments||[]).some(i=> i.void)) return _is.apply(this, arguments); return _is.call(this, Object.assign({}, p, { installments: p.installments.filter(i=> !i.void) })); }; }
+async function instPlan(){
+  const p = (state.projects || []).find(x=> x.id === activeProjectDashboardId); if(!p) return;
+  const v = projValue(p);
+  const total = parseFloat(await appPrompt('قيمة المشروع (من غير أوامر التغيير)', String(Number(p.contractValue) || v.base || ''), 'number'));
+  if(!total || total <= 0) return;
+  const n = parseInt(await appPrompt('عدد الأقساط', '4', 'number')) || 0; if(n < 1 || n > 36) { showToast('عدد الأقساط من ١ لـ ٣٦'); return; }
+  const every = parseInt(await appPrompt('كل كام يوم؟', '30', 'number')) || 30;
+  const start = await appPrompt('أول قسط يوم', (schedOf(p).start || bdTodayStr()), 'date') || bdTodayStr();
+  const have = (p.installments || []).filter(i=> !i.co && !i.void);
+  if(have.length && !(await v2Confirm(`فيه ${have.length} دفعة متسجلة. تشيلها وتحط التقسيط الجديد؟`, 'أيوه', 'لا'))) return;
+  const each = Math.floor(total / n), last = total - each * (n - 1);
+  p.contractValue = total;
+  have.forEach(i=>{ i.void = true; i.amount = 0; });
+  p.installments = (p.installments || []).concat(Array.from({ length: n }, (_, k)=> ({ id: uid(), what: k === 0 ? 'مقدم' : `القسط ${k + 1}`, amount: k === n - 1 ? last : each, dueDate: bdAddDays(start, k * every) })));
+  await saveState(); try{ renderClientPayments(); }catch(e){} pdMoneyRefresh();
+  showToast(`✅ ${n} أقساط — ${fmtMoney(each)} كل ${every} يوم`);
+}
+// التذكير بيروح لرقم العميل نفسه لو متسجل (بدل ما يختار من الواتساب)
+{ const _rc = remindClient; remindClient = function(instId){
+  const p = (state.projects || []).find(x=> x.id === activeProjectDashboardId);
+  if(!p || !p.clientWa) return _rc.apply(this, arguments);
+  const i = installmentsStatus(p).find(x=> x.id === instId); if(!i) return;
+  const company = (state.companyInfo && state.companyInfo.name) || 'IBTKAR';
+  sendWa(p, 'client', `أهلاً ${p.client || ''}، تذكير بسيط من ${company} بخصوص مشروع ${p.name}: ${i.what} بقيمة ${fmtMoney(i.left)} ${i.late ? 'كانت مستحقة' : 'مستحقة'} يوم ${bdFmtDate(i.dueDate)}. شكرًا جدًا 🙏`);
+}; }
+{ const _rcp = renderClientPayments; renderClientPayments = function(){
+  _rcp.apply(this, arguments);
+  const p = (state.projects || []).find(x=> x.id === activeProjectDashboardId); const list = document.getElementById('cp-list'); if(!p || !list) return;
+  const v = projValue(p), agreed = (p.installments || []).filter(i=> !i.void).reduce((s, i)=> s + (Number(i.amount) || 0), 0);
+  const bar = document.createElement('div'); bar.className = 'inst-tools';
+  bar.innerHTML = `<button type="button" class="btn btn-ghost btn-sm" onclick="instPlan()">🧮 قسّم قيمة المشروع</button><button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('overlay-client-payments'); openChanges()">🔁 أوامر التغيير${(p.changes||[]).length ? ` (${p.changes.length})` : ''}</button>`
+    + (v.total && Math.abs(v.total - agreed) >= 1 ? `<div class="inst-gap">⚠️ الأقساط (${fmtMoney(agreed)}) ${agreed < v.total ? 'أقل من' : 'أكتر من'} قيمة المشروع (${fmtMoney(v.total)}) بـ${fmtMoney(Math.abs(v.total - agreed))}</div>` : '');
+  list.before(bar);
+  const old = list.parentNode.querySelectorAll('.inst-tools'); old.forEach((x, i)=>{ if(i < old.length - 1) x.remove(); });
+}; }
+
+/* ---------- ٣) ربحية المشروع ---------- */
+function projProfit(p){
+  const m = projectMoney(p), v = projValue(p), d = (()=>{ try{ return projectDays(p); }catch(e){ return null; } })();
+  const pct = m.pct;
+  // إشراف بالنسبة: ربحنا = النسبة من المصروف. بمقاولة (قيمة ثابتة): ربحنا = القيمة − المصروف
+  const mode = pct ? 'fee' : (v.total ? 'fixed' : 'none');
+  const progF = Number(p.progress) || 0;
+  const earned = mode === 'fee' ? m.supervision : (mode === 'fixed' && progF >= 5) ? (v.total * progF / 100 - m.spent) : null;
+  let expected = null;
+  if(mode === 'fee'){
+    const prog = Number(p.progress) || (d && d.planned ? d.pct : 0);
+    if(prog >= 5) expected = (m.spent / (prog / 100)) * pct / 100;
+  } else if(mode === 'fixed'){
+    const prog = Number(p.progress) || 0;
+    if(prog >= 5) expected = v.total - m.spent / (prog / 100);
+  }
+  const funding = m.received - m.spent - m.supervision; // سالب = إحنا بنموّل من جيبنا
+  return { m, v, d, mode, earned, expected, funding, margin: mode === 'fixed' && v.total ? (expected != null ? expected / v.total * 100 : null) : pct };
+}
+function pdMoneyRefresh(){
+  const p = (state.projects || []).find(x=> x.id === activeProjectDashboardId); const box = document.getElementById('pd-money'); if(!p || !box) return;
+  const r = projProfit(p);
+  let el = document.getElementById('pd-profit');
+  if(!el){ el = document.createElement('div'); el.id = 'pd-profit'; box.after(el); }
+  const pend = (p.changes || []).filter(c=> c.status === 'pending').length;
+  el.innerHTML = `<div class="pd-profit">
+    <div class="pd-money-h"><span>📊 ربحية المشروع</span><span class="pp-mode">${r.mode === 'fee' ? `إشراف ${r.m.pct}٪` : r.mode === 'fixed' ? 'مقاولة بقيمة ثابتة' : 'حط النسبة أو قيمة المشروع'}</span></div>
+    <div class="pp-grid">
+      <div><small>كسبنا لحد دلوقتي</small><b class="${r.earned == null ? '' : r.earned >= 0 ? 'ok' : 'bad'}">${r.earned == null ? '—' : fmtMoney(r.earned)}</b>${r.earned == null ? '<i>حط نسبة الإنجاز من تقرير آخر اليوم</i>' : ''}</div>
+      <div><small>المتوقع في الآخر</small><b>${r.expected != null ? fmtMoney(r.expected) : '—'}</b>${r.expected == null ? '<i>محتاج نسبة الإنجاز</i>' : ''}</div>
+      <div><small>${r.funding >= 0 ? 'فلوس العميل مغطية' : 'إحنا مموّلين من جيبنا'}</small><b class="${r.funding >= 0 ? 'ok' : 'bad'}">${fmtMoney(Math.abs(r.funding))}</b></div>
+      ${r.v.total ? `<div><small>قيمة المشروع${r.v.changes ? ' (بالتغييرات)' : ''}</small><b>${fmtMoney(r.v.total)}</b></div>` : ''}
+    </div>
+    <div class="pp-links"><a href="#" onclick="openChanges();return false;">🔁 أوامر التغيير${pend ? ` <span class="pp-badge">${pend} مستني</span>` : (p.changes || []).length ? ` (${p.changes.length})` : ''}</a><a href="#" onclick="openClientPayments();return false;">💳 الأقساط</a><a href="#" onclick="openCashFlow();return false;">📈 خطة الفلوس</a></div>
+  </div>`;
+}
+{ const _opd = openProjectDashboard; openProjectDashboard = function(id){ const r = _opd.apply(this, arguments); try{ pdMoneyRefresh(); }catch(e){ console.error(e); } return r; }; }
+
+/* ---------- ٤) خطة الفلوس: ٨ أسابيع ---------- */
+function cfWeekly(){
+  const today = bdTodayStr(), from = bdAddDays(today, -28);
+  const out = (state.expenses || []).filter(e=> { const d = String(e.date || '').slice(0, 10); return d >= from && d <= today; }).reduce((s, e)=> s + (Number(e.amount) || 0), 0);
+  return out / 4;
+}
+function cfPlan(weeks = 8){
+  const today = bdTodayStr(), burn = cfWeekly();
+  let bal = 0; try{ bal = safeTotal(); }catch(e){}
+  const W = Array.from({ length: weeks }, (_, k)=> ({ k, from: bdAddDays(today, k * 7), to: bdAddDays(today, k * 7 + 6), inn: 0, out: burn, items: [] }));
+  let late = 0; const lateItems = [];
+  (state.projects || []).filter(p=> !p.archived).forEach(p=> installmentsStatus(p).forEach(i=>{
+    if(i.left <= 0) return;
+    if(i.dueDate && i.dueDate < today){ late += i.left; lateItems.push({ p, i }); return; }
+    const w = W.find(w=> i.dueDate && i.dueDate >= w.from && i.dueDate <= w.to);
+    if(w){ w.inn += i.left; w.items.push({ p, i }); }
+  }));
+  W.forEach(w=>{ bal += w.inn - w.out; w.bal = bal; });
+  let start = 0; try{ start = safeTotal(); }catch(e){}
+  return { W, burn, start, late, lateItems, low: W.find(w=> w.bal < 0) };
+}
+function openCashFlow(){
+  let ov = document.getElementById('overlay-cashflow');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'overlay-cashflow'; ov.className = 'overlay'; ov.innerHTML = '<div class="modal" style="max-width:560px;"><div id="cf-body"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal(\'overlay-cashflow\')">قفل</button></div></div>'; document.body.appendChild(ov); }
+  renderCashFlow(); ov.classList.add('show');
+}
+function renderCashFlow(){
+  const el = document.getElementById('cf-body'); if(!el) return;
+  const r = cfPlan(), max = Math.max(1, ...r.W.map(w=> Math.max(w.inn, w.out)));
+  el.innerHTML = `<h2>📈 خطة الفلوس — الـ٨ أسابيع الجاية</h2>
+    <div class="sub">الداخل = أقساط العملاء في ميعادها · الخارج = متوسط صرفنا في آخر ٤ أسابيع (${fmtMoney(r.burn)} في الأسبوع) · البداية = الخزنة دلوقتي (${fmtMoney(r.start)})</div>
+    ${r.low ? `<div class="cf-warn">⚠️ الخزنة هتخلص أسبوع ${fmtDay(r.low.from)} (${fmtMoney(r.low.bal)}) لو الأقساط ما اتحصّلتش بدري</div>` : '<div class="cf-ok">✅ الخزنة مكفية الـ٨ أسابيع بالمعدل ده</div>'}
+    ${r.late ? `<div class="cf-late"><b>⏰ متأخر على العملاء: ${fmtMoney(r.late)}</b>${r.lateItems.map(x=> `<div>${escapeHtml(x.p.name)} — ${escapeHtml(x.i.what)} · ${fmtMoney(x.i.left)} <small>(${x.i.late} يوم)</small></div>`).join('')}</div>` : ''}
+    <div class="cf-weeks">${r.W.map(w=>`<div class="cf-w ${w.bal < 0 ? 'neg' : ''}">
+      <div class="cf-d">${fmtDay(w.from)}</div>
+      <div class="cf-bars"><i class="in" style="width:${(w.inn / max * 100).toFixed(1)}%"></i><i class="out" style="width:${(w.out / max * 100).toFixed(1)}%"></i></div>
+      <div class="cf-n"><span class="ok">+${fmtMoney(w.inn)}</span><span class="bad">−${fmtMoney(w.out)}</span><b>${fmtMoney(w.bal)}</b></div>
+      ${w.items.length ? `<div class="cf-items">${w.items.map(x=> `${escapeHtml(x.p.name)}: ${escapeHtml(x.i.what)}`).join(' · ')}</div>` : ''}
+    </div>`).join('')}</div>
+    <div class="cf-legend"><span><i class="in"></i>داخل</span><span><i class="out"></i>خارج</span><span><b>الرقم التقيل</b> = الخزنة آخر الأسبوع</span></div>`;
+}
+// تقرير الفلوس: "دفعات مستحقة" بتفتح خطة الفلوس
+document.addEventListener('click', e=>{
+  const d = e.target.closest && e.target.closest('[onclick="mrClose()"]');
+  if(d && /دفعات مستحقة/.test(d.textContent)){ setTimeout(openCashFlow, 50); }
+}, true);
+</script>
+<style>
+.co-sum{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.co-sum span{ flex:1; min-width:100px; background:#F6F1EA; border-radius:10px; padding:6px 10px; font-size:11px; color:#8C8177; display:flex; flex-direction:column; }
+.co-sum b{ font-size:14px; color:#2E2A2C; } .co-sum b.ok{ color:var(--green,#3F8A5A); } .co-sum b.bad{ color:var(--rose,#B0584F); }
+.co-list{ display:flex; flex-direction:column; gap:6px; }
+.co-row{ display:grid; grid-template-columns:1fr auto; gap:4px 8px; border:1px solid var(--border,#E6DED2); border-radius:12px; padding:8px 10px; background:#fff; }
+.co-row.pend{ border-color:#E9C98F; background:#FFFAF1; } .co-row.no{ opacity:.6; } .co-row.ok{ border-color:#BFDCC8; }
+.co-main{ display:flex; flex-direction:column; } .co-main small{ color:#8C8177; font-size:11.5px; }
+.co-amt{ font-weight:800; align-self:center; }
+.co-act{ grid-column:1 / -1; display:flex; gap:6px; flex-wrap:wrap; }
+.co-new{ margin-top:14px; border-top:1px dashed #E0D6CA; padding-top:8px; }
+.inst-tools{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+.inst-gap{ flex-basis:100%; font-size:12px; color:#A0672F; background:#FFF6EA; border-radius:8px; padding:6px 8px; }
+.pd-profit{ margin:10px 0; border:1px solid var(--border,#E6DED2); border-radius:14px; padding:10px 12px; background:#fff; }
+.pp-mode{ font-size:11px; color:#8C8177; }
+.pp-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin:8px 0; }
+.pp-grid div{ display:flex; flex-direction:column; background:#F8F4EE; border-radius:10px; padding:6px 8px; }
+.pp-grid small{ font-size:11px; color:#8C8177; } .pp-grid b{ font-size:15px; } .pp-grid b.ok{ color:var(--green,#3F8A5A); } .pp-grid b.bad{ color:var(--rose,#B0584F); } .pp-grid i{ font-size:10px; color:#A99E93; font-style:normal; }
+.pp-links{ display:flex; gap:12px; flex-wrap:wrap; font-size:13px; } .pp-links a{ color:#A0672F; font-weight:700; text-decoration:none; }
+.pp-badge{ background:#E9A23B; color:#fff; border-radius:8px; padding:0 6px; font-size:11px; }
+.cf-warn{ background:#F8E1DE; color:#8E3B33; border-radius:10px; padding:8px 10px; margin:8px 0; font-weight:700; font-size:13px; }
+.cf-ok{ background:#E5F2E9; color:#2F6B45; border-radius:10px; padding:8px 10px; margin:8px 0; font-weight:700; font-size:13px; }
+.cf-late{ background:#FFF6EA; border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:12.5px; display:flex; flex-direction:column; gap:2px; }
+.cf-weeks{ display:flex; flex-direction:column; gap:6px; }
+.cf-w{ border:1px solid var(--border,#E6DED2); border-radius:10px; padding:6px 10px; display:grid; grid-template-columns:70px 1fr; gap:2px 8px; align-items:center; }
+.cf-w.neg{ background:#FBEDEB; border-color:#E8C4BF; }
+.cf-d{ font-size:12px; font-weight:700; }
+.cf-bars{ display:flex; flex-direction:column; gap:2px; } .cf-bars i{ display:block; height:6px; border-radius:3px; min-width:2px; }
+.cf-bars i.in, .cf-legend i.in{ background:#5FAF7A; } .cf-bars i.out, .cf-legend i.out{ background:#D98A7F; }
+.cf-n{ grid-column:2; display:flex; gap:10px; font-size:11.5px; } .cf-n b{ margin-inline-start:auto; font-size:13px; } .cf-n .ok{ color:#3F8A5A; } .cf-n .bad{ color:#B0584F; }
+.cf-items{ grid-column:1 / -1; font-size:11px; color:#8C8177; }
+.cf-legend{ display:flex; gap:12px; font-size:11px; color:#8C8177; margin-top:8px; } .cf-legend i{ display:inline-block; width:10px; height:6px; border-radius:3px; margin-inline-end:4px; }
+</style>
+<!-- V3MOD:mod_money.js:end -->
 </body>
 </html>
