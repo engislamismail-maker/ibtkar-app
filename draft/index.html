@@ -14255,7 +14255,7 @@ if(IS_DESK){
    أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
    ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
    ===================================================================================== */
-const APP_BUILD = 2027010121;
+const APP_BUILD = 2027010122;
 const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
 const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-draft/ibtkar-draft.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-draft/ibtkar-draft-setup.exe' };
 let verServerBuild = 0;
@@ -16700,10 +16700,14 @@ body.desk.fold .bottom-nav .nav-btn{ font-size:13.5px; padding:8px 10px; }
    ===================================================================================== */
 const FD = d=> d ? new Date(d + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' }) : '';
 function fuProj(id){ return (state.projects || []).find(x=> x.id === id); }
-function fuHi(p){ const c = (p.client || '').trim(); return c ? `أهلاً أ/ ${c.split(/\s+/)[0]} 👋` : 'أهلاً بحضرتك 👋'; }
-function fuSign(){ const co = (state.companyInfo && state.companyInfo.name) || 'IBTKAR'; const me = getDeviceUser() || 'إسلام'; return { co, me }; }
-function fuIntro(p){ const { co, me } = fuSign(); return `${fuHi(p)}\nمعاك ${me} من ${co} — بخصوص مشروع ${p.name}.`; }
-function fuOutro(){ const { co, me } = fuSign(); return `شكرًا لتفهّم حضرتك 🙏\n${me} — ${co}`; }
+function fuHi(p){ const c = (p.client || '').trim(); return c ? `أهلاً وسهلاً أ/ ${c.split(/\s+/)[0]} 👋` : 'أهلاً وسهلاً بحضرتك 👋'; }
+// الرسايل بتطلع باسم حد من الشركة (مش إسلام) — بيتغيّر من شاشة إبلاغ العميل
+function fuSender(){ const m = state.msgSender || { name: 'محمود', role: 'المحاسب' }; return { name: (m.name || '').trim(), role: (m.role || '').trim() }; }
+function fuSign(){ const co = (state.companyInfo && state.companyInfo.name) || 'IBTKAR'; const s = fuSender(); return { co, me: s.name, role: s.role }; }
+function fuIntro(p){ const { co, me, role } = fuSign(); return me ? `${fuHi(p)}\nمعاك ${me}${role ? `، ${role}` : ''} في ${co} — بخصوص مشروع ${p.name}.` : `${fuHi(p)}\nبخصوص مشروع ${p.name}.`; }
+function fuSignLine(){ const { co, me, role } = fuSign(); return me ? `${me}${role ? ` — ${role}` : ''}\n${co}` : co; }
+function fuOutro(){ return `شكرًا لتفهّم حضرتك 🙏\n${fuSignLine()}`; }
+function fuSenderSet(k, v){ state.msgSender = Object.assign(fuSender(), { [k]: v }); nt.edited = false; ntPreview(); clearTimeout(fuSenderSet.t); fuSenderSet.t = setTimeout(()=> saveState().catch(()=>{}), 800); }
 
 /* ---------- ١) بيانات العميل ومواعيد الشغل في "تعديل بيانات المشروع" ---------- */
 let fuSched = null;
@@ -16863,6 +16867,7 @@ function renderNotify(){
   }
   el.innerHTML = `<h2>${K.ic} ${K.t}</h2><div class="sub"><a href="#" onclick="ntSet('kind',''); return false;">‹ رجوع</a> · ${escapeHtml(p.client || 'العميل')} — ${escapeHtml(p.name)}</div>
     ${form}
+    <div class="nt-from"><span>الرسالة باسم</span><input value="${escapeHtml(fuSender().name)}" placeholder="الاسم" oninput="fuSenderSet('name', this.value)"><input value="${escapeHtml(fuSender().role)}" placeholder="الوظيفة" oninput="fuSenderSet('role', this.value)"></div>
     <label class="fu-l">الرسالة (تقدر تعدّل فيها)</label>
     <textarea id="ntText" class="nt-text" oninput="nt.text=this.value; nt.edited=true"></textarea>
     <div class="nt-send">
@@ -16888,7 +16893,7 @@ function ntBuild(){
   }
   if(nt.kind === 'resume'){
     const paid = nt.open && nt.open.reason === 'payment';
-    return `${I}\n\n${paid ? 'شكرًا لحضرتك على سداد الدفعة 🙏\n' : ''}يسعدنا نبلّغ حضرتك إن الأعمال في الموقع هترجع تشتغل من ${FD(nt.when)}.${nt.note ? `\n${nt.note}` : ''}\n\nوهنكون مع حضرتك بالتحديثات أول بأول.\n\n${fuSign().me} — ${fuSign().co}`;
+    return `${I}\n\n${paid ? 'شكرًا لحضرتك على سداد الدفعة 🙏\n' : ''}يسعدنا نبلّغ حضرتك إن الأعمال في الموقع هترجع تشتغل من ${FD(nt.when)}.${nt.note ? `\n${nt.note}` : ''}\n\nوهنكون مع حضرتك بالتحديثات أول بأول.\n\n${fuSignLine()}`;
   }
   const rows = nt.rows.filter(r=> r.what.trim());
   if(nt.kind === 'add'){
@@ -16974,6 +16979,7 @@ resumeWork = function(){ return openNotify(schedPid || activeProjectDashboardId,
 .nt-kinds{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
 .nt-k{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 8px; border:1.5px solid var(--border,#E6DED2); border-radius:14px; background:#fff; cursor:pointer; font:700 14px Tajawal,sans-serif; } .nt-k span{ font-size:26px; }
 .nt-warn{ margin-top:10px; background:#FFF3DF; color:#7A5418; border-radius:10px; padding:8px 10px; font-size:12.5px; }
+.nt-from{ display:flex; align-items:center; gap:6px; margin:10px 0 0; font-size:12.5px; color:#6B5E52; } .nt-from input{ flex:1; min-width:0; padding:7px 9px; border:1.5px solid var(--border,#E6DED2); border-radius:10px; font:13px Tajawal,sans-serif; }
 .nt-text{ width:100%; box-sizing:border-box; min-height:230px; border:1.5px solid var(--border,#E6DED2); border-radius:12px; padding:10px; font:14px/1.6 Tajawal,sans-serif; background:#FCFAF7; }
 .nt-send{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; } .nt-send .btn{ flex:1; }
 .nt-rows{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
