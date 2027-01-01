@@ -16334,8 +16334,8 @@ async function arcArchiveIdle(){
      والإيصال PDF/صورة تحت كاختيار.
    - "اتدفعت لمين؟" في المصروف (اختياري) بيظهر في الحركة.
    - زرارين: ⛔ وقف أعمال · ➕ إضافة بند (شغل زيادة بسعره — بيزود قيمة المشروع).
-   - الأقساط في آخر "تعديل بيانات المشروع": قيمة المشروع + الأقساط سطر سطر.
-     في صفحة المشروع بيظهر سطر بس لو فيه قسط متأخر أو قرّب (خلال أسبوع).
+   - الدفعات: صفحة لوحدها (من "تعديل بيانات المشروع" أو "دفعات العميل"): عدد × كل كام يوم × القيمة.
+     في صفحة المشروع بيظهر سطر بس لو فيه دفعة متأخرة أو قرّبت (خلال أسبوع).
    p.changes = [{id, no, what, amount, days, date, status:'approved', at, by}]   (البنود الإضافية)
    p.contractValue = قيمة المشروع الأصلية
    ===================================================================================== */
@@ -16453,17 +16453,17 @@ function pdInfoRefresh(){
   // الحركة المالية على طول تحت الزرارين (الحسابات الأول)
   { const list = document.getElementById('pd-txn-list'), head = list && list.previousElementSibling;
     if(list && !list.dataset.moved){ list.dataset.moved = 1; const box = document.createElement('div'); box.id = 'pd-txn-box'; bar.after(box); if(head && head.classList.contains('sub')) box.appendChild(head); box.appendChild(list); } }
-  // سطر الأقساط: بس لو فيه قسط متأخر أو قرّب
+  // سطر الدفعات: بس لو فيه دفعة متأخرة أو قرّبت
   let line = document.getElementById('pd-inst-line');
   const L = installmentsStatus(p).filter(i=> i.left > 0);
   const late = L.filter(i=> i.late), soon = L.filter(i=> !i.late && i.inDays != null && i.inDays <= 7);
   if(!late.length && !soon.length){ if(line) line.remove(); return; }
   if(!line){ line = document.createElement('div'); line.id = 'pd-inst-line'; bar.after(line); }
   const i = late[0] || soon[0];
-  line.className = 'pd-inst-line ' + (late.length ? 'late' : 'soon');
+  line.className = 'pd-inst-line ' + (late.length ? 'late' : 'soon'); line.onclick = e=>{ if(e.target.tagName !== 'BUTTON') openPayPlan(p.id); };
   line.innerHTML = late.length
-    ? `🔴 <span>قسط متأخر: <b>${escapeHtml(i.what)}</b> · ${fmtMoney(i.left)} · من ${i.late} يوم${late.length > 1 ? ` (و${late.length - 1} كمان)` : ''}</span><button type="button" onclick="remindClient('${i.id}')">💬 فكّره</button>`
-    : `⏰ <span>قسط قرّب: <b>${escapeHtml(i.what)}</b> · ${fmtMoney(i.left)} · ${i.inDays === 0 ? 'النهارده' : i.inDays === 1 ? 'بكرة' : `بعد ${i.inDays} أيام`}</span><button type="button" onclick="remindClient('${i.id}')">💬 فكّره</button>`;
+    ? `🔴 <span>دفعة متأخرة: <b>${escapeHtml(i.what)}</b> · ${fmtMoney(i.left)} · من ${i.late} يوم${late.length > 1 ? ` (و${late.length - 1} كمان)` : ''}</span><button type="button" onclick="remindClient('${i.id}')">💬 فكّره</button>`
+    : `⏰ <span>دفعة قرّبت: <b>${escapeHtml(i.what)}</b> · ${fmtMoney(i.left)} · ${i.inDays === 0 ? 'النهارده' : i.inDays === 1 ? 'بكرة' : `بعد ${i.inDays} أيام`}</span><button type="button" onclick="remindClient('${i.id}')">💬 فكّره</button>`;
 }
 { const _opd = openProjectDashboard; openProjectDashboard = function(id){ const r = _opd.apply(this, arguments); try{ pdInfoRefresh(); }catch(e){ console.error(e); } return r; }; }
 { const _rw = resumeWork; resumeWork = async function(){ const r = await _rw.apply(this, arguments); try{ pdInfoRefresh(); }catch(e){} return r; }; }
@@ -16477,75 +16477,104 @@ function pdInfoRefresh(){
   sendWa(p, 'client', `أهلاً ${p.client || ''}، تذكير بسيط من ${company} بخصوص مشروع ${p.name}: ${i.what} بقيمة ${fmtMoney(i.left)} ${i.late ? 'كانت مستحقة' : 'مستحقة'} يوم ${bdFmtDate(i.dueDate)}. شكرًا جدًا 🙏`);
 }; }
 
-/* ---------- الأقساط في آخر "تعديل بيانات المشروع" ---------- */
-let piRows = [], piVal = '';
-function piRender(){
-  const el = document.getElementById('proj-inst'); if(!el) return;
+/* ---------- 💳 الدفعات: صفحة لوحدها (من "تعديل بيانات المشروع" أو "دفعات العميل") ---------- */
+let payPid = null;
+function openPayPlan(pid){
+  payPid = pid || editingProjectId || activeProjectDashboardId;
+  const p = (state.projects || []).find(x=> x.id === payPid); if(!p){ showToast('احفظ المشروع الأول وبعدين اعمل الدفعات'); return; }
+  let ov = document.getElementById('overlay-payplan');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'overlay-payplan'; ov.className = 'overlay'; ov.style.zIndex = 170; ov.innerHTML = '<div class="modal" style="max-width:520px;"><button class="modal-close" onclick="closeModal(\'overlay-payplan\')">×</button><div id="pay-body"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal(\'overlay-payplan\')">قفل</button></div></div>'; document.body.appendChild(ov); }
+  renderPayPlan(); ov.classList.add('show');
+}
+function renderPayPlan(){
+  const p = (state.projects || []).find(x=> x.id === payPid); const el = document.getElementById('pay-body'); if(!p || !el) return;
+  const L = installmentsStatus(p), today = bdTodayStr();
+  const agreed = L.reduce((s, i)=> s + i.amount, 0), paid = L.reduce((s, i)=> s + i.paid, 0), late = L.reduce((s, i)=> s + (i.late ? i.left : 0), 0);
+  const v = projValue(p), max = Math.max(1, ...L.map(i=> i.amount));
+  const lastDue = L.length ? L[L.length - 1].dueDate : '';
+  let run = 0;
+  el.innerHTML = `<h2>💳 دفعات ${escapeHtml(p.name)}</h2>
+    <div class="pay-sum"><span>المتفق عليه<b>${fmtMoney(agreed)}</b></span><span>اتدفع<b class="ok">${fmtMoney(paid)}</b></span><span>فاضل<b>${fmtMoney(agreed - paid)}</b></span>${late ? `<span>متأخر<b class="bad">${fmtMoney(late)}</b></span>` : ''}</div>
+    ${v.total && Math.abs(v.total - agreed) >= 1 ? `<div class="pay-warn">⚠️ الدفعات ${agreed < v.total ? 'أقل من' : 'أكتر من'} قيمة المشروع (${fmtMoney(v.total)}${v.extra ? ' بالبنود الإضافية' : ''}) بـ ${fmtMoney(Math.abs(v.total - agreed))}</div>` : ''}
+    <div class="pay-gen">
+      <div class="pay-gen-t">🧮 اعمل جدول الدفعات</div>
+      <div class="pay-gen-g">
+        <label>عدد الدفعات<input id="pgN" type="number" inputmode="numeric" value="${L.length || 10}"></label>
+        <label>كل كام يوم<input id="pgE" type="number" inputmode="numeric" value="30"></label>
+        <label>قيمة الدفعة<input id="pgA" type="number" inputmode="decimal" value="${L.length ? Math.round(L[L.length - 1].amount) : (v.total ? Math.round(v.total / 10) : '')}"></label>
+        <label>أول دفعة يوم<input id="pgS" type="date" value="${L.length ? L[0].dueDate : (schedOf(p).start || today)}"></label>
+      </div>
+      <div class="pay-gen-prev" id="pgPrev"></div>
+      <button type="button" class="btn btn-primary btn-full" onclick="payGenerate()">${L.length ? 'اعمل الجدول من جديد' : 'اعمل الجدول'}</button>
+    </div>
+    <div class="pay-list">${L.map((i, k)=>{ run += i.amount;
+      const st = i.left <= 0 ? 'paid' : i.late ? 'late' : (i.inDays != null && i.inDays <= 7) ? 'soon' : '';
+      return `<div class="pay-w ${st}">
+        <div class="pay-l1"><b>${fmtDay(i.dueDate)}</b><small>${escapeHtml(i.what || 'دفعة')}</small><span class="pay-amt">${fmtMoney(i.amount)}</span></div>
+        <div class="pay-bars"><i class="p" style="width:${(i.paid / i.amount * 100 || 0).toFixed(1)}%"></i><i class="l" style="width:${(i.left / i.amount * 100 || 0).toFixed(1)}%"></i></div>
+        <div class="pay-l2"><span class="st">${i.left <= 0 ? '✓ اتدفعت' : i.late ? `متأخرة ${i.late} يوم` : i.inDays === 0 ? 'النهارده' : i.inDays != null ? `بعد ${i.inDays} يوم` : ''}${i.paid && i.left > 0 ? ` · اتدفع ${fmtMoney(i.paid)}` : ''}</span><small>المجموع ${fmtMoney(run)}</small>
+          ${i.left > 0 && (i.late || st === 'soon') ? `<button type="button" onclick="activeProjectDashboardId='${jsStr(p.id)}'; remindClient('${i.id}')">💬 فكّره</button>` : ''}<button type="button" onclick="payEdit('${i.id}')">✏️</button><button type="button" onclick="payDrop('${i.id}')">✕</button></div>
+      </div>`; }).join('') || '<div class="no-hist">لسه مفيش دفعات — اعمل الجدول فوق</div>'}</div>
+    <div class="pay-tools"><button type="button" class="btn btn-ghost btn-sm" onclick="payAddOne()">➕ دفعة لوحدها</button></div>
+    <div class="cf-legend"><span><i class="p"></i>اتدفع</span><span><i class="l"></i>فاضل</span></div>`;
+  ['pgN', 'pgE', 'pgA', 'pgS'].forEach(id=> document.getElementById(id).oninput = payPreview); payPreview();
+}
+function payVals(){ return { n: parseInt(document.getElementById('pgN').value) || 0, e: parseInt(document.getElementById('pgE').value) || 0, a: parseFloat(document.getElementById('pgA').value) || 0, s: document.getElementById('pgS').value }; }
+function payPreview(){
+  const el = document.getElementById('pgPrev'); if(!el) return; const x = payVals();
+  el.textContent = x.n && x.e && x.a && x.s ? `${x.n} دفعات × ${fmtMoney(x.a)} = ${fmtMoney(x.n * x.a)} · من ${fmtDay(x.s)} لحد ${fmtDay(bdAddDays(x.s, (x.n - 1) * x.e))}` : '';
+}
+async function payGenerate(){
+  const p = (state.projects || []).find(x=> x.id === payPid); if(!p) return; const x = payVals();
+  if(x.n < 1 || x.n > 60){ showToast('عدد الدفعات من ١ لـ ٦٠'); return; }
+  if(x.e < 1){ showToast('اكتب كل كام يوم'); return; }
+  if(!x.a){ showToast('اكتب قيمة الدفعة'); return; }
+  if(!x.s){ showToast('اختار يوم أول دفعة'); return; }
+  const have = (p.installments || []).filter(i=> !i.void && !i.co);
+  if(have.length && !(await v2Confirm(`فيه ${have.length} دفعة متسجلة — هتتلغي ويتعمل الجدول الجديد. اللي العميل دفعه مش هيضيع (بيتحسب على الجدول الجديد).`, 'أيوه، اعمله', 'لا'))) return;
+  have.forEach(i=>{ i.void = true; i.amount = 0; });
+  p.installments = p.installments || [];
+  for(let k = 0; k < x.n; k++) p.installments.push({ id: uid(), what: `الدفعة ${k + 1}`, amount: x.a, dueDate: bdAddDays(x.s, k * x.e) });
+  await saveState(); renderPayPlan(); try{ pdInfoRefresh(); }catch(e){}
+  showToast(`✅ ${x.n} دفعات`);
+}
+async function payEdit(id){
+  const p = (state.projects || []).find(x=> x.id === payPid); const i = p && (p.installments || []).find(x=> x.id === id); if(!i) return;
+  const a = await appPrompt('قيمة الدفعة', String(i.amount)); if(a == null) return;
+  const d = await appPrompt('ميعادها (سنة-شهر-يوم)', i.dueDate || ''); if(d == null) return;
+  if(parseFloat(a) > 0) i.amount = parseFloat(a); if(/^\d{4}-\d{2}-\d{2}$/.test(String(d).trim())) i.dueDate = String(d).trim();
+  await saveState(); renderPayPlan(); try{ pdInfoRefresh(); }catch(e){}
+}
+async function payDrop(id){
+  const p = (state.projects || []).find(x=> x.id === payPid); const i = p && (p.installments || []).find(x=> x.id === id); if(!i) return;
+  if(!(await v2Confirm(`تلغي "${i.what}" (${fmtMoney(i.amount)})؟`, 'ألغيها', 'لا'))) return;
+  i.void = true; i.amount = 0;
+  await saveState(); renderPayPlan(); try{ pdInfoRefresh(); }catch(e){}
+}
+async function payAddOne(){
+  const p = (state.projects || []).find(x=> x.id === payPid); if(!p) return;
+  const a = parseFloat(await appPrompt('قيمة الدفعة', '')); if(!a) return;
+  const L = installmentsStatus(p); const d = await appPrompt('ميعادها (سنة-شهر-يوم)', L.length ? bdAddDays(L[L.length - 1].dueDate, 30) : bdTodayStr()); if(!d) return;
+  p.installments = p.installments || []; p.installments.push({ id: uid(), what: `الدفعة ${L.length + 1}`, amount: a, dueDate: String(d).trim() });
+  await saveState(); renderPayPlan(); try{ pdInfoRefresh(); }catch(e){}
+}
+// "دفعات العميل" في صفحة المشروع بتفتح نفس الصفحة
+openClientPayments = function(){ openPayPlan(activeProjectDashboardId); };
+
+/* ---------- تعديل بيانات المشروع: من غير "ملاحظات"، وفي الآخر زرار الدفعات ---------- */
+function payMountEdit(){
+  const notes = document.getElementById('projNotes'); if(notes){ const f = notes.closest('.field'); if(f) f.style.display = 'none'; }
+  const det = document.getElementById('projDetails'); if(!det) return;
+  let el = document.getElementById('proj-pay');
+  if(!el){ el = document.createElement('div'); el.id = 'proj-pay'; el.className = 'proj-pay'; det.closest('.field').after(el); }
   const p = editingProjectId ? (state.projects || []).find(x=> x.id === editingProjectId) : null;
-  const st = p ? installmentsStatus(Object.assign({}, p, { installments: piRows.filter(r=> r.id && !r.fresh) })) : [];
-  const sum = piRows.reduce((s, r)=> s + (Number(r.amount) || 0), 0), val = Number(piVal) || 0, extra = p ? coSum(p) : 0;
-  el.innerHTML = `<div class="pi-h">💳 قيمة المشروع والأقساط</div>
-    <div class="field"><label>قيمة المشروع المتفق عليها</label><input type="number" inputmode="decimal" value="${escapeHtml(String(piVal))}" oninput="piVal=this.value; piSum()" placeholder="مثلاً 400000"></div>
-    <div class="pi-list">${piRows.map((r, k)=>{ const s = st.find(x=> x.id === r.id);
-      const tag = s ? (s.left <= 0 ? '<span class="pi-tag ok">✓ اتدفع</span>' : s.late ? `<span class="pi-tag late">متأخر ${s.late} يوم</span>` : s.paid ? `<span class="pi-tag">اتدفع ${fmtMoney(s.paid)}</span>` : '') : '';
-      return `<div class="pi-row">
-        <input class="pi-w" value="${escapeHtml(r.what || '')}" placeholder="البيان" oninput="piRows[${k}].what=this.value">
-        <input class="pi-a" type="number" inputmode="decimal" value="${r.amount || ''}" placeholder="المبلغ" oninput="piRows[${k}].amount=parseFloat(this.value)||0; piSum()">
-        <input class="pi-d" type="date" value="${r.dueDate || ''}" oninput="piRows[${k}].dueDate=this.value">
-        <button type="button" class="pi-x" onclick="piRows.splice(${k},1); piRender()">✕</button>${tag}</div>`; }).join('')}</div>
-    <div class="pi-tools"><button type="button" class="btn btn-ghost btn-sm" onclick="piAdd()">➕ قسط</button>${val ? `<button type="button" class="btn btn-ghost btn-sm" onclick="piSplit()">🧮 قسّم القيمة بالتساوي</button>` : ''}</div>
-    <div id="pi-sum" class="pi-sum"></div>`;
-  piSum();
+  if(!p){ el.innerHTML = '<div class="hint">💳 الدفعات بتتعمل بعد ما تحفظ المشروع (من تعديل بيانات المشروع).</div>'; return; }
+  const L = installmentsStatus(p), left = L.reduce((s, i)=> s + i.left, 0), late = L.filter(i=> i.late).length;
+  el.innerHTML = `<button type="button" class="btn pay-open" onclick="openPayPlan('${jsStr(p.id)}')"><span>💳 الدفعات</span><small>${L.length ? `${L.length} دفعة · فاضل ${fmtMoney(left)}${late ? ` · ${late} متأخرة` : ''}` : 'لسه ما اتعملتش — دوس واعملها'}</small><i>‹</i></button>`;
 }
-function piSum(){
-  const el = document.getElementById('pi-sum'); if(!el) return;
-  const p = editingProjectId ? (state.projects || []).find(x=> x.id === editingProjectId) : null;
-  const sum = piRows.reduce((s, r)=> s + (Number(r.amount) || 0), 0), val = (Number(piVal) || 0) + (p ? coSum(p) : 0);
-  el.innerHTML = !piRows.length ? '' : `مجموع الأقساط <b>${fmtMoney(sum)}</b>${val ? (Math.abs(val - sum) < 1 ? ' ✓ مساوي لقيمة المشروع' : ` · ${sum < val ? 'ناقص' : 'زيادة'} <b class="bad">${fmtMoney(Math.abs(val - sum))}</b> عن القيمة${p && coSum(p) ? ' (بالبنود الإضافية)' : ''}`) : ''}`;
-}
-function piAdd(){
-  const last = piRows[piRows.length - 1];
-  const start = document.getElementById('projStartDate').value || bdTodayStr();
-  piRows.push({ what: piRows.length ? `القسط ${piRows.length + 1}` : 'مقدم', amount: 0, dueDate: last && last.dueDate ? bdAddDays(last.dueDate, 30) : start, fresh: true });
-  piRender();
-}
-async function piSplit(){
-  const n = parseInt(await appPrompt('تقسّمها على كام قسط؟ (شهري)', '4')) || 0; if(n < 1 || n > 36) return;
-  const val = Number(piVal) || 0, each = Math.floor(val / n), start = document.getElementById('projStartDate').value || bdTodayStr();
-  piRows = Array.from({ length: n }, (_, k)=> ({ what: k === 0 ? 'مقدم' : `القسط ${k + 1}`, amount: k === n - 1 ? val - each * (n - 1) : each, dueDate: bdAddDays(start, k * 30), fresh: true }))
-    .concat(piRows.filter(r=> r.co));
-  piRender();
-}
-function piMount(p){
-  const anchor = document.getElementById('projNotes'); if(!anchor) return;
-  let el = document.getElementById('proj-inst');
-  if(!el){ el = document.createElement('div'); el.id = 'proj-inst'; el.className = 'proj-inst'; anchor.closest('.field').after(el); }
-  piRows = p ? (p.installments || []).filter(i=> !i.void).map(i=> ({ id: i.id, what: i.what, amount: Number(i.amount) || 0, dueDate: i.dueDate, co: i.co })) : [];
-  piVal = p && p.contractValue ? String(p.contractValue) : '';
-  piRender();
-}
-{ const _oe = openEditProject; openEditProject = function(){ const r = _oe.apply(this, arguments); try{ piMount((state.projects || []).find(x=> x.id === editingProjectId)); }catch(e){ console.error(e); } return r; }; }
-{ const _oa = openAddProject; if(typeof _oa === 'function') openAddProject = function(){ const r = _oa.apply(this, arguments); try{ piMount(null); }catch(e){} return r; }; }
-{ const _sp = saveProject; saveProject = async function(){
-  const editId = editingProjectId, n = (state.projects || []).length, rows = piRows.filter(r=> (Number(r.amount) || 0) > 0), val = Number(piVal) || 0;
-  const apply = p=>{
-    if(!p) return;
-    if(val) p.contractValue = val; else delete p.contractValue;
-    p.installments = p.installments || [];
-    const keep = new Set(rows.filter(r=> r.id).map(r=> r.id));
-    p.installments.forEach(i=>{ if(!i.void && !keep.has(i.id)){ i.void = true; i.amount = 0; } });   // اتشال ← ملغي (مش ممسوح)
-    rows.forEach(r=>{
-      const i = r.id && p.installments.find(x=> x.id === r.id);
-      if(i) Object.assign(i, { what: r.what || 'دفعة', amount: Number(r.amount), dueDate: r.dueDate || i.dueDate, void: false });
-      else p.installments.push({ id: uid(), what: r.what || 'دفعة', amount: Number(r.amount), dueDate: r.dueDate || bdTodayStr() });
-    });
-  };
-  // نطبّق قبل الحفظ الأصلي عشان كله يتحفظ مرة واحدة
-  if(editId) apply((state.projects || []).find(x=> x.id === editId));
-  const r = await _sp.apply(this, arguments);
-  if(!editId && (state.projects || []).length > n && (rows.length || val)){ apply(state.projects[state.projects.length - 1]); await saveState(); }
-  return r;
-}; }
+{ const _oe = openEditProject; openEditProject = function(){ const r = _oe.apply(this, arguments); try{ payMountEdit(); }catch(e){ console.error(e); } return r; }; }
+{ const _oa = openAddProject; openAddProject = function(){ const r = _oa.apply(this, arguments); try{ payMountEdit(); }catch(e){} return r; }; }
+{ const _cm = closeModal; closeModal = function(id){ const r = _cm.apply(this, arguments); if(id === 'overlay-payplan' && document.getElementById('overlay-add-project')?.classList.contains('show')) try{ payMountEdit(); }catch(e){} return r; }; }
 </script>
 <style>
 .v3-txn{ align-items:center; }
@@ -16576,17 +16605,31 @@ function piMount(p){
 .co-main{ flex:1; display:flex; flex-direction:column; } .co-main small{ color:#8C8177; font-size:11.5px; }
 .co-amt{ font-weight:800; } .co-wa{ border:0; background:#F1ECE5; border-radius:8px; padding:4px 8px; cursor:pointer; }
 .co-tot{ font-size:13px; margin-top:8px; }
-.proj-inst{ margin:16px 0 4px; padding-top:12px; border-top:1.5px dashed var(--border,#E6DED2); }
-.pi-h{ font-weight:800; font-size:15px; margin-bottom:8px; }
-.pi-list{ display:flex; flex-direction:column; gap:6px; }
-.pi-row{ display:grid; grid-template-columns:1fr 1fr auto; gap:6px; align-items:center; padding:8px; border-radius:12px; background:#FAF7F3; }
-.pi-row .pi-w{ grid-column:1 / 3; grid-row:1; } .pi-row .pi-x{ grid-column:3; grid-row:1; } .pi-row .pi-a{ grid-row:2; grid-column:1; } .pi-row .pi-d{ grid-row:2; grid-column:2 / 4; }
-.pi-row input{ min-width:0; padding:8px; border:1.5px solid var(--border,#E6DED2); border-radius:10px; font:14px Tajawal,sans-serif; }
-.pi-x{ border:0; background:none; color:#B0584F; font-size:16px; cursor:pointer; }
-.pi-tag{ grid-column:1 / -1; grid-row:3; justify-self:start; font-size:11px; background:#F1ECE5; border-radius:8px; padding:1px 8px; margin-top:-2px; }
-.pi-tag.ok{ background:#E5F2E9; color:#2F6B45; } .pi-tag.late{ background:#F8E1DE; color:#8E3B33; }
-.pi-tools{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
-.pi-sum{ font-size:13px; margin-top:8px; } .pi-sum .bad{ color:#B0584F; }
+.proj-pay{ margin:12px 0 4px; }
+.pay-open{ width:100%; display:flex; align-items:center; gap:10px; background:#fff; border:1.5px solid var(--border,#E6DED2); border-radius:14px; padding:12px 14px; text-align:start; }
+.pay-open span{ font:800 15px Tajawal,sans-serif; } .pay-open small{ flex:1; color:#8C8177; font-size:12px; } .pay-open i{ font-style:normal; font-size:20px; color:#C9BFB4; }
+.pay-sum{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+.pay-sum span{ flex:1; min-width:80px; background:#F6F1EA; border-radius:10px; padding:6px 10px; font-size:11px; color:#8C8177; display:flex; flex-direction:column; }
+.pay-sum b{ font-size:14px; color:#2E2A2C; } .pay-sum b.ok{ color:var(--green,#3F8A5A); } .pay-sum b.bad{ color:var(--rose,#B0584F); }
+.pay-warn{ background:#FFF3DF; color:#7A5418; border-radius:10px; padding:8px 10px; font-size:12.5px; margin-bottom:8px; }
+.pay-gen{ background:#FAF7F3; border:1px solid var(--border,#E6DED2); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
+.pay-gen-t{ font-weight:800; margin-bottom:8px; }
+.pay-gen-g{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pay-gen-g label{ display:flex; flex-direction:column; gap:4px; font-size:12px; color:#8C8177; }
+.pay-gen-g input{ width:100%; box-sizing:border-box; padding:9px; border:1.5px solid var(--border,#E6DED2); border-radius:10px; font:15px Tajawal,sans-serif; min-width:0; }
+.pay-gen-prev{ font-size:12.5px; color:#2E2A2C; font-weight:700; margin:8px 0; min-height:1em; }
+.pay-list{ display:flex; flex-direction:column; gap:6px; }
+.pay-w{ border:1px solid var(--border,#E6DED2); border-radius:10px; padding:7px 10px; background:#fff; display:flex; flex-direction:column; gap:5px; }
+.pay-w.late{ background:#FBEDEB; border-color:#E8C4BF; } .pay-w.soon{ background:#FFF8EC; border-color:#EBD3A8; } .pay-w.paid{ background:#F3F8F4; }
+.pay-l1{ display:flex; align-items:baseline; gap:8px; } .pay-l1 b{ font-size:13.5px; } .pay-l1 small{ color:#8C8177; font-size:11.5px; } .pay-amt{ margin-inline-start:auto; font-weight:800; font-size:14px; }
+.pay-bars{ display:flex; height:7px; border-radius:4px; overflow:hidden; background:#F1ECE5; } .pay-bars i{ display:block; height:100%; }
+.pay-bars i.p, .cf-legend i.p{ background:#5FAF7A; } .pay-bars i.l, .cf-legend i.l{ background:#D98A7F; }
+.pay-l2{ display:flex; align-items:center; gap:6px; font-size:11.5px; } .pay-l2 .st{ color:#6B5E52; } .pay-w.late .st{ color:#B0584F; font-weight:700; } .pay-w.paid .st{ color:#3F8A5A; }
+.pay-l2 small{ margin-inline-start:auto; color:#A99E93; }
+.pay-l2 button{ border:0; background:rgba(0,0,0,.05); border-radius:8px; padding:2px 8px; font:700 11.5px Tajawal,sans-serif; cursor:pointer; }
+.pay-tools{ margin-top:8px; }
+.cf-legend{ display:flex; gap:12px; font-size:11px; color:#8C8177; margin-top:8px; } .cf-legend i{ display:inline-block; width:10px; height:6px; border-radius:3px; margin-inline-end:4px; }
+.pd-inst-line{ cursor:pointer; }
 </style>
 <!-- V3MOD:mod_money.js:end -->
 </body>
