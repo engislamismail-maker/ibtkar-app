@@ -16450,6 +16450,9 @@ function pdInfoRefresh(){
   const st = typeof activeStop === 'function' ? activeStop(p) : null, n = coList(p).length;
   bar.innerHTML = `<button type="button" class="btn pd-act stop ${st ? 'on' : ''}" onclick="schedPid='${jsStr(p.id)}'; ${st ? `resumeWork('${jsStr(st.id)}')` : `openStopWork()`}">${st ? '▶️ رجّع الشغل' : '⛔ وقف أعمال'}</button>
     <button type="button" class="btn pd-act" onclick="openChanges()">➕ إضافة بند${n ? ` <small>(${n})</small>` : ''}</button>`;
+  // الحركة المالية على طول تحت الزرارين (الحسابات الأول)
+  { const list = document.getElementById('pd-txn-list'), head = list && list.previousElementSibling;
+    if(list && !list.dataset.moved){ list.dataset.moved = 1; const box = document.createElement('div'); box.id = 'pd-txn-box'; bar.after(box); if(head && head.classList.contains('sub')) box.appendChild(head); box.appendChild(list); } }
   // سطر الأقساط: بس لو فيه قسط متأخر أو قرّب
   let line = document.getElementById('pd-inst-line');
   const L = installmentsStatus(p).filter(i=> i.left > 0);
