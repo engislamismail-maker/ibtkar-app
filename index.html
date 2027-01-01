@@ -16409,7 +16409,7 @@ function v3MergeObj(l, r, rid, prefix, ctx, lu, ru, isRoot){
   const keys = new Set([...Object.keys(l), ...Object.keys(r)]);
   keys.forEach(k=>{
     if(k==='_v' || (k==='_u' && prefix==='')) return;
-    const lv = l[k], rv = r[k], p = prefix + k;
+    const lv = Object.prototype.hasOwnProperty.call(l, k) ? l[k] : undefined, rv = Object.prototype.hasOwnProperty.call(r, k) ? r[k] : undefined, p = prefix + k;
     let v;
     if(v3IsRecArr(lv) || v3IsRecArr(rv)) v = v3MergeArr(Array.isArray(lv) ? lv : [], Array.isArray(rv) ? rv : [], ctx, isRoot && V3_OPAQUE.has(k));
     else if(isRoot && k==='counters' && syncIsPlain(lv) && syncIsPlain(rv)){ v = Object.assign({}, rv); Object.keys(lv).forEach(c=>{ v[c] = Math.max(Number(lv[c])||0, Number(rv[c])||0); }); }
@@ -18408,7 +18408,7 @@ if(IS_DESK){
    أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
    ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
    ===================================================================================== */
-const APP_BUILD = 2026120801;
+const APP_BUILD = 2027010101;
 const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
 const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-latest/ibtkar.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-latest/ibtkar-setup.exe' };
 let verServerBuild = 0;
@@ -18442,6 +18442,182 @@ function verCheck(server){
   ref.transaction(cur=> (Number(cur)||0) < APP_BUILD ? APP_BUILD : undefined).catch(()=>{});
   ref.on('value', snap=> verCheck(snap.val()));
 }, 1000); })();
+</script>
+<script>
+/* =====================================================================================
+   🖼️ صور الفواتير برّه البيانات (يناير ٢٠٢٧)
+   المشكلة: الصور (data:…base64) كانت جوّه البيانات نفسها — ١٢٫٧ من ١٣٫٧ ميجا — وكل حفظ كان
+   بيرفع الـ١٣٫٧ ميجا كلهم، فالأجهزة اللي الرفع عندها بطيء بتعلّق ("السيرفر مش بيقبل يحفظ")،
+   ولو عدّينا ١٦ ميجا Firebase كان هيرفض الحفظ خالص.
+   الحل: كل صورة بتترفع مرة واحدة بس في ibtkar_images/<مفتاح> (المفتاح = بصمة الصورة نفسها)،
+   والسجل بيفضل فيه _img = المفتاح بس. e.image لسه شغالة في كل حتة في البرنامج (getter)
+   بترجّع الصورة من الكاش اللي على الجهاز (IndexedDB)، ولو مش موجودة بتتنزل مرة واحدة.
+   الأمان: الصورة ما بتتشالش من السجل غير بعد ما تترفع ونقراها تاني من السيرفر ونتأكد إنها هي هي.
+   ===================================================================================== */
+const IMG_PATH = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_images' : 'ibtkar_draft_images';
+const IMG_IDX_PATH = IMG_PATH + '_idx';
+const IMG_MIN = 1500;                       // أي data: أقصر من كده بتفضل زي ما هي
+const IMG = Object.create(null);            // المفتاح → الصورة (على الجهاز)
+const IMG_OK = new Set();                   // مفاتيح متأكدين إنها على السيرفر
+const IMG_WANT = new Set(), IMG_UP = new Set(), IMG_FAIL = Object.create(null);
+let imgCacheReady = false, imgIdxReady = false, imgRenderT = 0;
+
+// المرفقات القديمة كانت بتحاول تترفع على Firebase Storage (مش متاح على الخطة دي) وبتاخد ١٥ ثانية كل مرة — خلاص
+try{ storageUploadsBroken = true; }catch(e){}
+
+function imgFnv(s, seed){ let h = seed >>> 0; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+const IMG_KEYMEMO = new Map();
+function imgKey(data){ let k = IMG_KEYMEMO.get(data); if(k) return k; k = imgKey0(data); IMG_KEYMEMO.set(data, k); return k; }
+function imgKey0(data){ return 'i' + data.length.toString(36) + '_' + imgFnv(data, 2166136261) + imgFnv(data, 33554467); }
+function imgIsData(v){ return typeof v === 'string' && v.length >= IMG_MIN && v.startsWith('data:'); }
+
+// e.image → الصورة من الكاش لو السجل فيه _img (ولو حد كتب e.image = … بتبقى قيمة عادية في السجل)
+Object.defineProperty(Object.prototype, 'image', {
+  configurable: true, enumerable: false,
+  get(){
+    const k = this && this._img; if(!k || typeof k !== 'string') return undefined;
+    const v = IMG[k]; if(v === undefined) imgWantKey(k);
+    return v;
+  },
+  set(v){ Object.defineProperty(this, 'image', { value: v, writable: true, enumerable: true, configurable: true }); }
+});
+
+/* ---------- الكاش على الجهاز (IndexedDB لوحده، منفصل عن بتاع البيانات) ---------- */
+function imgDb(){ return new Promise((res, rej)=>{ try{ const r = indexedDB.open('ibtkar-img', 1); r.onupgradeneeded = ()=> r.result.createObjectStore('img'); r.onsuccess = ()=> res(r.result); r.onerror = ()=> rej(r.error); }catch(e){ rej(e); } }); }
+let imgDbP = null; function imgDbGet(){ return imgDbP || (imgDbP = imgDb()); }
+async function imgDbPut(k, v){ try{ const db = await imgDbGet(); await new Promise((res, rej)=>{ const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').put(v, k); tx.oncomplete = res; tx.onerror = ()=> rej(tx.error); }); }catch(e){} }
+async function imgDbLoadAll(){
+  try{
+    const db = await imgDbGet();
+    await new Promise(res=>{ const tx = db.transaction('img', 'readonly'); const q = tx.objectStore('img').openCursor();
+      q.onsuccess = ()=>{ const c = q.result; if(c){ if(typeof c.value === 'string') IMG[c.key] = c.value; c.continue(); } else res(); }; q.onerror = ()=> res(); });
+  }catch(e){}
+  imgCacheReady = true; imgRender(); imgPrefetch();
+}
+function imgRemember(k, v){ if(IMG[k] === v) return; IMG[k] = v; imgDbPut(k, v); }
+function imgRender(){ clearTimeout(imgRenderT); imgRenderT = setTimeout(()=>{ try{ renderEverything(); }catch(e){} }, 400); }
+
+/* ---------- تنزيل الصور اللي مش عندنا (مرة واحدة لكل صورة على كل جهاز) ---------- */
+function imgWantKey(k){ if(IMG[k] !== undefined || IMG_WANT.has(k)) return; if(IMG_FAIL[k] && Date.now() - IMG_FAIL[k] < 60000) return; IMG_WANT.add(k); imgPump(); }
+let imgPumping = 0;
+function imgPump(){
+  if(!imgCacheReady || typeof fbDB === 'undefined' || !fbDB) return;
+  while(imgPumping < 3 && IMG_WANT.size){
+    const k = IMG_WANT.values().next().value; IMG_WANT.delete(k); imgPumping++;
+    fbDB.ref(IMG_PATH + '/' + k).once('value').then(s=>{
+      const v = s && s.val(); if(typeof v === 'string' && v.startsWith('data:')){ imgRemember(k, v); imgRender(); } else IMG_FAIL[k] = Date.now();
+    }, ()=>{ IMG_FAIL[k] = Date.now(); }).then(()=>{ imgPumping--; imgPump(); });
+  }
+}
+function imgRefs(st){ const out = new Set(); const walk = n=>{ if(Array.isArray(n)){ n.forEach(walk); return; } if(n && typeof n === 'object'){ if(typeof n._img === 'string') out.add(n._img); Object.keys(n).forEach(k=>{ const v = n[k]; if(v && typeof v === 'object') walk(v); }); } }; walk(st); return out; }
+function imgPrefetch(){ try{ imgRefs(state).forEach(k=>{ if(IMG[k] === undefined) imgWantKey(k); }); }catch(e){} }
+// كل الصور اللي البيانات محتاجاها (قبل النسخة الاحتياطية مثلاً)
+async function imgEnsureAll(ms){
+  imgPrefetch(); const until = Date.now() + (ms || 60000);
+  while(Date.now() < until){ const miss = [...imgRefs(state)].filter(k=> IMG[k] === undefined && !(IMG_FAIL[k] && Date.now() - IMG_FAIL[k] < 60000)); if(!miss.length) return true; await new Promise(r=> setTimeout(r, 300)); }
+  return false;
+}
+// نسخة من البيانات فيها الصور نفسها (للنسخ الاحتياطية اللي بتتحفظ كملف)
+function imgInline(st){
+  const copy = JSON.parse(JSON.stringify(st));
+  const walk = n=>{ if(Array.isArray(n)){ n.forEach(walk); return; } if(n && typeof n === 'object'){ if(typeof n._img === 'string' && !Object.prototype.hasOwnProperty.call(n, 'image') && IMG[n._img] !== undefined){ n.image = IMG[n._img]; } Object.keys(n).forEach(k=>{ const v = n[k]; if(v && typeof v === 'object') walk(v); }); } };
+  walk(copy); return copy;
+}
+
+/* ---------- الرفع: كل صورة جديدة مرة واحدة، ونتأكد إنها وصلت سليمة ---------- */
+function imgListenIdx(){
+  try{
+    const r = fbDB.ref(IMG_IDX_PATH);
+    r.on('child_added', s=>{ if(s && s.key){ IMG_OK.add(s.key); imgKick(); } });
+    r.once('value').then(()=>{ imgIdxReady = true; imgKick(); }, ()=>{});
+  }catch(e){}
+}
+let imgUploading = false, imgKickT = 0, imgDidStrip = false;
+function imgKick(){ clearTimeout(imgKickT); imgKickT = setTimeout(()=>{ if(!imgIdxReady) return; const sc = imgScan(false); if(sc.ready && (!sc.pending || sc.ready >= 25 || !imgUploading)) { imgDidStrip = true; saveState(); } imgUploadNext(); }, 1500); }
+async function imgUploadNext(){
+  if(imgUploading || !imgIdxReady) return;
+  const k = [...IMG_UP].find(x=> !IMG_OK.has(x) && !(IMG_FAIL['up:' + x] && Date.now() - IMG_FAIL['up:' + x] < 120000)); if(!k){ return; }
+  imgUploading = true;
+  try{
+    const data = IMG[k]; if(typeof data !== 'string') throw new Error('no data');
+    const ref = fbDB.ref(IMG_PATH + '/' + k);
+    await ref.set(data);
+    const back = await ref.once('value');
+    if(!back || back.val() !== data) throw new Error('verify failed');
+    await fbDB.ref(IMG_IDX_PATH + '/' + k).set({ n: data.length, at: Date.now(), by: (typeof getDeviceUser === 'function' && getDeviceUser()) || '' });
+    IMG_OK.add(k); IMG_UP.delete(k);
+    imgKick();
+  }catch(e){ IMG_FAIL['up:' + k] = Date.now(); console.warn('img upload', k, e); }
+  imgUploading = false;
+  setTimeout(imgUploadNext, 50);
+}
+// بنلف على البيانات: أي صورة جوّه سجل → تتحفظ على الجهاز، ولو هي على السيرفر تتشال من السجل
+// strip=true: بيشيل فعلاً. strip=false: بيعدّ بس فيه كام واحدة جاهزة تتشال
+function imgScan(strip){
+  let ready = 0, pending = 0;
+  const walk = (n, top)=>{
+    if(Array.isArray(n)){ n.forEach(x=> walk(x, false)); return; }
+    if(!n || typeof n !== 'object') return;
+    if(Object.prototype.hasOwnProperty.call(n, 'image')){
+      const v = n.image;
+      if(imgIsData(v)){
+        const k = imgKey(v); imgRemember(k, v);
+        if(IMG_OK.has(k)){ ready++; if(strip){ delete n.image; n._img = k; } }
+        else { pending++; IMG_UP.add(k); }
+      } else if((v === null || v === undefined || v === '') && n._img){
+        // الصورة اتشالت من السجل
+        if(strip){ delete n.image; delete n._img; } else ready++;
+      }
+    }
+    Object.keys(n).forEach(k=>{ if(top && (k === 'trash' || k === '_v')) return; const v = n[k]; if(v && typeof v === 'object') walk(v, false); });
+  };
+  try{ walk(state, true); }catch(e){ console.error('img scan', e); }
+  if(pending) setTimeout(imgUploadNext, 50);
+  return { ready, pending };
+}
+
+{ const _ss = saveState; saveState = async function(){
+  try{ if(imgIdxReady) imgScan(true); }catch(e){ console.error('img strip', e); }
+  return _ss.apply(this, arguments);
+}; }
+{ const _rh = syncHandleRemote; syncHandleRemote = function(remote){ const r = _rh.apply(this, arguments); try{ imgPrefetch(); if(imgIdxReady) imgKick(); }catch(e){} return r; }; }
+
+/* ---------- النسخ الاحتياطية اللي بتتحفظ كملف: فيها الصور نفسها ---------- */
+downloadBackup = async function(){
+  try{
+    showToast('⏳ بجهّز النسخة الاحتياطية بالصور…');
+    await imgEnsureAll(45000);
+    const blob = new Blob([JSON.stringify(imgInline(state), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `ibtkar-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=> URL.revokeObjectURL(url), 4000);
+    showToast('اتحملت النسخة الاحتياطية');
+  }catch(e){ showToast('حصلت مشكلة في تجهيز النسخة الاحتياطية'); }
+};
+if(typeof deskDailyBackup === 'function'){
+  deskDailyBackup = async function(){
+    if(!(window.IbtkarDesktop && window.IbtkarDesktop.saveDailyBackup)) return;
+    const day = bdTodayStr();
+    try{
+      await imgEnsureAll(90000);
+      const json = JSON.stringify({ app: 'IBTKAR', kind: 'daily-desktop-backup', day, at: new Date().toISOString(), by: getDeviceUser() || '', state: imgInline(state) });
+      const r = await window.IbtkarDesktop.saveDailyBackup(json, day);
+      window.__deskBackup = r;
+      if(r && r.ok && !r.already) showToast('💾 اتعملت نسخة النهارده في فولدر "IBTKAR Backups" على سطح المكتب');
+      if(r && !r.ok) showToast('⚠️ مقدرتش أعمل نسخة على سطح المكتب: ' + (r.error || ''));
+      if(currentView === 'dash') renderDash();
+    }catch(e){ console.error('desk backup', e); }
+  };
+}
+
+/* ---------- البداية ---------- */
+imgDbLoadAll();
+(function imgBoot(){ let n = 0; const t = setInterval(()=>{
+  if(++n > 600){ clearInterval(t); return; }
+  if(typeof fbReady === 'undefined' || !fbReady || typeof fbDB === 'undefined' || !fbDB) return;
+  clearInterval(t); imgListenIdx(); imgPump(); imgPrefetch();
+}, 500); })();
 </script>
 </body>
 </html>
