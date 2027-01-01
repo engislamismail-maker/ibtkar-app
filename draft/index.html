@@ -1657,10 +1657,14 @@ async function deleteReferenceSupplier(id){
     <div class="sub" style="margin-top:18px;">٢. تفاصيل الصرف</div>
     <div class="field">
       <label id="exp-project-label">صرفت في أي مشروع <span class="req-star">*</span></label>
-      <input type="text" id="expProject" list="location-list" placeholder="مثلاً: مشروع القاهرة الجديدة" oninput="updateExpenseStatementHint()">
+      <input type="text" id="expProject" list="active-project-list" placeholder="مثلاً: مشروع القاهرة الجديدة" oninput="updateExpenseStatementHint()">
+    </div>
+    <div class="field" id="exp-cat-field">
+      <label>البند <span class="req-star">*</span></label>
+      <select id="expStatementCategory" onchange="this.classList.remove('v3-need')"></select>
     </div>
     <div class="field">
-      <label>صرفت إيه (البند)</label>
+      <label>صرفت إيه (التفاصيل)</label>
       <input type="text" id="expDesc" placeholder="مثلاً: دفعة عامل نجارة، فاتورة دهانات" oninput="document.getElementById('exp-desc-autofill-hint').style.display='none';">
       <div class="hint" id="exp-desc-autofill-hint" style="display:none;color:var(--gold);margin-top:4px;">✏️ اتكتبت تلقائي حسب اختيارك فوق — تقدر تعدلها زي ما تحب</div>
     </div>
@@ -1693,9 +1697,7 @@ async function deleteReferenceSupplier(id){
     <div class="sub" style="margin-top:18px;">٣. كشف حساب العميل</div>
     <div class="field" id="exp-statement-wrap" style="border:1.5px dashed var(--border);border-radius:10px;padding:12px;">
       <div class="hint" style="margin-bottom:8px;">هتتحط تلقائي كبند في كشف حساب العميل لو اسم المشروع فوق مطابق لمشروع موجود:</div>
-      <label>البند</label>
-      <select id="expStatementCategory"></select>
-      <label style="margin-top:10px;">النوع</label>
+      <label>النوع</label>
       <select id="expStatementType"></select>
       <div class="hint" id="exp-statement-hint"></div>
     </div>
@@ -1737,7 +1739,7 @@ async function deleteReferenceSupplier(id){
     </div>
     <div class="field">
       <label>لأي مشروع <span class="req-star">*</span></label>
-      <input type="text" id="incProject" list="location-list" placeholder="مثلاً: مشروع القاهرة الجديدة" oninput="updateIncomeStatementHint()">
+      <input type="text" id="incProject" list="active-project-list" placeholder="مثلاً: مشروع القاهرة الجديدة" oninput="updateIncomeStatementHint()">
     </div>
     <div class="field">
       <label>ملاحظات (اختياري)</label>
@@ -1798,7 +1800,8 @@ async function deleteReferenceSupplier(id){
       <input type="text" id="editTxnProject" list="location-list">
     </div>
     <div class="field">
-      <label id="edit-txn-desc-label">البند / ملاحظات</label>
+      <div id="edit-txn-cat-wrap"><label>البند <span class="req-star">*</span></label><select id="editTxnCategory"></select></div>
+      <label id="edit-txn-desc-label" style="margin-top:10px;">البند / ملاحظات</label>
       <input type="text" id="editTxnDesc">
     </div>
     <div class="field">
@@ -2752,7 +2755,7 @@ async function deleteReferenceSupplier(id){
   </div>
 </div>
 
-<datalist id="location-list"></datalist>
+<datalist id="location-list"></datalist><datalist id="active-project-list"></datalist>
 <div class="toast" id="toast"></div>
 <div id="undo-toast">
   <span id="undo-toast-msg"></span>
@@ -4519,7 +4522,8 @@ function openAddExpense(){
   document.querySelectorAll('#expPayTypeToggle .method-opt').forEach(el=>{
     el.classList.toggle('selected', el.dataset.type==='normal');
   });
-  document.getElementById('expStatementCategory').innerHTML = getStatementCategories().map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  document.getElementById('expStatementCategory').innerHTML = '<option value="">— اختار البند —</option>' + getStatementCategories().map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  document.getElementById('expStatementCategory').classList.remove('v3-need');
   fillStatementTypeSelect('expStatementType');
   updateExpenseStatementHint();
   document.getElementById('expense-now-label').textContent = 'هيتسجل بتاريخ ووقت دلوقتي: ' + fmtDateTime(new Date().toISOString());
@@ -4785,6 +4789,7 @@ async function addExpense(){
   if(!project){ showToast('اختار المشروع'); return; }
   if(!selectedMethod.expense){ showToast('اختار طريقة الدفع — كاش، فيزا، تحويل، أو InstaPay'); return; }
   if(!selectedActor.expense){ showToast('اختار مين اللي بيسجل — بسنت ولا إسلام'); return; }
+  if(!document.getElementById('expStatementCategory').value){ showToast('اختار البند — سباكة، كهربا، نجارة…'); const sc = document.getElementById('expStatementCategory'); sc.classList.add('v3-need'); sc.focus(); sc.scrollIntoView({ block:'center' }); return; }
 
   let logForPay = null;
   if(isWorkerPay && !isWorkerContractMode && !isWorkerAdvance){
@@ -4836,6 +4841,7 @@ async function addExpense(){
   if(isRefSupplierPay){ record.referenceSupplierId = refSupplierId; }
   const qty = parseFloat(document.getElementById('expQty').value);
   if(qty > 0){ record.qty = qty; record.unit = document.getElementById('expUnit').value; record.rateItem = statementCategory || description; }
+  record.category = statementCategory;
   state.expenses.push(record);
 
   if(isWorkerPay && logForPay){
@@ -5106,7 +5112,9 @@ function openEditTxnModal(){
   document.getElementById('editTxnAmount').value = e.amount;
   document.getElementById('editTxnProject').value = e.project || '';
   document.getElementById('editTxnDesc').value = e.description || '';
-  document.getElementById('edit-txn-desc-label').textContent = isIncome ? 'ملاحظات' : 'البند';
+  document.getElementById('edit-txn-desc-label').textContent = isIncome ? 'ملاحظات' : 'التفاصيل';
+  document.getElementById('edit-txn-cat-wrap').style.display = isIncome ? 'none' : '';
+  if(!isIncome){ const cur = expCategory(e), cats = getStatementCategories(); document.getElementById('editTxnCategory').innerHTML = '<option value="">— اختار البند —</option>' + [...cats, ...(cur && !cats.includes(cur) ? [cur] : [])].map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join(''); document.getElementById('editTxnCategory').value = cur; }
   document.getElementById('editTxnMethod').value = e.method || '';
   document.getElementById('edit-txn-method-label').textContent = isIncome ? 'طريقة الدخول' : 'طريقة الدفع';
   document.getElementById('editTxnDate').value = isoToLocalInput(e.date);
@@ -5123,6 +5131,8 @@ async function saveEditTxn(){
   const project = document.getElementById('editTxnProject').value.trim();
   if(!amount || amount<=0){ showToast('اكتب مبلغ صحيح'); return; }
   if(!project){ showToast('اكتب اسم المشروع'); return; }
+  if(!isIncome && !document.getElementById('editTxnCategory').value){ showToast('اختار البند'); return; }
+  if(!isIncome) e.category = document.getElementById('editTxnCategory').value;
   e.amount = amount;
   e.project = project;
   e.description = document.getElementById('editTxnDesc').value.trim();
@@ -14769,7 +14779,7 @@ function roPenOther(){
   if(!roOthers().some(o=> o.dev === roPen.dev)) return null;
   return roPen;
 }
-function roReason(){ if(roManual) return 'manual'; if(roPenOther()) return 'pen'; return ''; }
+function roReason(){ if(typeof roServer !== 'undefined' && roServer) return 'server'; if(roManual) return 'manual'; if(roPenOther()) return 'pen'; return ''; }
 function isReadOnly(){ return !!roReason(); }
 
 /* ---------- الشريط فوق + اللمبة ---------- */
@@ -14784,7 +14794,9 @@ function roRender(){
   let bar = document.getElementById('ro-bar');
   if(!r){ if(bar) bar.remove(); return; }
   if(!bar){ bar = document.createElement('div'); bar.id = 'ro-bar'; document.body.appendChild(bar); }
-  bar.innerHTML = r === 'manual'
+  bar.innerHTML = r === 'server'
+    ? `<span>${roServerMsg} — <b>قراءة بس</b> لحد ما يرجع</span><button type="button" onclick="try{ fbDB.goOnline(); }catch(e){} v3OffSince = Date.now(); v3OfflineCheck();">🔄 حاول تاني</button>`
+    : r === 'manual'
     ? `<span>👁️ <b>وضع القراءة بس</b> — تقدر تشوف كل حاجة، ومفيش أي تعديل بيتحفظ</span><button type="button" onclick="roSetManual(false)">اقفله</button>`
     : `<span>✍️ <b>${escapeHtml(roPen.user || 'جهاز تاني')}</b> بيسجّل دلوقتي — إنت على القراءة بس لحد ما يخلص</span><button type="button" onclick="roTakePen()">خد القلم</button>`;
 }
@@ -14816,6 +14828,7 @@ async function roClaimPen(force){
 { const _ss = saveState; saveState = async function(){
   if(isReadOnly()){
     try{ const raw = localStorage.getItem('ibtkar-inventory-v1'); if(raw){ state = JSON.parse(raw); renderEverything(); } }catch(e){}
+    if(roReason() === 'server'){ showToast(roServerMsg + ' — التعديل ده ما اتحفظش'); roRender(); return; }
     showToast(roReason() === 'pen' ? `✍️ القلم مع ${(roPen && roPen.user) || 'جهاز تاني'} — التعديل ده ما اتحفظش` : '👁️ وضع القراءة بس — التعديل ده ما اتحفظش');
     roRender(); return;
   }
@@ -14830,18 +14843,24 @@ document.addEventListener('click', e=>{
   const code = el.getAttribute('onclick') || '';
   if(!RO_EDIT_RE.test(code)) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  showToast(roReason() === 'pen' ? `✍️ القلم مع ${(roPen && roPen.user) || 'جهاز تاني'} — دوس "خد القلم" لو محتاج تسجّل` : '👁️ وضع القراءة بس — اقفله من الشريط اللي فوق علشان تسجّل');
+  showToast(roReason() === 'server' ? roServerMsg + ' — استنى لما يرجع' : roReason() === 'pen' ? `✍️ القلم مع ${(roPen && roPen.user) || 'جهاز تاني'} — دوس "خد القلم" لو محتاج تسجّل` : '👁️ وضع القراءة بس — اقفله من الشريط اللي فوق علشان تسجّل');
 }, true);
 
-/* ---------- رسالة السيرفر: زرار "افتح للقراءة بس" ---------- */
+/* ---------- السيرفر أو النت واقع: بدل الشاشة الحمرا اللي بتقفل كل حاجة ← قراءة بس + شريط فوق ---------- */
+let roServer = '', roServerMsg = '';
 { const _oc = v3OfflineCheck; v3OfflineCheck = function(){
   _oc();
-  const box = document.querySelector('#v3-offline .v3-off-box');
-  if(box && !box.querySelector('[data-ro]')){
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.dataset.ro = '1'; b.style.marginTop = '8px';
-    b.textContent = '👁️ افتح للقراءة بس'; b.onclick = ()=>{ v3OfflineDisabled = true; const o = document.getElementById('v3-offline'); if(o) o.remove(); roSetManual(true); };
-    box.appendChild(b);
-  }
+  const el = document.getElementById('v3-offline');
+  const was = roServer;
+  if(el){
+    const t = (el.querySelector('#v3-off-t') || {}).textContent || '';
+    roServer = /السيرفر/.test(t) ? 'refused' : /بيتصل/.test(t) ? 'connecting' : 'offline';
+    roServerMsg = roServer === 'refused'
+      ? '🚨 السيرفر مش بيقبل يحفظ دلوقتي' + (v3HasDirty() ? ' — آخر حاجة اتسجلت محفوظة على الجهاز ومستنية' : '')
+      : roServer === 'connecting' ? '⏳ بيتصل بالسيرفر…' : '📡 مفيش اتصال بالنت';
+    el.remove();
+  } else { roServer = ''; roServerMsg = ''; }
+  if(was !== roServer){ roRender(); if(was && !roServer) showToast('✅ رجع الاتصال — تقدر تسجّل تاني'); }
 }; }
 
 /* ---------- الاتصال ---------- */
@@ -14871,5 +14890,193 @@ setTimeout(roRender, 800);
 body.ro .wrap{padding-top:64px;}
 </style>
 <!-- V3MOD:mod_ro.js:end -->
+<!-- V3MOD:mod_acc.js:start -->
+<script>
+/* =====================================================================================
+   V3 💰 الحسابات
+   - البند: كل مصروف جديد لازم يبقى له بند (e.category). المصروفات القديمة بنجيب بندها من كشف حساب
+     العميل (نفس المبلغ ونفس اليوم) لو موجود.
+   - حسابات المشروع: فلتر بالبند فوق + تفاصيل أوضح لكل حركة (البند، لمين، طريقة الدفع، مين سجّل).
+   - زرار "＋ فلوس" جوّه المشروع: داخلة ولا خارجة ← الفورم يفتح والمشروع متحدد.
+   - المشاريع في الصرف والقبض: الخضرا (شغالين) بس، ولينك "مشروع تاني" للباقي.
+   ===================================================================================== */
+const V3_NO_CAT = 'من غير بند';
+let v3CatCache = null;
+function v3CatIndex(){
+  if(v3CatCache) return v3CatCache;
+  const idx = new Map();
+  (state.projects||[]).forEach(p=> ((p.clientStatement && p.clientStatement.lineItems) || []).forEach(li=>{
+    if(!li || !li.category) return;
+    const k = Math.round(Number(li.cost)||0) + '|' + String(li.date||'').slice(0,10);
+    if(!idx.has(k)) idx.set(k, li.category);
+  }));
+  v3CatCache = idx; setTimeout(()=>{ v3CatCache = null; }, 3000);
+  return idx;
+}
+function expCategory(e){
+  if(!e) return '';
+  if(e.category) return e.category;
+  const d = e.date ? isoLocalDate(e.date) : '';
+  return v3CatIndex().get(Math.round(Number(e.amount)||0) + '|' + d) || v3CatIndex().get(Math.round(Number(e.amount)||0) + '|' + String(e.date||'').slice(0,10)) || '';
+}
+function v3TxnWho(t){
+  if(t.workerId){ const w = (state.workers||[]).find(x=> x.id===t.workerId); if(w) return '👷 ' + w.name; }
+  if(t.supplierId){ const s = (state.suppliers||[]).find(x=> x.id===t.supplierId); if(s) return '🔧 ' + s.name; }
+  if(t.referenceSupplierId){ const s = (state.referenceSuppliers||[]).find(x=> x.id===t.referenceSupplierId); if(s) return '📇 ' + s.name; }
+  return '';
+}
+
+/* ---------- حسابات المشروع: فلتر بالبند + تفاصيل ---------- */
+let pdCatFilter = 'all', pdCatFor = '';
+function pdRenderTxns(){
+  const p = (state.projects||[]).find(x=> x.id===activeProjectDashboardId); if(!p) return;
+  const el = document.getElementById('pd-txn-list'); if(!el) return;
+  if(pdCatFor !== p.id){ pdCatFilter = 'all'; pdCatFor = p.id; }
+  const txns = computeProjectDetails(p.location).transactions;
+  const hasOp = typeof opOf === 'function' && opOf(p);
+  const counts = t=> !hasOp || opCounts(p, t.date);
+  const catOf = t=> t._kind==='income' ? '__in' : (expCategory(t) || V3_NO_CAT);
+  const groups = new Map();
+  txns.forEach(t=>{ if(!counts(t)) return; const c = catOf(t); const g = groups.get(c) || { n:0, sum:0 }; g.n++; g.sum += Number(t.amount)||0; groups.set(c, g); });
+  const cats = [...groups.entries()].filter(([c])=> c!=='__in' && c!==V3_NO_CAT).sort((a,b)=> b[1].sum - a[1].sum);
+  const chip = (key, label, g)=> `<button type="button" class="v3-cat ${pdCatFilter===key?'on':''}" onclick="pdCatFilter='${jsStr(key)}'; pdRenderTxns()">${label}${g ? ` <small>${fmtMoney(g.sum)}</small>` : ''}</button>`;
+  const spentAll = [...groups.entries()].filter(([c])=> c!=='__in').reduce((s,[,g])=> s + g.sum, 0);
+  let bar = chip('all', 'الكل', null)
+    + (groups.get('__in') ? chip('__in', '💵 قبض', groups.get('__in')) : '')
+    + cats.map(([c, g])=> chip(c, escapeHtml(c), g)).join('')
+    + (groups.get(V3_NO_CAT) ? chip(V3_NO_CAT, '❔ ' + V3_NO_CAT, groups.get(V3_NO_CAT)) : '');
+  const list = txns.filter(t=> pdCatFilter==='all' || catOf(t)===pdCatFilter);
+  const shown = list.filter(counts).reduce((s,t)=> s + (t._kind==='income' ? 1 : -1) * (Number(t.amount)||0), 0);
+  const pctOf = pdCatFilter!=='all' && pdCatFilter!=='__in' && spentAll ? Math.round(100 * Math.abs(shown) / spentAll) : null;
+  el.innerHTML = `<div class="v3-cats">${bar}</div>
+    ${pdCatFilter!=='all' ? `<div class="v3-cat-sum">${pdCatFilter==='__in' ? 'اللي قبضناه' : 'اللي اتصرف على ' + escapeHtml(pdCatFilter)}: <b>${fmtMoney(Math.abs(shown))}</b> · ${list.length} حركة${pctOf!=null ? ` · ${pctOf}% من المصروف` : ''}</div>` : ''}
+    ${list.length ? list.map(t=>{
+      const isIn = t._kind==='income', cat = isIn ? '' : expCategory(t), who = v3TxnWho(t);
+      const bits = [fmtDateTime(t.date), who && escapeHtml(who), t.method && escapeHtml(t.method), t.by && ('✍️ ' + escapeHtml(t.by)), t.qty ? `${t.qty} ${escapeHtml(t.unit||'')}` : ''].filter(Boolean);
+      return `<div class="pd-row pd-txn-tap ${counts(t) ? '' : 'op-old'}" role="button" tabindex="0" onclick="pdTxnReceipt('${t.id}','${t._kind}')" title="دوس عشان تطلع الإيصال">
+        <div class="pd-row-main">
+          <div class="pd-row-title">${isIn ? '' : `<span class="v3-tag ${cat ? '' : 'none'}">${escapeHtml(cat || V3_NO_CAT)}</span>`}${escapeHtml(t.description || (isIn ? (t.method||'قبض') : (who || 'مصروف')))} <span class="pd-txn-rc">🧾</span></div>
+          <div class="pd-row-sub">${bits.join(' · ')}</div>
+        </div>
+        <div class="pd-row-val ${isIn ? 'income' : 'expense'}">${isIn ? '+' : '-'}${fmtMoney(t.amount)}</div>
+      </div>`;
+    }).join('') : '<div class="no-hist">مفيش حركة هنا</div>'}`;
+}
+
+/* ---------- ＋ فلوس جوّه المشروع ---------- */
+function pdAddMoney(){
+  let el = document.getElementById('v3-money-pick');
+  if(!el){
+    el = document.createElement('div'); el.id = 'v3-money-pick'; el.className = 'overlay';
+    el.innerHTML = `<div class="modal" style="max-width:380px;"><button class="modal-close" onclick="closeModal('v3-money-pick')">×</button>
+      <h2 style="margin-top:0;">فلوس للمشروع ده</h2><div class="sub" id="v3-money-proj"></div>
+      <div class="v3-money-btns"><button type="button" class="btn v3-in" onclick="pdAddMoneyGo('in')">⬇️ داخلة<small>قبض من العميل</small></button>
+      <button type="button" class="btn v3-out" onclick="pdAddMoneyGo('out')">⬆️ خارجة<small>مصروف على المشروع</small></button></div></div>`;
+    document.body.appendChild(el);
+  }
+  const p = (state.projects||[]).find(x=> x.id===activeProjectDashboardId);
+  document.getElementById('v3-money-proj').textContent = p ? p.name : '';
+  el.classList.add('show');
+}
+let pdMoneyFrom = '';
+function pdAddMoneyGo(kind){
+  const p = (state.projects||[]).find(x=> x.id===activeProjectDashboardId); if(!p) return;
+  closeModal('v3-money-pick');
+  pdMoneyFrom = p.id;
+  if(kind==='in'){
+    openAddIncome();
+    const i = document.getElementById('incProject'); i.value = p.name; try{ updateIncomeStatementHint(); }catch(e){}
+    document.getElementById('overlay-add-income').classList.add('v3-top');
+  } else {
+    openAddExpense();
+    const i = document.getElementById('expProject'); i.value = p.name; try{ updateExpenseStatementHint(); }catch(e){}
+    document.getElementById('overlay-add-expense').classList.add('v3-top');
+  }
+  v3RenderProjChips();
+}
+{ const _cm = closeModal; closeModal = function(id){
+  _cm(id);
+  if(id==='overlay-add-expense' || id==='overlay-add-income'){
+    const o = document.getElementById(id); if(o) o.classList.remove('v3-top');
+    if(pdMoneyFrom){ const pid = pdMoneyFrom; pdMoneyFrom = '';
+      setTimeout(()=>{ if(document.getElementById('overlay-project-dashboard').classList.contains('show') && activeProjectDashboardId===pid){ pdCatFilter = 'all'; openProjectDashboard(pid); } }, 50); }
+  }
+}; }
+
+/* ---------- المشاريع الخضرا بس في الصرف والقبض ---------- */
+let v3AllProjects = false;
+function v3ActiveProjects(){
+  const hidden = new Set((state.hiddenLocations||[]).map(x=> (x||'').trim()));
+  return (state.projects||[]).filter(p=> !p.archived && getWorkStatus(p)==='active' && !hidden.has((p.name||'').trim()))
+    .sort((a,b)=> favRank(a) - favRank(b) || (a.name||'').localeCompare(b.name||'', 'ar'));
+}
+function v3RenderProjChips(){
+  const dl = document.getElementById('active-project-list');
+  if(dl) dl.innerHTML = (v3AllProjects ? getVisibleLocations() : v3ActiveProjects().map(p=> p.name)).map(n=> `<option value="${escapeHtml(n)}">`).join('');
+  [['expProject', 'exp-proj-chips', 'updateExpenseStatementHint'], ['incProject', 'inc-proj-chips', 'updateIncomeStatementHint']].forEach(([inId, chipsId, hint])=>{
+    const input = document.getElementById(inId); if(!input) return;
+    let box = document.getElementById(chipsId);
+    if(!box){ box = document.createElement('div'); box.id = chipsId; box.className = 'v3-pchips'; input.after(box); }
+    if(input.readOnly){ box.innerHTML = ''; return; }
+    const cur = (input.value||'').trim();
+    const act = v3ActiveProjects();
+    box.innerHTML = act.map(p=> `<button type="button" class="v3-pchip ${cur===p.name?'on':''}" onclick="v3PickProj('${inId}','${jsStr(p.name)}','${hint}')"><i></i>${escapeHtml(p.name)}</button>`).join('')
+      + `<button type="button" class="v3-pchip other" onclick="v3AllProjects=!v3AllProjects; v3RenderProjChips(); document.getElementById('${inId}').focus();">${v3AllProjects ? '🟢 الشغالين بس' : 'مشروع تاني…'}</button>`;
+  });
+}
+function v3PickProj(inId, name, hint){
+  const input = document.getElementById(inId); if(!input || input.readOnly) return;
+  input.value = name; try{ window[hint] && window[hint](); }catch(e){}
+  try{ input.dispatchEvent(new Event('input', { bubbles:true })); }catch(e){}
+  v3RenderProjChips();
+}
+{ const _oe = openAddExpense; openAddExpense = function(){ v3AllProjects = false; const r = _oe.apply(this, arguments); v3RenderProjChips(); return r; }; }
+{ const _oi = openAddIncome; openAddIncome = function(){ v3AllProjects = false; const r = _oi.apply(this, arguments); v3RenderProjChips(); return r; }; }
+{ const _sp = setExpensePayType; setExpensePayType = function(){ const r = _sp.apply(this, arguments); v3RenderProjChips(); return r; }; }
+document.addEventListener('input', e=>{ if(e.target && (e.target.id==='expProject' || e.target.id==='incProject')){ const box = document.getElementById(e.target.id==='expProject' ? 'exp-proj-chips' : 'inc-proj-chips'); if(box) box.querySelectorAll('.v3-pchip').forEach(b=> b.classList.toggle('on', b.textContent===e.target.value.trim())); } });
+
+/* ---------- ربط بصفحة المشروع ---------- */
+{ const _opd = openProjectDashboard; openProjectDashboard = function(id){
+  const r = _opd.apply(this, arguments);
+  try{
+    const list = document.getElementById('pd-txn-list');
+    if(list && !document.getElementById('pd-money-add')){
+      const head = list.previousElementSibling;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'pd-money-add'; btn.className = 'btn btn-primary v3-money-add'; btn.textContent = '＋ فلوس';
+      btn.onclick = pdAddMoney;
+      if(head && head.classList.contains('sub')){ head.classList.add('v3-sub-row'); head.appendChild(btn); } else list.before(btn);
+    }
+    pdRenderTxns();
+  }catch(e){ console.error(e); }
+  return r;
+}; }
+</script>
+<style>
+.v3-need{ border-color:var(--rose) !important; box-shadow:0 0 0 3px rgba(196,88,88,.18) !important; }
+.v3-cats{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; }
+.v3-cats::-webkit-scrollbar{ display:none; }
+.v3-cat{ flex:none; border:1.5px solid var(--border); background:#fff; border-radius:18px; padding:6px 11px; font:700 12.5px Tajawal,sans-serif; color:var(--charcoal,#2E2A2C); cursor:pointer; white-space:nowrap; }
+.v3-cat small{ font-weight:600; color:#8C8177; margin-inline-start:3px; }
+.v3-cat.on{ background:var(--charcoal,#2E2A2C); color:#fff; border-color:var(--charcoal,#2E2A2C); }
+.v3-cat.on small{ color:#E8DCCB; }
+.v3-cat-sum{ background:#F7F1E8; border-radius:10px; padding:8px 12px; font-size:13px; margin-bottom:8px; }
+.v3-tag{ display:inline-block; font-size:11px; font-weight:800; background:#EFE6D8; color:#7A5B2E; border-radius:6px; padding:1px 7px; margin-inline-end:6px; vertical-align:1px; }
+.v3-tag.none{ background:#F6E3E3; color:#A14545; }
+.v3-sub-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.v3-money-add{ padding:7px 14px !important; font-size:14px !important; border-radius:12px !important; width:auto !important; }
+.v3-money-btns{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.v3-money-btns .btn{ display:flex; flex-direction:column; gap:4px; padding:18px 8px; font-size:17px; font-weight:800; border-radius:14px; color:#fff; }
+.v3-money-btns .btn small{ font-size:11.5px; font-weight:600; opacity:.85; }
+.v3-money-btns .v3-in{ background:#3F8A5A; }
+.v3-money-btns .v3-out{ background:#B0584F; }
+.overlay.v3-top{ z-index:1500; }
+#v3-money-pick{ z-index:1500; }
+.v3-pchips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.v3-pchip{ display:flex; align-items:center; gap:6px; border:1.5px solid var(--border); background:#fff; border-radius:16px; padding:5px 11px; font:700 12.5px Tajawal,sans-serif; cursor:pointer; color:var(--charcoal,#2E2A2C); }
+.v3-pchip i{ width:7px; height:7px; border-radius:50%; background:#3BA55C; }
+.v3-pchip.on{ background:#2E2A2C; color:#fff; border-color:#2E2A2C; }
+.v3-pchip.other{ border-style:dashed; color:#8C8177; }
+</style>
+<!-- V3MOD:mod_acc.js:end -->
 </body>
 </html>
