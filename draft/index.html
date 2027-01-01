@@ -2771,7 +2771,7 @@ async function deleteReferenceSupplier(id){
       <div class="pd-group g1"><div class="pd-group-t">🔐 الحسابات والأمان</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsersAdmin()">👥 المستخدمين</button><button type="button" class="btn pd-tile" onclick="openSecuritySettings()">🔑 رقم فتح البرنامج</button><button type="button" class="btn pd-tile" onclick="openBioSettings()">👆 الفتح بالبصمة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openBackupPasswordGate()">🗂️ النسخ الاحتياطية</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openTrashModal()">🗑️ سلة المحذوفات</button></div></div>
       <div class="pd-group g2"><div class="pd-group-t">💰 الفلوس وكشف الحساب</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openStatementCategoriesEditor()">💰 بنود كشف الحساب</button><button type="button" class="btn pd-tile" onclick="openStatementTypesEditor()">🏷️ أنواع البنود</button><button type="button" class="btn pd-tile" onclick="openGeneralSettings()">📊 نسبة الإدارة ومدة السلة</button><button type="button" class="btn pd-tile" onclick="openCompanyInfoSettings()">🧾 بيانات الشركة للتقارير</button></div></div>
       <div class="pd-group g3"><div class="pd-group-t">🏗️ المشاريع والشغل</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openLocationsEditor()">📍 أسماء المشاريع في القوايم</button></div></div>
-      <div class="pd-group g4"><div class="pd-group-t">🔔 التنبيهات والسيرفر</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openV2Settings()">⏰ منبّه ٩ الصبح والتنبيهات</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsage()">📈 استهلاك Firebase</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openSerialAudit()">🔎 مراجعة الأرقام المسلسلة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openReceiptRestore()">📥 رجّع عمليات من إيصالات</button></div></div>
+      <div class="pd-group g4"><div class="pd-group-t">🔔 التنبيهات والسيرفر</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openV2Settings()">⏰ منبّه ٩ الصبح والتنبيهات</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); roSetManual(!roManual)">👁️ وضع القراءة بس</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsage()">📈 استهلاك Firebase</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openSerialAudit()">🔎 مراجعة الأرقام المسلسلة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openReceiptRestore()">📥 رجّع عمليات من إيصالات</button></div></div>
     </div>
   </div>
 </div>
@@ -14739,5 +14739,137 @@ imgDbLoadAll();
   }catch(e){}
 }, 1000); })();
 </script>
+<!-- V3MOD:mod_ro.js:start -->
+<script>
+/* =====================================================================================
+   V3 👁️ وضع القراءة بس + 🟢 مين أونلاين + ✍️ القلم (واحد بس يسجّل في الوقت الواحد)
+   - وضع القراءة: تشوف كل حاجة ومفيش أي تعديل بيتحفظ. بيشتغل لو:
+       ١) إنت شغّلته (الإعدادات، أو من رسالة السيرفر)،
+       ٢) أو حد تاني ماسك القلم دلوقتي.
+     أي تعديل بيحصل وإنت في وضع القراءة بيترجع زي ما كان ومش بيتبعت.
+   - مين أونلاين: كل جهاز بيكتب إنه فاتح (وبيتشال لوحده لما يقفل).
+   - القلم: أول ما جهاز يحفظ حاجة بيمسك القلم. لو جهاز تاني ماسكه (وفاتح وسجّل في آخر دقيقتين)
+     الجهاز ده يبقى قراءة بس، ويقدر ياخد القلم بضغطة.
+   ===================================================================================== */
+const RO_LIVE = SYNC_PATH === 'ibtkar_sync_v2';
+const PRES_REF = RO_LIVE ? 'ibtkar_presence' : 'ibtkar_draft_presence';
+const PEN_REF = RO_LIVE ? 'ibtkar_pen' : 'ibtkar_draft_pen';
+const PEN_IDLE_MS = 2 * 60 * 1000, PRES_STALE_MS = 150 * 1000;
+let roManual = false; try{ roManual = localStorage.getItem('ibtkar-readonly') === '1'; }catch(e){}
+let roPresence = {}, roPen = null, roPenTakenAt = 0;
+const roDev = (typeof usageDevice !== 'undefined' && usageDevice) || 'dev_x';
+
+function roOthers(){
+  const now = Date.now();
+  return Object.entries(roPresence || {}).filter(([k, v])=> k !== roDev && v && now - (Number(v.at) || 0) < PRES_STALE_MS).map(([k, v])=> ({ dev: k, user: v.user || '', desk: !!v.desk }));
+}
+function roPenOther(){
+  if(!roPen || roPen.dev === roDev) return null;
+  if(Date.now() - (Number(roPen.at) || 0) > PEN_IDLE_MS) return null;
+  if(!roOthers().some(o=> o.dev === roPen.dev)) return null;
+  return roPen;
+}
+function roReason(){ if(roManual) return 'manual'; if(roPenOther()) return 'pen'; return ''; }
+function isReadOnly(){ return !!roReason(); }
+
+/* ---------- الشريط فوق + اللمبة ---------- */
+function roRender(){
+  let pill = document.getElementById('pres-pill');
+  if(!pill){ pill = document.createElement('button'); pill.type = 'button'; pill.id = 'pres-pill'; pill.onclick = roShowWho; document.body.appendChild(pill); }
+  const others = roOthers();
+  pill.className = others.length ? 'on' : '';
+  pill.innerHTML = `<i></i>${others.length ? escapeHtml(others.map(o=> o.user || 'جهاز تاني').filter((x, i, a)=> a.indexOf(x) === i).join('، ')) : 'إنت بس'}`;
+  const r = roReason();
+  document.body.classList.toggle('ro', !!r);
+  let bar = document.getElementById('ro-bar');
+  if(!r){ if(bar) bar.remove(); return; }
+  if(!bar){ bar = document.createElement('div'); bar.id = 'ro-bar'; document.body.appendChild(bar); }
+  bar.innerHTML = r === 'manual'
+    ? `<span>👁️ <b>وضع القراءة بس</b> — تقدر تشوف كل حاجة، ومفيش أي تعديل بيتحفظ</span><button type="button" onclick="roSetManual(false)">اقفله</button>`
+    : `<span>✍️ <b>${escapeHtml(roPen.user || 'جهاز تاني')}</b> بيسجّل دلوقتي — إنت على القراءة بس لحد ما يخلص</span><button type="button" onclick="roTakePen()">خد القلم</button>`;
+}
+function roShowWho(){
+  const others = roOthers();
+  const pen = roPen && Date.now() - (Number(roPen.at) || 0) < PEN_IDLE_MS ? roPen : null;
+  showToast(others.length
+    ? `🟢 فاتحين دلوقتي: ${others.map(o=> (o.user || 'جهاز') + (o.desk ? ' (كمبيوتر)' : '')).join('، ')}${pen ? ` — القلم مع ${pen.dev === roDev ? 'إنت' : (pen.user || 'جهاز تاني')}` : ''}`
+    : '⚪ مفيش حد تاني فاتح البرنامج دلوقتي');
+}
+function roSetManual(on){
+  roManual = !!on; try{ localStorage.setItem('ibtkar-readonly', on ? '1' : '0'); }catch(e){}
+  roRender(); showToast(on ? '👁️ وضع القراءة بس اشتغل' : '✍️ رجعت تقدر تسجّل');
+}
+async function roTakePen(){
+  if(!(await v2Confirm(`${(roPen && roPen.user) || 'الجهاز التاني'} لسه بيسجّل. تاخد القلم منه؟ هو هيبقى قراءة بس.`, 'خد القلم', 'لا'))) return;
+  await roClaimPen(true); roRender();
+}
+async function roClaimPen(force){
+  if(typeof fbDB === 'undefined' || !fbDB || !fbReady) return;
+  if(!force && roPen && roPen.dev === roDev && Date.now() - roPenTakenAt < 20000) return; // مسكناه من شوية
+  roPenTakenAt = Date.now();
+  roPen = { dev: roDev, user: getDeviceUser() || '', at: Date.now() };
+  try{ await fbDB.ref(PEN_REF).set(roPen); }catch(e){}
+}
+
+/* ---------- المنع ---------- */
+// ١) أي حفظ وإنت قراءة بس: بيترجع البيانات زي ما كانت على الجهاز
+{ const _ss = saveState; saveState = async function(){
+  if(isReadOnly()){
+    try{ const raw = localStorage.getItem('ibtkar-inventory-v1'); if(raw){ state = JSON.parse(raw); renderEverything(); } }catch(e){}
+    showToast(roReason() === 'pen' ? `✍️ القلم مع ${(roPen && roPen.user) || 'جهاز تاني'} — التعديل ده ما اتحفظش` : '👁️ وضع القراءة بس — التعديل ده ما اتحفظش');
+    roRender(); return;
+  }
+  roClaimPen(false);
+  return _ss.apply(this, arguments);
+}; }
+// ٢) زراير الإضافة والتعديل والمسح ما بتفتحش أصلاً
+const RO_EDIT_RE = /\b(openAdd\w*|add[A-Z]\w*|openEdit\w*|edit[A-Z]\w*|save[A-Z]\w*|delete\w*|remove[A-Z]\w*|submit\w*|openNew\w*|openContractBuilder|ctSave|openDayPlan|quickAdd\w*|markPaid\w*|pay[A-Z]\w*|settle\w*|restore\w*|archive[A-Z]\w*|toggle(?!Password)\w*Paid\w*)\s*\(/;
+document.addEventListener('click', e=>{
+  if(!isReadOnly()) return;
+  const el = e.target.closest('[onclick]'); if(!el) return;
+  const code = el.getAttribute('onclick') || '';
+  if(!RO_EDIT_RE.test(code)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  showToast(roReason() === 'pen' ? `✍️ القلم مع ${(roPen && roPen.user) || 'جهاز تاني'} — دوس "خد القلم" لو محتاج تسجّل` : '👁️ وضع القراءة بس — اقفله من الشريط اللي فوق علشان تسجّل');
+}, true);
+
+/* ---------- رسالة السيرفر: زرار "افتح للقراءة بس" ---------- */
+{ const _oc = v3OfflineCheck; v3OfflineCheck = function(){
+  _oc();
+  const box = document.querySelector('#v3-offline .v3-off-box');
+  if(box && !box.querySelector('[data-ro]')){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-ghost'; b.dataset.ro = '1'; b.style.marginTop = '8px';
+    b.textContent = '👁️ افتح للقراءة بس'; b.onclick = ()=>{ v3OfflineDisabled = true; const o = document.getElementById('v3-offline'); if(o) o.remove(); roSetManual(true); };
+    box.appendChild(b);
+  }
+}; }
+
+/* ---------- الاتصال ---------- */
+(function roBoot(){ let n = 0; const t = setInterval(()=>{
+  if(++n > 600){ clearInterval(t); return; }
+  if(typeof fbReady === 'undefined' || !fbReady || typeof fbDB === 'undefined' || !fbDB) return; clearInterval(t);
+  const me = fbDB.ref(PRES_REF + '/' + roDev);
+  const beat = ()=>{ try{ me.set({ user: getDeviceUser() || '', at: Date.now(), desk: !!window.IbtkarDesktop }); }catch(e){} };
+  try{ me.onDisconnect().remove(); }catch(e){}
+  beat(); setInterval(()=>{ if(document.visibilityState !== 'hidden') beat(); }, 60000);
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') beat(); });
+  try{ fbDB.ref('.info/connected').on('value', s=>{ if(s && s.val()){ try{ me.onDisconnect().remove(); }catch(e){} beat(); } }); }catch(e){}
+  fbDB.ref(PRES_REF).on('value', s=>{ roPresence = (s && s.val()) || {}; roRender(); });
+  fbDB.ref(PEN_REF).on('value', s=>{ const was = roReason(); roPen = (s && s.val()) || null; roRender();
+    if(was !== 'pen' && roReason() === 'pen') showToast(`✍️ ${(roPen && roPen.user) || 'جهاز تاني'} بيسجّل دلوقتي — إنت على القراءة بس`); });
+  setInterval(roRender, 15000);
+}, 500); })();
+setTimeout(roRender, 800);
+</script>
+<style>
+#pres-pill{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:8px;z-index:2500;display:flex;align-items:center;gap:6px;border:1px solid var(--border,#E6DED2);background:#fff;border-radius:20px;padding:3px 10px 3px 8px;font:700 11px Tajawal,sans-serif;color:#8C8177;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+#pres-pill i{width:8px;height:8px;border-radius:50%;background:#C9C1B8;flex:none;}
+#pres-pill.on{color:#2E2A2C;}
+#pres-pill.on i{background:#3BA55C;box-shadow:0 0 0 3px rgba(59,165,92,.18);}
+#ro-bar{position:fixed;top:0;left:0;right:0;z-index:2400;background:#2E2A2C;color:#fff;font:600 12.5px Tajawal,sans-serif;padding:calc(34px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+#ro-bar button{border:none;border-radius:10px;background:#D59663;color:#fff;font:800 12px Tajawal,sans-serif;padding:7px 12px;flex:none;cursor:pointer;}
+body.ro .wrap{padding-top:64px;}
+</style>
+<!-- V3MOD:mod_ro.js:end -->
 </body>
 </html>
