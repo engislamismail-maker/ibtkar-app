@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تسجيل حضور</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap">
+<style>
+/* صفحة حضور العمال (DRAFT): العامل بيفتحها من QR في الموقع أو من لينك باسمه، ومن غير أي تطبيق */
+:root{ --bg:#F5F1EC; --card:#FFFFFF; --ink:#2E2A2C; --muted:#6B6467; --line:#E7D9DD; --gold:#D59663; --green:#3F8A5A; --rose:#B0584F; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;font-size:16px;line-height:1.6;
+  padding:max(16px, env(safe-area-inset-top)) 16px 32px}
+.wrap{max-width:460px;margin:0 auto;display:grid;gap:12px}
+.head{text-align:center;padding:8px 0 0}
+.brand{font-weight:900;color:var(--gold);letter-spacing:.5px}
+h1{margin:2px 0 0;font-size:24px;font-weight:900}
+.muted{color:var(--muted);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:900}
+.names{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:22px;padding:9px 14px;font:700 15px Tajawal,sans-serif;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.other{border-style:dashed;color:var(--muted)}
+input[type=text],input[type=number]{width:100%;font:500 16px Tajawal,sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:11px;background:#fff}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mode{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 4px;text-align:center;font:800 15px Tajawal,sans-serif;cursor:pointer;color:var(--ink)}
+.mode span{display:block;font-size:24px}
+.mode.on{border-color:var(--gold);background:#FBF1E7}
+.go{width:100%;border:none;border-radius:16px;padding:18px;background:var(--green);color:#fff;font:900 20px Tajawal,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(63,138,90,.3)}
+.go:disabled{background:#B7B0AA;box-shadow:none}
+.res{text-align:center}
+.res .ic{font-size:56px;line-height:1.2}
+.res.ok h2{color:var(--green)}
+.res.bad h2{color:var(--rose)}
+.me{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.me b{font-size:18px}
+.link{background:none;border:none;color:var(--muted);text-decoration:underline;font:500 13px Tajawal,sans-serif;cursor:pointer}
+.foot{text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="card" style="text-align:center">⏳ لحظة…</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyBFcNGuBPeJSSjBf_Ff1B4wGGClMPOXVpI",
+  authDomain: "ibtkar-system.firebaseapp.com",
+  databaseURL: "https://ibtkar-system-default-rtdb.firebaseio.com",
+  projectId: "ibtkar-system",
+  appId: "1:20537859000:web:9710db0df9d33b20318d4d"
+});
+const SITE_REF = 'ibtkar_draft_checkin_site', IN_REF = 'ibtkar_draft_checkin';
+const esc = s=> String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q = new URLSearchParams(location.search), token = q.get('t'), wkey = q.get('w');
+const app = document.getElementById('app');
+const LS = 'ibtkar-checkin-me';
+let site = null, me = null, mode = 'alone', crewN = 3;
+try{ me = JSON.parse(localStorage.getItem(LS) || 'null'); }catch(e){}
+
+function km(m){ return m >= 1000 ? (m/1000).toFixed(1) + ' كم' : Math.round(m) + ' متر'; }
+function dist(a, b, c, d){ const R = 6371000, r = x=> x*Math.PI/180; const x = Math.sin(r(c-a)/2)**2 + Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2; return 2*R*Math.asin(Math.sqrt(x)); }
+function todayStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function head(){ return `<div class="head"><div class="brand">${esc(site.company || 'IBTKAR')}</div><h1>📍 ${esc(site.project)}</h1><div class="muted">تسجيل حضور</div></div>`; }
+function fail(msg){ app.innerHTML = `<div class="card" style="text-align:center">${msg}</div>`; }
+
+function render(){
+  const strict = !!wkey;
+  const person = strict ? { k: wkey, n: (site.people||{})[wkey] } : me;
+  if(strict && !person.n){ fail('اللينك ده مش شغال دلوقتي — اطلب لينك جديد من الشركة.'); return; }
+  const already = (()=>{ try{ return localStorage.getItem('ibtkar-checkin-done-' + token) === todayStr(); }catch(e){ return false; } })();
+  let h = head();
+  if(site.stopped) h += `<div class="card" style="background:#F8E1DE;color:#8E3B33">⛔ الشغل في المشروع ده واقف دلوقتي${site.stopped !== true ? ': ' + esc(site.stopped) : ''}</div>`;
+  if(person && person.n){
+    h += `<div class="card me"><div><div class="muted">إنت</div><b>👷 ${esc(person.n)}</b></div>${strict ? '' : `<button type="button" class="link" onclick="me=null; localStorage.removeItem('${LS}'); render()">مش أنا</button>`}</div>`;
+  } else {
+    const names = site.names || [];
+    h += `<div class="card"><h2>إنت مين؟</h2><div class="names">${names.map(x=> `<button type="button" class="chip" onclick="pick('${esc(x.k)}', this.textContent)">${esc(x.n)}</button>`).join('')}
+      <button type="button" class="chip other" onclick="document.getElementById('typeName').style.display='block'; document.getElementById('nm').focus()">اسمي مش موجود</button></div>
+      <div id="typeName" style="display:${names.length ? 'none' : 'block'};margin-top:10px"><input type="text" id="nm" placeholder="اكتب اسمك بالكامل"><button type="button" class="go" style="margin-top:8px;padding:12px;font-size:16px" onclick="const v=document.getElementById('nm').value.trim(); if(v) pick('', v)">تمام</button></div></div>`;
+    app.innerHTML = h + `<div class="foot">الموبايل هيفتكر اسمك المرة الجاية</div>`;
+    return;
+  }
+  h += `<div class="card"><h2>جاي لوحدك ولا معاك حد؟</h2><div class="modes">
+    <button type="button" class="mode ${mode==='alone'?'on':''}" onclick="mode='alone'; render()"><span>🧍</span>لوحدي</button>
+    <button type="button" class="mode ${mode==='helper'?'on':''}" onclick="mode='helper'; render()"><span>🧍🧍</span>بمساعد</button>
+    <button type="button" class="mode ${mode==='crew'?'on':''}" onclick="mode='crew'; render()"><span>👥</span>بطقم</button></div>
+    ${mode==='crew' ? `<div style="margin-top:10px;display:flex;align-items:center;gap:8px"><span>كام واحد معاك؟</span><input type="number" min="1" max="30" value="${crewN}" style="width:90px" oninput="crewN=Number(this.value)||1"></div>` : ''}</div>`;
+  h += already ? `<div class="card res ok"><div class="ic">✅</div><h2>إنت مسجّل النهارده</h2><div class="muted">لو محتاج تسجّل تاني دوس تحت</div></div>` : '';
+  h += `<button type="button" class="go" id="goBtn" onclick="arrive()">📍 وصلت</button>
+    <div class="muted" style="text-align:center">${strict ? 'لازم تكون جوّه الموقع عشان تسجّل — الموبايل هيطلب إذن المكان، وافق' : 'الموبايل هيطلب إذن المكان — وافق عشان يتأكد إنك في الموقع'}</div>
+    ${site.from && site.to ? `<div class="foot">مواعيد الشغل: من ${esc(site.from)} لحد ${esc(site.to)}</div>` : ''}`;
+  app.innerHTML = h;
+}
+function pick(k, n){ me = { k, n: n.trim() }; try{ localStorage.setItem(LS, JSON.stringify(me)); }catch(e){} render(); }
+
+function arrive(){
+  const strict = !!wkey, person = strict ? { k: wkey, n: (site.people||{})[wkey] } : me;
+  const btn = document.getElementById('goBtn'); btn.disabled = true; btn.textContent = '📡 بيشوف إنت فين…';
+  if(!navigator.geolocation){ send(person, null, strict); return; }
+  navigator.geolocation.getCurrentPosition(pos=> send(person, pos.coords, strict), err=>{
+    if(strict){ btn.disabled = false; btn.textContent = '📍 وصلت'; result(false, '📡', 'لازم تفتح المكان (Location)', err && err.code===1 ? 'إذن المكان مقفول — افتحه من إعدادات المتصفح وجرب تاني' : 'مش قادرين نعرف مكانك — شغّل الـ GPS وجرب تاني', true); return; }
+    send(person, null, strict);
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+async function send(person, c, strict){
+  const r = Number(site.r) || 150;
+  const has = c && site.lat != null && site.lng != null;
+  const d = has ? dist(c.latitude, c.longitude, site.lat, site.lng) : null;
+  const slack = c ? Math.min(Number(c.accuracy) || 0, 150) : 0;
+  const inside = has ? d <= r + slack : null;
+  if(strict && (!has || !inside)){
+    result(false, '🚫', 'إنت مش في الموقع', has ? `إنت بعيد عن ${esc(site.project)} حوالي ${km(d)} — التسجيل بيشتغل من جوّه الموقع بس` : 'مكان المشروع مش متحدد — كلّم الشركة', true);
+    return;
+  }
+  const ua = navigator.userAgent;
+  const rec = { name: person.n || '', k: person.k || '', mode, n: mode==='crew' ? Math.max(1, Math.min(30, crewN)) : (mode==='helper' ? 1 : 0),
+    at: new Date().toISOString(), day: todayStr(), strict: strict ? 1 : 0,
+    dev: /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'other' };
+  if(c){ rec.lat = +c.latitude.toFixed(6); rec.lng = +c.longitude.toFixed(6); rec.acc = Math.round(c.accuracy || 0); }
+  if(d != null){ rec.dist = Math.round(d); rec.inside = inside ? 1 : 0; }
+  try{
+    await firebase.database().ref(IN_REF + '/' + token).push(rec);
+    try{ localStorage.setItem('ibtkar-checkin-done-' + token, todayStr()); }catch(e){}
+    const t = new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit', numberingSystem:'latn' });
+    if(inside === false) result(true, '⚠️', 'اتسجل — بس إنت بعيد عن الموقع', `المسافة حوالي ${km(d)}. هيتراجع من الشركة.`);
+    else result(true, '✅', 'اتسجل حضورك', `${esc(person.n)} — ${t}${inside ? ' · إنت في الموقع' : ''}`);
+  }catch(e){
+    result(false, '📡', 'ما اتسجلش', 'في مشكلة في النت — جرب تاني', true);
+  }
+}
+function result(ok, ic, title, sub, retry){
+  app.innerHTML = head() + `<div class="card res ${ok ? 'ok' : 'bad'}"><div class="ic">${ic}</div><h2>${title}</h2><div class="muted">${sub}</div>
+    ${retry ? '<button type="button" class="go" style="margin-top:14px;background:var(--ink)" onclick="render()">جرب تاني</button>' : ''}</div><div class="foot">شكراً 🙏</div>`;
+}
+
+if(!token) fail('اللينك ناقص — صوّر الـ QR اللي في الموقع تاني، أو اطلب اللينك من الشركة.');
+else firebase.database().ref(SITE_REF + '/' + token).once('value').then(s=>{
+  site = s.val();
+  if(!site || site.off){ fail('التسجيل في المشروع ده مقفول دلوقتي — كلّم الشركة.'); return; }
+  document.title = 'حضور — ' + (site.project || '');
+  render();
+}).catch(()=> fail('مش قادرين نوصل — اتأكد إن النت شغال وجرب تاني.'));
+</script>
+</body>
+</html>
