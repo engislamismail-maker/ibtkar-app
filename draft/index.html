@@ -16658,7 +16658,10 @@ function calItems(ds){
 let foldWide = null;
 function foldCheck(){
   if(IS_DESK) return;
-  const wide = Math.min(window.innerWidth, screen.width || window.innerWidth) >= FOLD_MIN;
+  // الشاشة الجوّانية للـ Z Fold تقريبًا مربعة (~٨٥٠×٩٠٠): لازم العرض والطول الاتنين كبار —
+  // فالشاشة القدامانية أو أي موبايل عادي بالعرض (طولها ~٤٠٠) يفضلوا بشكل الموبايل
+  const w = window.innerWidth, h = window.innerHeight;
+  const wide = w >= FOLD_MIN && Math.min(w, h) >= 560;
   if(wide === foldWide) return; foldWide = wide;
   document.body.classList.toggle('fold', wide);
   if(wide){
