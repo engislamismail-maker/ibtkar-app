@@ -3476,6 +3476,7 @@ async function deleteReferenceSupplier(id){
 <!-- Firebase — live sync of data AND attachments across devices -->
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js"></script>
 <script>
 const firebaseConfig = {
@@ -3489,6 +3490,19 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const fbDB = firebase.database();
+/* 🔐 دخول تلقائي (مجهول) على Firebase قبل المزامنة — علشان قاعدة البيانات تتقفل على البرنامج بس
+   (القواعد: auth != null). لو الدخول ما نجحش (مفيش نت أول مرة) البرنامج بيكمّل عادي، ولما
+   الدخول ينجح بعدين وكانت المزامنة اترفضت، البرنامج بيعيد فتح نفسه. */
+let fbUser = null, fbAuthErr = '';
+const fbAuthReady = new Promise(res=>{
+  let done = false; const fin = ()=>{ if(!done){ done = true; res(); } };
+  try{
+    const a = firebase.auth();
+    a.onAuthStateChanged(u=>{ fbUser = u || null; if(u){ fin(); if(window.__syncDenied){ window.__syncDenied = false; setTimeout(()=> location.reload(), 500); } } });
+    a.signInAnonymously().catch(e=>{ fbAuthErr = String(e && (e.code || e.message) || e); console.warn('auth', e); fin(); });
+    setTimeout(fin, 12000);
+  }catch(e){ fbAuthErr = String(e && e.message || e); fin(); }
+});
 const fbStorage = firebase.storage();
 // a failing upload must never hold up saving the data itself (the SDK default retries for 10 minutes)
 fbStorage.setMaxUploadRetryTime(15000);
@@ -4401,6 +4415,8 @@ async function loadState(){
   // race ahead and stomp over data another device already saved.
   try{ await v3LoadNewest(); }catch(e){}
   if(syncListening) return; // already connected (e.g. the app was re-locked and unlocked)
+  try{ await fbAuthReady; }catch(e){}
+  if(syncListening) return;
   syncListening = true;
   const firstSnapshot = new Promise((resolve)=>{
     let resolved = false;
@@ -4409,6 +4425,7 @@ async function loadState(){
       if(fbReady && !resolved){ resolved = true; resolve(); }
       else if(!resolved && snapshot.val()===null){ const t = setInterval(()=>{ if(fbReady){ clearInterval(t); if(!resolved){ resolved = true; resolve(); } } }, 200); }
     }, ()=>{
+      window.__syncDenied = true;
       showToast('⚠️ المزامنة مش شغالة — غالبًا صلاحيات قاعدة البيانات لسه مقفولة. البيانات هتفضل محفوظة على الجهاز ده بس لحد ما تتظبط');
       resolve();
     });
@@ -18408,7 +18425,7 @@ if(IS_DESK){
    أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
    ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
    ===================================================================================== */
-const APP_BUILD = 2027010101;
+const APP_BUILD = 2027010102;
 const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
 const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-latest/ibtkar.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-latest/ibtkar-setup.exe' };
 let verServerBuild = 0;
@@ -18618,6 +18635,20 @@ imgDbLoadAll();
   if(typeof fbReady === 'undefined' || !fbReady || typeof fbDB === 'undefined' || !fbDB) return;
   clearInterval(t); imgListenIdx(); imgPump(); imgPrefetch();
 }, 500); })();
+</script>
+<script>
+/* 🔐 كل جهاز بيسجّل إنه دخل Firebase بنجاح (علشان نتأكد إن كل الأجهزة تمام قبل ما نقفل القاعدة) */
+(function authMark(){ let n = 0; const t = setInterval(()=>{
+  if(++n > 600){ clearInterval(t); return; }
+  if(typeof fbReady === 'undefined' || !fbReady) return; clearInterval(t);
+  try{
+    const dev = (typeof usageDevice !== 'undefined' && usageDevice) || 'dev_x';
+    fbDB.ref((SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_authcheck/' : 'ibtkar_draft_authcheck/') + dev).set({
+      at: new Date().toISOString(), user: (typeof getDeviceUser === 'function' && getDeviceUser()) || '', build: typeof APP_BUILD !== 'undefined' ? APP_BUILD : 0,
+      auth: !!fbUser, err: fbAuthErr || '', desk: !!window.IbtkarDesktop, phone: !!window.IbtkarNative
+    }).catch(()=>{});
+  }catch(e){}
+}, 1000); })();
 </script>
 </body>
 </html>

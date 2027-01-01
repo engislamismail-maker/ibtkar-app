@@ -31,7 +31,7 @@ cp "$ANDROID_DIR/web/native-bridge.js" "$ANDROID_DIR/web/backup-import.js" "$WWW
 cp "$TMP"/html2canvas-*/package/dist/html2canvas.min.js "$WWW/vendor/"
 cp "$TMP"/jspdf-*/package/dist/jspdf.umd.min.js "$WWW/vendor/"
 cp "$TMP"/xlsx-*/package/dist/xlsx.full.min.js "$WWW/vendor/"
-for m in app database storage; do
+for m in app database auth storage; do
   cp "$TMP"/firebase-*/package/firebase-$m-compat.js "$WWW/vendor/"
 done
 FONT_PKG="$(ls -d "$TMP"/fontsource-tajawal-*/package)"
@@ -53,6 +53,7 @@ const swaps = [
   ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', 'vendor/xlsx.full.min.js'],
   ['https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js', 'vendor/firebase-app-compat.js'],
   ['https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js', 'vendor/firebase-database-compat.js'],
+  ['https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js', 'vendor/firebase-auth-compat.js'],
   ['https://www.gstatic.com/firebasejs/10.13.0/firebase-storage-compat.js', 'vendor/firebase-storage-compat.js'],
 ];
 for (const [from, to] of swaps) {
