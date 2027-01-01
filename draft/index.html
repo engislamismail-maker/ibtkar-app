@@ -14255,7 +14255,7 @@ if(IS_DESK){
    أبديت" وما يقدرش يكمّل لحد ما ينزّل النسخة الجديدة.
    ⚠️ مع كل نسخة جديدة بتتنزل: زوّد APP_BUILD (في index.html و draft/index.html).
    ===================================================================================== */
-const APP_BUILD = 2027010120;
+const APP_BUILD = 2027010121;
 const MINBUILD_REF = SYNC_PATH === 'ibtkar_sync_v2' ? 'ibtkar_minbuild' : 'ibtkar_draft_minbuild';
 const UPD_URL = { apk: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/android-draft/ibtkar-draft.apk', exe: 'https://github.com/engislamismail-maker/ibtkar-app/releases/download/desktop-draft/ibtkar-draft-setup.exe' };
 let verServerBuild = 0;
@@ -15569,7 +15569,6 @@ function pdRefresh(){
 { const _sp = saveProject; saveProject = async function(){
   const isNew = !editingProjectId, n = (state.projects||[]).length;
   const r = await _sp.apply(this, arguments);
-  if(isNew && (state.projects||[]).length > n){ const p = state.projects[state.projects.length - 1]; setTimeout(()=>{ openProjectDays(p.id); showToast('📅 ظبط أيام المشروع: المدة والإجازات ورقم العميل'); }, 300); }
   return r;
 }; }
 // قايمة المشاريع: علامة ⛔ على المشروع الواقف
@@ -16452,8 +16451,8 @@ function pdInfoRefresh(){
   let bar = document.getElementById('pd-acts');
   if(!bar){ bar = document.createElement('div'); bar.id = 'pd-acts'; bar.className = 'pd-acts'; anchor.after(bar); }
   const st = typeof activeStop === 'function' ? activeStop(p) : null, n = coList(p).length;
-  bar.innerHTML = `<button type="button" class="btn pd-act stop ${st ? 'on' : ''}" onclick="schedPid='${jsStr(p.id)}'; ${st ? `resumeWork('${jsStr(st.id)}')` : `openStopWork()`}">${st ? '▶️ رجّع الشغل' : '⛔ وقف أعمال'}</button>
-    <button type="button" class="btn pd-act" onclick="openChanges()">➕ إضافة بند${n ? ` <small>(${n})</small>` : ''}</button>`;
+  bar.innerHTML = `<button type="button" class="btn pd-act" onclick="openFollow('${jsStr(p.id)}')">📋 متابعة المشروع</button>
+    <button type="button" class="btn pd-act notify" onclick="openNotify('${jsStr(p.id)}')">📣 إبلاغ العميل</button>`;
   // الحركة المالية على طول تحت الزرارين (الحسابات الأول)
   { const list = document.getElementById('pd-txn-list'), head = list && list.previousElementSibling;
     if(list && !list.dataset.moved){ list.dataset.moved = 1; const box = document.createElement('div'); box.id = 'pd-txn-box'; bar.after(box); if(head && head.classList.contains('sub')) box.appendChild(head); box.appendChild(list); } }
@@ -16686,5 +16685,302 @@ body.desk.fold #draft-banner{ margin-right:210px; }
 body.desk.fold .bottom-nav .nav-btn{ font-size:13.5px; padding:8px 10px; }
 </style>
 <!-- V3MOD:mod_fold.js:end -->
+<!-- V3MOD:mod_follow.js:start -->
+<script>
+/* =====================================================================================
+   V3 📋 متابعة المشروع + 📣 إبلاغ العميل (DRAFT)
+   - بيانات العميل (موبايل، واتساب، جروب) ومواعيد الشغل (المدة، الساعات، الإجازات) بقت في
+     "تعديل بيانات المشروع".
+   - متابعة المشروع = تاريخ المشروع: كل يوم شغل (مين اشتغل وعمل إيه)، الوقف والرجوع، البنود،
+     واللي اتبعت للعميل — بالترتيب.
+   - إبلاغ العميل: وقف الأعمال · تشغيل الأعمال · إضافة بنود · تعديل بنود — كل واحدة ليها رسالة
+     محترمة جاهزة (تقدر تعدّلها قبل ما تبعت)، وبتتسجل في تاريخ المشروع.
+   - مفيش أحمر ولا "المشروع واقف" في الشاشات — المهم العميل يتبلّغ.
+   p.notices = [{id, kind, text, at, by, to}]   ·   p.clientPhone
+   ===================================================================================== */
+const FD = d=> d ? new Date(d + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' }) : '';
+function fuProj(id){ return (state.projects || []).find(x=> x.id === id); }
+function fuHi(p){ const c = (p.client || '').trim(); return c ? `أهلاً أ/ ${c.split(/\s+/)[0]} 👋` : 'أهلاً بحضرتك 👋'; }
+function fuSign(){ const co = (state.companyInfo && state.companyInfo.name) || 'IBTKAR'; const me = getDeviceUser() || 'إسلام'; return { co, me }; }
+function fuIntro(p){ const { co, me } = fuSign(); return `${fuHi(p)}\nمعاك ${me} من ${co} — بخصوص مشروع ${p.name}.`; }
+function fuOutro(){ const { co, me } = fuSign(); return `شكرًا لتفهّم حضرتك 🙏\n${me} — ${co}`; }
+
+/* ---------- ١) بيانات العميل ومواعيد الشغل في "تعديل بيانات المشروع" ---------- */
+let fuSched = null;
+function fuMountEdit(){
+  const p = editingProjectId ? fuProj(editingProjectId) : null;
+  const client = document.getElementById('projClient'); if(!client) return;
+  let box = document.getElementById('fu-client');
+  if(!box){ box = document.createElement('div'); box.id = 'fu-client'; box.className = 'fu-edit'; client.closest('.field').after(box); }
+  box.innerHTML = `<div class="fu-g2">
+      <div class="field"><label>📞 موبايل العميل</label><input type="tel" id="fuPhone" dir="ltr" placeholder="01xxxxxxxxx" value="${escapeHtml((p && p.clientPhone) || '')}" oninput="fuWaSame()"></div>
+      <div class="field"><label>💬 واتساب العميل</label><input type="tel" id="fuWa" dir="ltr" placeholder="نفس الموبايل لو فاضي" value="${escapeHtml((p && p.clientWa) || '')}"></div>
+    </div>
+    <div class="field"><label>👥 لينك جروب واتساب المشروع (اختياري)</label><input type="url" id="fuGroup" dir="ltr" placeholder="https://chat.whatsapp.com/..." value="${escapeHtml((p && p.waGroup) || '')}"></div>`;
+  const start = document.getElementById('projStartDate');
+  let sb = document.getElementById('fu-sched');
+  if(start && !sb){ sb = document.createElement('div'); sb.id = 'fu-sched'; sb.className = 'fu-edit'; start.closest('.field').after(sb); }
+  const s = p ? schedOf(p) : { days: 0, off: [5], hol: [], from: '', to: '' };
+  fuSched = { days: (p && p.sched && p.sched.days) || '', off: s.off.slice(), hol: (s.hol || []).map(h=> ({ ...h })), from: s.from || '', to: s.to || '' };
+  fuSchedRender();
+}
+function fuWaSame(){ const w = document.getElementById('fuWa'); if(w && !w.value) w.placeholder = document.getElementById('fuPhone').value || 'نفس الموبايل لو فاضي'; }
+function fuSchedRender(){
+  const sb = document.getElementById('fu-sched'); if(!sb || !fuSched) return; const s = fuSched;
+  sb.innerHTML = `<div class="fu-h">📅 مواعيد الشغل</div>
+    <div class="fu-g2">
+      <div class="field"><label>المدة (أيام شغل)</label><input type="number" inputmode="numeric" value="${s.days || ''}" placeholder="مثلاً 60" oninput="fuSched.days=Number(this.value)||0"></div>
+      <div class="field"><label>الساعات</label><div class="fu-hrs"><input type="time" value="${escapeHtml(s.from)}" oninput="fuSched.from=this.value"><span>لـ</span><input type="time" value="${escapeHtml(s.to)}" oninput="fuSched.to=this.value"></div></div>
+    </div>
+    <label class="fu-l">الإجازة الأسبوعية</label>
+    <div class="dp-chips">${[6,0,1,2,3,4,5].map(i=> `<button type="button" class="dp-chip ${s.off.includes(i) ? 'on' : ''}" onclick="fuOff(${i})">${WK_DAYS[i]}</button>`).join('')}</div>
+    <label class="fu-l">إجازات رسمية / الكمبوند قافل</label>
+    ${s.hol.map((h, i)=> `<div class="fu-hol"><span>🏖️ <b>${escapeHtml(h.label || 'إجازة')}</b> ${fmtDay(h.from)}${h.to && h.to !== h.from ? ' ← ' + fmtDay(h.to) : ''}</span><button type="button" onclick="fuSched.hol.splice(${i},1); fuSchedRender()">✕</button></div>`).join('')}
+    <div class="fu-holadd"><input type="date" id="fuHolF"><input type="date" id="fuHolT"><input type="text" id="fuHolL" placeholder="اسمها (عيد…)"><button type="button" class="btn btn-ghost btn-sm" onclick="fuHolAdd()">+ زوّد</button></div>`;
+}
+function fuOff(i){ const a = fuSched.off, k = a.indexOf(i); if(k >= 0) a.splice(k, 1); else a.push(i); fuSchedRender(); }
+function fuHolAdd(){ const f = document.getElementById('fuHolF').value; if(!f){ showToast('اختار تاريخ الإجازة'); return; } const t = document.getElementById('fuHolT').value || f;
+  fuSched.hol.push({ from: f, to: t < f ? f : t, label: document.getElementById('fuHolL').value.trim() }); fuSched.hol.sort((a, b)=> a.from.localeCompare(b.from)); fuSchedRender(); }
+function fuApplyEdit(p){
+  if(!p) return;
+  const ph = document.getElementById('fuPhone'), wa = document.getElementById('fuWa'), gr = document.getElementById('fuGroup');
+  if(ph){ p.clientPhone = ph.value.trim(); p.clientWa = (wa.value.trim() || ph.value.trim()); p.waGroup = gr.value.trim(); }
+  if(fuSched){
+    p.sched = Object.assign({}, p.sched || {}, { start: p.startDate || (p.sched && p.sched.start) || '', days: Number(fuSched.days) || 0, from: fuSched.from, to: fuSched.to, off: fuSched.off.slice().sort(), hol: fuSched.hol });
+  }
+}
+{ const _oe = openEditProject; openEditProject = function(){ const r = _oe.apply(this, arguments); try{ fuMountEdit(); }catch(e){ console.error(e); } return r; }; }
+{ const _oa = openAddProject; openAddProject = function(){ const r = _oa.apply(this, arguments); try{ fuMountEdit(); }catch(e){ console.error(e); } return r; }; }
+{ const _sp = saveProject; saveProject = async function(){
+  const editId = editingProjectId, n = (state.projects || []).length;
+  if(editId) fuApplyEdit(fuProj(editId));
+  const r = await _sp.apply(this, arguments);
+  if(editId){ const p = fuProj(editId); if(p && p.sched) p.sched.start = p.startDate || p.sched.start; }
+  else if((state.projects || []).length > n){ fuApplyEdit(state.projects[state.projects.length - 1]); await saveState(); }
+  return r;
+}; }
+// شاشة الأيام القديمة ← متابعة المشروع
+openProjectDays = function(pid){ return openFollow(pid || activeProjectDashboardId); };
+
+/* ---------- ٢) متابعة المشروع (تاريخه) ---------- */
+let fuPid = null, fuMore = false;
+function openFollow(pid){
+  fuPid = pid || activeProjectDashboardId; fuMore = false;
+  let ov = document.getElementById('overlay-follow');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'overlay-follow'; ov.className = 'overlay'; ov.style.zIndex = 160; ov.innerHTML = '<div class="modal" style="max-width:560px;"><button class="modal-close" onclick="closeModal(\'overlay-follow\')">×</button><div id="fu-body"></div></div>'; document.body.appendChild(ov); }
+  renderFollow(); ov.classList.add('show');
+}
+function fuEvents(p){
+  const ev = [], byDay = new Map();
+  const day = d=>{ let x = byDay.get(d); if(!x){ x = { d, kind: 'day', workers: new Map(), trades: [], did: [] }; byDay.set(d, x); ev.push(x); } return x; };
+  (state.dayPlans || []).forEach(pl=>{ if(pl.projectId !== p.id || !(pl.workers || []).length) return; const x = day(pl.date);
+    (pl.trades || []).forEach(t=> x.trades.includes(t) || x.trades.push(t));
+    pl.workers.forEach(id=>{ const w = (state.workers || []).find(y=> y.id === id); if(!w) return; const c = (pl.crew || {})[id]; x.workers.set(id, { name: w.name, crew: c, done: (pl.done || {})[id] || '' }); });
+    if(pl.progress != null) x.progress = pl.progress; });
+  (state.workers || []).forEach(w=> (w.logs || []).forEach(l=>{ if(!projectMatchesName(p, l.project)) return; const x = day(l.date);
+    const o = x.workers.get(w.id) || { name: w.name }; if(!o.crew && l.helpers) o.crew = { m: l.helpers > 1 ? 'crew' : 'helper', n: l.helpers }; if(!o.done && l.did) o.done = l.did; x.workers.set(w.id, o); }));
+  (p.stops || []).forEach(s=>{ ev.push({ d: s.from, kind: 'stop', s }); if(s.to && s.to < bdTodayStr()) ev.push({ d: bdAddDays(s.to, 1), kind: 'resume', s }); });
+  (p.changes || []).filter(c=> !c.void && c.status !== 'rejected').forEach(c=> ev.push({ d: c.date, kind: c.kind === 'edit' ? 'edit' : 'item', c }));
+  (p.notices || []).forEach(n=> ev.push({ d: String(n.at || '').slice(0, 10), kind: 'notice', n, t: n.at }));
+  ev.sort((a, b)=> b.d.localeCompare(a.d) || (a.kind === 'notice' ? -1 : 1));
+  return ev;
+}
+function renderFollow(){
+  const p = fuProj(fuPid), el = document.getElementById('fu-body'); if(!p || !el) return;
+  const r = projectDays(p), ev = fuEvents(p), show = fuMore ? ev : ev.slice(0, 40);
+  const crewTxt = c=> !c ? '' : c.m === 'crew' ? `بطقم ${c.n || ''}` : c.m === 'helper' ? 'بمساعد' : '';
+  const stopTxt = s=> (STOP_REASONS[s.reason] || {}).label || 'وقف';
+  el.innerHTML = `<h2>📋 متابعة ${escapeHtml(p.name)}</h2>
+    ${r ? `<div class="fu-sum"><span>بدأ<b>${fmtDay(r.start)}</b></span><span>اشتغلنا<b>${r.worked} يوم</b></span>${r.planned ? `<span>المدة<b>${r.planned} يوم</b></span>` : ''}${r.stop ? `<span>أيام وقف<b>${r.stop}</b></span>` : ''}${r.endPlan ? `<span>المفروض نخلص<b>${fmtDay(r.endPlan)}</b></span>` : ''}</div>`
+      : `<div class="hint" style="margin:6px 0 10px;">حط تاريخ البداية والمدة من "تعديل بيانات المشروع" عشان نحسب الأيام.</div>`}
+    <button type="button" class="btn btn-primary btn-full" onclick="closeModal('overlay-follow'); openNotify('${jsStr(p.id)}')">📣 إبلاغ العميل</button>
+    <div class="fu-tl">${show.map(x=>{
+      if(x.kind === 'day'){ const ws = [...x.workers.values()];
+        return `<div class="fu-e day"><div class="fu-d">${fmtDay(x.d)}</div><div class="fu-b"><b>👷 ${ws.length} ${ws.length === 1 ? 'عامل' : 'عمال'}</b>${x.trades.length ? ` <small>${escapeHtml(x.trades.join('، '))}</small>` : ''}${x.progress != null ? ` <small>· 📈 ${x.progress}%</small>` : ''}
+          <div class="fu-ws">${ws.map(w=> `<span>${escapeHtml(w.name)}${crewTxt(w.crew) ? ` <i>${crewTxt(w.crew)}</i>` : ''}${w.done ? ` — ${escapeHtml(w.done)}` : ''}</span>`).join('')}</div></div></div>`; }
+      if(x.kind === 'stop') return `<div class="fu-e"><div class="fu-d">${fmtDay(x.d)}</div><div class="fu-b">⏸️ <b>وقف الأعمال</b> — ${escapeHtml(stopTxt(x.s))}${x.s.note ? `: ${escapeHtml(x.s.note)}` : ''}</div></div>`;
+      if(x.kind === 'resume') return `<div class="fu-e"><div class="fu-d">${fmtDay(x.d)}</div><div class="fu-b">▶️ <b>رجعت الأعمال</b></div></div>`;
+      if(x.kind === 'item') return `<div class="fu-e"><div class="fu-d">${fmtDay(x.d)}</div><div class="fu-b">➕ <b>بند إضافي:</b> ${escapeHtml(x.c.what)} · ${fmtMoney(x.c.amount)}${x.c.days ? ` · +${x.c.days} يوم` : ''}</div></div>`;
+      if(x.kind === 'edit') return `<div class="fu-e"><div class="fu-d">${fmtDay(x.d)}</div><div class="fu-b">✏️ <b>تعديل بند:</b> ${escapeHtml(x.c.what)}${x.c.change ? ` — ${escapeHtml(x.c.change)}` : ''}${x.c.amount ? ` · ${x.c.amount > 0 ? '+' : ''}${fmtMoney(x.c.amount)}` : ''}</div></div>`;
+      if(x.kind === 'notice') return `<div class="fu-e notice"><div class="fu-d">${fmtDay(x.d)}</div><div class="fu-b">📣 <b>اتبعت للعميل:</b> ${escapeHtml(NT_KINDS[x.n.kind] ? NT_KINDS[x.n.kind].t : '')}${x.n.by ? ` <small>· ${escapeHtml(x.n.by)}</small>` : ''}<details><summary>الرسالة</summary><pre>${escapeHtml(x.n.text || '')}</pre></details></div></div>`;
+      return '';
+    }).join('') || '<div class="no-hist">لسه مفيش حاجة متسجلة في المشروع ده</div>'}</div>
+    ${!fuMore && ev.length > 40 ? `<button type="button" class="btn btn-ghost btn-full btn-sm" onclick="fuMore=true; renderFollow()">اعرض الأقدم (${ev.length - 40})</button>` : ''}`;
+}
+
+/* ---------- ٣) إبلاغ العميل ---------- */
+const NT_KINDS = {
+  stop:   { t: 'وقف الأعمال', ic: '⏸️' },
+  resume: { t: 'تشغيل الأعمال تاني', ic: '▶️' },
+  add:    { t: 'إضافة بنود', ic: '➕' },
+  edit:   { t: 'تعديل بنود', ic: '✏️' },
+};
+const NT_REASONS = { payment: 'دفعة متأخرة', client: 'بطلب العميل', decision: 'مستنيين قرار', other: 'سبب تاني' };
+let nt = null;
+function openNotify(pid, kind){
+  const p = fuProj(pid || activeProjectDashboardId); if(!p) return;
+  const open = typeof activeStop === 'function' ? activeStop(p) : null;
+  nt = { pid: p.id, kind: kind || '', reason: 'payment', from: bdTodayStr(), back: 7, note: '', inst: '', when: bdAddDays(bdTodayStr(), 1), rows: [{ what: '', amount: '', days: '' }], text: '', edited: false, open };
+  const L = installmentsStatus(p).filter(i=> i.left > 0); const late = L.find(i=> i.late) || L[0]; if(late) nt.inst = late.id;
+  let ov = document.getElementById('overlay-notify');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'overlay-notify'; ov.className = 'overlay'; ov.style.zIndex = 165; ov.innerHTML = '<div class="modal" style="max-width:520px;"><button class="modal-close" onclick="closeModal(\'overlay-notify\')">×</button><div id="nt-body"></div></div>'; document.body.appendChild(ov); }
+  renderNotify(); ov.classList.add('show');
+}
+function ntSet(k, v){ nt[k] = v; nt.edited = false; renderNotify(); }
+function ntFld(k, v){ nt[k] = v; nt.edited = false; ntPreview(); }
+function renderNotify(){
+  const p = fuProj(nt.pid), el = document.getElementById('nt-body'); if(!p || !el) return;
+  if(!nt.kind){
+    el.innerHTML = `<h2>📣 إبلاغ العميل</h2><div class="sub">${escapeHtml(p.client || 'العميل')} — ${escapeHtml(p.name)}</div>
+      <div class="nt-kinds">${Object.entries(NT_KINDS).map(([k, v])=> `<button type="button" class="nt-k" onclick="ntSet('kind','${k}')"><span>${v.ic}</span><b>${v.t}</b></button>`).join('')}</div>
+      ${!p.clientWa && !p.waGroup ? `<div class="nt-warn">رقم واتساب العميل مش متسجل — ضيفه من "تعديل بيانات المشروع" (أو هتنسخ الرسالة وتبعتها بنفسك)</div>` : ''}`;
+    return;
+  }
+  const K = NT_KINDS[nt.kind];
+  let form = '';
+  if(nt.kind === 'stop'){
+    const L = installmentsStatus(p).filter(i=> i.left > 0);
+    form = `<label class="fu-l">السبب</label><div class="dp-chips">${Object.entries(NT_REASONS).map(([k, v])=> `<button type="button" class="dp-chip ${nt.reason === k ? 'on' : ''}" onclick="ntSet('reason','${k}')">${v}</button>`).join('')}</div>
+      ${nt.reason === 'payment' ? (L.length ? `<div class="field"><label>الدفعة</label><select onchange="ntFld('inst', this.value)">${L.map(i=> `<option value="${i.id}" ${nt.inst === i.id ? 'selected' : ''}>${escapeHtml(i.what)} · ${fmtMoney(i.left)} · ${i.late ? `متأخرة ${i.late} يوم` : 'ميعادها ' + fmtDay(i.dueDate)}</option>`).join('')}</select></div>` : `<div class="nt-warn">مفيش دفعات متسجلة — اعملها من "تعديل بيانات المشروع ← الدفعات"، أو اكتب المبلغ في الملاحظة</div>`) : ''}
+      <div class="fu-g2"><div class="field"><label>هنوقف من يوم</label><input type="date" value="${nt.from}" oninput="ntFld('from', this.value)"></div>
+      ${nt.reason === 'other' ? '' : `<div class="field"><label>${nt.reason === 'payment' ? 'نرجع بعد الدفع بكام يوم' : 'نرجع بعد الرد بكام يوم'}</label><input type="number" inputmode="numeric" value="${nt.back}" oninput="ntFld('back', Number(this.value)||0)"></div>`}</div>
+      ${nt.reason === 'payment' ? '' : `<div class="field"><label>${nt.reason === 'decision' ? 'مستنيين قرار في إيه' : 'تفاصيل (اختياري)'}</label><input value="${escapeHtml(nt.note)}" oninput="ntFld('note', this.value)"></div>`}`;
+  }
+  if(nt.kind === 'resume'){
+    form = `${nt.open ? `<div class="sub">آخر وقف: ${fmtDay(nt.open.from)} — ${escapeHtml((STOP_REASONS[nt.open.reason] || {}).label || '')}</div>` : ''}
+      <div class="fu-g2"><div class="field"><label>الأعمال هترجع يوم</label><input type="date" value="${nt.when}" oninput="ntFld('when', this.value)"></div></div>
+      <div class="field"><label>كلمة زيادة (اختياري)</label><input value="${escapeHtml(nt.note)}" placeholder="مثلاً: هنبدأ بالمحارة في الدور الأول" oninput="ntFld('note', this.value)"></div>`;
+  }
+  if(nt.kind === 'add' || nt.kind === 'edit'){
+    const edit = nt.kind === 'edit';
+    form = `<div class="nt-rows">${nt.rows.map((r, k)=> `<div class="nt-row">
+        <input value="${escapeHtml(r.what)}" placeholder="${edit ? 'البند (مثلاً: أرضية الريسبشن)' : 'البند (مثلاً: سيراميك البلكونة)'}" oninput="nt.rows[${k}].what=this.value; nt.edited=false; ntPreview()">
+        ${edit ? `<input value="${escapeHtml(r.change || '')}" placeholder="التعديل (مثلاً: بورسلين بدل سيراميك)" oninput="nt.rows[${k}].change=this.value; nt.edited=false; ntPreview()">` : ''}
+        <div class="nt-row2"><input type="number" inputmode="decimal" value="${r.amount}" placeholder="${edit ? 'فرق السعر (+ أو −)' : 'السعر'}" oninput="nt.rows[${k}].amount=this.value; nt.edited=false; ntPreview()">
+        <input type="number" inputmode="numeric" value="${r.days}" placeholder="أيام زيادة" oninput="nt.rows[${k}].days=this.value; nt.edited=false; ntPreview()">
+        ${nt.rows.length > 1 ? `<button type="button" onclick="nt.rows.splice(${k},1); nt.edited=false; renderNotify()">✕</button>` : ''}</div></div>`).join('')}</div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="nt.rows.push({what:'',amount:'',days:''}); renderNotify()">+ بند تاني</button>`;
+  }
+  el.innerHTML = `<h2>${K.ic} ${K.t}</h2><div class="sub"><a href="#" onclick="ntSet('kind',''); return false;">‹ رجوع</a> · ${escapeHtml(p.client || 'العميل')} — ${escapeHtml(p.name)}</div>
+    ${form}
+    <label class="fu-l">الرسالة (تقدر تعدّل فيها)</label>
+    <textarea id="ntText" class="nt-text" oninput="nt.text=this.value; nt.edited=true"></textarea>
+    <div class="nt-send">
+      ${p.clientWa ? `<button type="button" class="btn btn-primary" onclick="ntSend('client')">💬 ابعت للعميل</button>` : ''}
+      ${p.waGroup ? `<button type="button" class="btn btn-ghost" onclick="ntSend('group')">👥 للجروب</button>` : ''}
+      <button type="button" class="btn btn-ghost" onclick="ntSend('copy')">📋 انسخ${p.clientWa || p.waGroup ? '' : ' وابعتها'}</button>
+    </div>`;
+  ntPreview();
+}
+function ntMoney(n){ return fmtMoney(n).replace('.00', ''); }
+function ntBuild(){
+  const p = fuProj(nt.pid); const I = fuIntro(p), O = fuOutro();
+  if(nt.kind === 'stop'){
+    const from = FD(nt.from), back = nt.back ? `خلال ${nt.back} ${nt.back <= 10 ? 'أيام' : 'يوم'}` : 'على طول';
+    if(nt.reason === 'payment'){
+      const i = installmentsStatus(p).find(x=> x.id === nt.inst);
+      const what = i ? `${i.paid > 0 ? 'باقي ' : ''}الدفعة المستحقة (${i.what}) بقيمة ${ntMoney(i.left)}${i.dueDate ? `، اللي كان ميعادها ${FD(i.dueDate)}` : ''}` : 'الدفعة المستحقة';
+      return `${I}\n\nبنعتذر لحضرتك، هنضطر نوقف الأعمال في الموقع ابتداءً من ${from}، لحين سداد ${what}.\n\nأول ما الدفعة توصل، بنرجع نستكمل الأعمال ${back} من تاريخ السداد — الوقت ده محتاجينه عشان نرجّع العمالة ونجهّز الخامات من تاني.\n\nولو فيه أي حاجة حضرتك محتاج تتكلم فيها بخصوص الدفعة، إحنا تحت أمرك.\n\n${O}`;
+    }
+    if(nt.reason === 'client') return `${I}\n\nزي ما اتفقنا مع حضرتك، هنوقف الأعمال في الموقع ابتداءً من ${from}${nt.note ? ` (${nt.note})` : ''}.\n\nأول ما حضرتك تحب نرجع، بلّغنا وبنرجع نستكمل ${back} من تاريخ إبلاغ حضرتك، عشان نرتّب العمالة والخامات.\n\n${O}`;
+    if(nt.reason === 'decision') return `${I}\n\nهنضطر نوقف الأعمال في الموقع ابتداءً من ${from}، لحين ما نوصل لقرار بخصوص: ${nt.note || '...'}.\n\nمحتاجين رد حضرتك عشان نقدر نكمّل، وبعد القرار بنرجع نستكمل ${back}.\n\n${O}`;
+    return `${I}\n\nبنبلّغ حضرتك إن الأعمال في الموقع هتقف ابتداءً من ${from}${nt.note ? `، بسبب: ${nt.note}` : ''}.\n\nوهنبلّغ حضرتك بميعاد الرجوع أول ما يتحدد.\n\n${O}`;
+  }
+  if(nt.kind === 'resume'){
+    const paid = nt.open && nt.open.reason === 'payment';
+    return `${I}\n\n${paid ? 'شكرًا لحضرتك على سداد الدفعة 🙏\n' : ''}يسعدنا نبلّغ حضرتك إن الأعمال في الموقع هترجع تشتغل من ${FD(nt.when)}.${nt.note ? `\n${nt.note}` : ''}\n\nوهنكون مع حضرتك بالتحديثات أول بأول.\n\n${fuSign().me} — ${fuSign().co}`;
+  }
+  const rows = nt.rows.filter(r=> r.what.trim());
+  if(nt.kind === 'add'){
+    const tot = rows.reduce((s, r)=> s + (Number(r.amount) || 0), 0), days = rows.reduce((s, r)=> s + (Number(r.days) || 0), 0);
+    const v = projValue(p);
+    return `${I}\n\nحابين نأكد مع حضرتك البنود الإضافية اللي اتطلبت:\n${rows.map((r, k)=> `${k + 1}) ${r.what.trim()}${Number(r.amount) ? ` — ${ntMoney(r.amount)}` : ''}${Number(r.days) ? ` (+${r.days} يوم)` : ''}`).join('\n') || '1) ...'}\n\n${rows.length > 1 && tot ? `إجمالي الإضافات: ${ntMoney(tot)}\n` : ''}${days ? `ومدة التنفيذ هتزيد ${days} ${days <= 10 ? 'أيام' : 'يوم'}.\n` : ''}${v.total && tot ? `قيمة المشروع بعد الإضافة: ${ntMoney(v.total + tot)}\n` : ''}\nبرجاء تأكيد موافقة حضرتك بالرد على الرسالة دي، عشان نبدأ التنفيذ.\n\n${fuOutro()}`;
+  }
+  if(nt.kind === 'edit'){
+    const tot = rows.reduce((s, r)=> s + (Number(r.amount) || 0), 0), days = rows.reduce((s, r)=> s + (Number(r.days) || 0), 0);
+    return `${I}\n\nبخصوص التعديلات اللي اتطلبت على البنود:\n${rows.map((r, k)=> `${k + 1}) ${r.what.trim()}${r.change ? `: ${r.change.trim()}` : ''}${Number(r.amount) ? ` — ${Number(r.amount) > 0 ? 'زيادة' : 'توفير'} ${ntMoney(Math.abs(Number(r.amount)))}` : ' — من غير فرق في السعر'}`).join('\n') || '1) ...'}\n\n${tot ? `صافي الفرق: ${tot > 0 ? 'زيادة' : 'توفير'} ${ntMoney(Math.abs(tot))}\n` : ''}${days ? `والمدة هتزيد ${days} ${days <= 10 ? 'أيام' : 'يوم'}.\n` : ''}\nبرجاء تأكيد موافقة حضرتك بالرد على الرسالة دي، عشان نبدأ التنفيذ.\n\n${fuOutro()}`;
+  }
+  return '';
+}
+function ntPreview(){ const t = document.getElementById('ntText'); if(!t) return; if(!nt.edited){ nt.text = ntBuild(); t.value = nt.text; } }
+function ntSend(to){
+  const p = fuProj(nt.pid); if(!p) return;
+  const text = (document.getElementById('ntText').value || '').trim(); if(!text){ showToast('الرسالة فاضية'); return; }
+  const rows = nt.rows.filter(r=> r.what.trim());
+  if((nt.kind === 'add' || nt.kind === 'edit') && !rows.length){ showToast('اكتب البند'); return; }
+  if(nt.kind === 'add' && rows.some(r=> !(Number(r.amount) > 0))){ showToast('اكتب سعر كل بند'); return; }
+  // ١) الرسالة الأول (من غير ما نستنى الحفظ)
+  if(to === 'copy'){ try{ navigator.clipboard.writeText(text); }catch(e){} if(window.IbtkarNative && IbtkarNative.share){ try{ IbtkarNative.share(JSON.stringify({ title: p.name, text })); }catch(e){} } else showToast('📋 الرسالة اتنسخت'); }
+  else sendWa(p, to, text);
+  // ٢) نسجّل اللي حصل
+  const today = bdTodayStr(), me = getDeviceUser() || '';
+  if(nt.kind === 'stop'){
+    p.stops = p.stops || [];
+    const open = typeof activeStop === 'function' ? activeStop(p) : null;
+    if(!open) p.stops.push({ id: uid(), reason: nt.reason, from: nt.from || today, to: '', note: nt.reason === 'payment' ? ((installmentsStatus(p).find(x=> x.id === nt.inst) || {}).what || '') : nt.note, by: me, at: new Date().toISOString(), sent: to, inst: nt.inst || '' });
+    p.stops.sort((a, b)=> a.from.localeCompare(b.from));
+  }
+  if(nt.kind === 'resume'){
+    (p.stops || []).forEach(s=>{ if(!s.to || s.to >= nt.when){ const y = bdAddDays(nt.when, -1); s.to = y < s.from ? s.from : y; } });
+  }
+  if(nt.kind === 'add' || nt.kind === 'edit'){
+    p.changes = p.changes || []; let no = p.changes.reduce((m, c)=> Math.max(m, c.no || 0), 0);
+    rows.forEach(r=> p.changes.push({ id: uid(), no: ++no, kind: nt.kind === 'edit' ? 'edit' : 'add', what: r.what.trim(), change: (r.change || '').trim(), amount: Number(r.amount) || 0, days: Number(r.days) || 0, date: today, status: 'approved', at: new Date().toISOString(), by: me }));
+  }
+  p.notices = p.notices || [];
+  p.notices.push({ id: uid(), kind: nt.kind, text, at: new Date().toISOString(), by: me, to });
+  closeModal('overlay-notify');
+  try{ pdInfoRefresh(); }catch(e){}
+  try{ feedPush(`📣 ${NT_KINDS[nt.kind].t} — ${p.name}`); }catch(e){}
+  setTimeout(()=>{ saveState().catch(()=>{}); try{ const st = p.checkin && p.checkin.token && typeof ciPublish === 'function'; if(st) ciPublish(p); }catch(e){} }, 50);
+  showToast('✅ اتسجل في متابعة المشروع');
+}
+
+// أي زرار قديم لوقف/رجوع الشغل يفتح إبلاغ العميل (فوري، من غير ما يستنى الحفظ)
+openStopWork = function(){ return openNotify(schedPid || activeProjectDashboardId, 'stop'); };
+resumeWork = function(){ return openNotify(schedPid || activeProjectDashboardId, 'resume'); };
+
+/* ---------- ٤) صفحة المشروع: من غير أحمر، ومن غير أيام/عمال (راحوا للمتابعة) ---------- */
+{ const _opd = openProjectDashboard; openProjectDashboard = function(id){
+  const r = _opd.apply(this, arguments);
+  try{
+    const wl = document.getElementById('pd-workers-list');
+    if(wl){ wl.style.display = 'none'; const mv = document.getElementById('pd-move'); if(mv) mv.style.display = 'none'; let h = wl.previousElementSibling; while(h && h.id === 'pd-move') h = h.previousElementSibling; if(h && h.classList.contains('sub')) h.style.display = 'none'; }
+  }catch(e){}
+  return r;
+}; }
+</script>
+<style>
+.stop-badge, #pd-days-line, #pd-days-tile{ display:none !important; }
+.pd-act.notify{ background:var(--charcoal,#2E2A2C); color:#fff; border-color:var(--charcoal,#2E2A2C); }
+.fu-edit{ margin:-4px 0 12px; }
+.fu-g2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .fu-g2 .field{ margin-bottom:8px; }
+.fu-g2 input{ width:100%; box-sizing:border-box; }
+.fu-h{ font-weight:800; margin:6px 0 8px; }
+.fu-l{ display:block; font-size:13px; font-weight:700; color:#6B5E52; margin:8px 0 6px; }
+.fu-hrs{ display:flex; align-items:center; gap:4px; } .fu-hrs input{ min-width:0; flex:1; }
+.fu-hol{ display:flex; justify-content:space-between; align-items:center; background:#FAF7F3; border-radius:10px; padding:6px 10px; margin-bottom:4px; font-size:13px; } .fu-hol button{ border:0; background:none; color:#B0584F; cursor:pointer; }
+.fu-holadd{ display:grid; grid-template-columns:1fr 1fr; gap:6px; } .fu-holadd input{ min-width:0; padding:8px; border:1.5px solid var(--border,#E6DED2); border-radius:10px; font:13px Tajawal,sans-serif; } .fu-holadd #fuHolL{ grid-column:1 / 2; }
+.fu-sum{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.fu-sum span{ flex:1; min-width:84px; background:#F6F1EA; border-radius:10px; padding:6px 10px; font-size:11px; color:#8C8177; display:flex; flex-direction:column; } .fu-sum b{ font-size:14px; color:#2E2A2C; }
+.fu-tl{ margin-top:12px; border-inline-start:2px solid #EDE6DD; padding-inline-start:10px; display:flex; flex-direction:column; gap:8px; }
+.fu-e{ display:grid; grid-template-columns:64px 1fr; gap:8px; font-size:13.5px; position:relative; }
+.fu-e::before{ content:''; position:absolute; inset-inline-start:-15px; top:6px; width:8px; height:8px; border-radius:50%; background:#D8C8B4; }
+.fu-e.day::before{ background:#5FAF7A; } .fu-e.notice::before{ background:#D59663; }
+.fu-d{ font-size:12px; font-weight:700; color:#8C8177; padding-top:1px; }
+.fu-b small{ color:#8C8177; }
+.fu-ws{ display:flex; flex-direction:column; gap:2px; margin-top:3px; font-size:12.5px; color:#4A4246; } .fu-ws i{ font-style:normal; font-size:11px; background:#F1ECE5; border-radius:6px; padding:0 6px; }
+.fu-b details{ margin-top:4px; } .fu-b summary{ font-size:12px; color:#A0672F; cursor:pointer; } .fu-b pre{ white-space:pre-wrap; font:12.5px Tajawal,sans-serif; background:#FAF7F3; border-radius:8px; padding:8px; margin:4px 0 0; }
+.nt-kinds{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.nt-k{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:16px 8px; border:1.5px solid var(--border,#E6DED2); border-radius:14px; background:#fff; cursor:pointer; font:700 14px Tajawal,sans-serif; } .nt-k span{ font-size:26px; }
+.nt-warn{ margin-top:10px; background:#FFF3DF; color:#7A5418; border-radius:10px; padding:8px 10px; font-size:12.5px; }
+.nt-text{ width:100%; box-sizing:border-box; min-height:230px; border:1.5px solid var(--border,#E6DED2); border-radius:12px; padding:10px; font:14px/1.6 Tajawal,sans-serif; background:#FCFAF7; }
+.nt-send{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; } .nt-send .btn{ flex:1; }
+.nt-rows{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+.nt-row{ display:flex; flex-direction:column; gap:6px; background:#FAF7F3; border-radius:12px; padding:8px; }
+.nt-row input{ width:100%; box-sizing:border-box; padding:9px; border:1.5px solid var(--border,#E6DED2); border-radius:10px; font:14px Tajawal,sans-serif; min-width:0; }
+.nt-row2{ display:flex; gap:6px; } .nt-row2 button{ border:0; background:none; color:#B0584F; font-size:16px; cursor:pointer; }
+</style>
+<!-- V3MOD:mod_follow.js:end -->
 </body>
 </html>
