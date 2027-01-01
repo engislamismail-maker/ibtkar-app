@@ -522,6 +522,7 @@ public class MainActivity extends Activity {
                 android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
                 o.put("battery", pm == null || pm.isIgnoringBatteryOptimizations(getPackageName()));
                 o.put("next", getSharedPreferences(NotifyReceiver.PREFS, MODE_PRIVATE).getLong("nextMorning", 0));
+                o.put("nextEvening", getSharedPreferences(NotifyReceiver.PREFS, MODE_PRIVATE).getLong("nextEvening", 0));
                 o.put("brand", Build.MANUFACTURER);
                 return o.toString();
             } catch (Exception e) { return "{}"; }

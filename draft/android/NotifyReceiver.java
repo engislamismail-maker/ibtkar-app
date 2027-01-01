@@ -48,6 +48,8 @@ public class NotifyReceiver extends BroadcastReceiver {
     static final String ACTION_MORNING = "com.ibtkar.app.MORNING";
     static final String ACTION_FEED = "com.ibtkar.app.FEED_CHECK";
     static final String ACTION_SNOOZE = "com.ibtkar.app.MORNING_SNOOZE";
+    static final String ACTION_EVENING = "com.ibtkar.app.EVENING";
+    static final String ACTION_EVENING_SNOOZE = "com.ibtkar.app.EVENING_SNOOZE";
     static final String ACTION_BACKUP = "com.ibtkar.app.NIGHTLY_BACKUP";
     static final String DB = "https://ibtkar-system-default-rtdb.firebaseio.com/";
     static final String DATA_PATH = "ibtkar_draft_v1";       // عند النقل للأساسي: ibtkar_sync_v2
@@ -66,6 +68,11 @@ public class NotifyReceiver extends BroadcastReceiver {
             scheduleMorning(ctx); // اللي بعده بكرة
         } else if (ACTION_SNOOZE.equals(a)) {
             showMorningNow(ctx);
+        } else if (ACTION_EVENING.equals(a)) {
+            showEvening(ctx);
+            scheduleEvening(ctx); // اللي بعده بكرة
+        } else if (ACTION_EVENING_SNOOZE.equals(a)) {
+            showEveningNow(ctx);
         } else if (ACTION_BACKUP.equals(a)) {
             scheduleBackup(ctx); // الليلة الجاية
             final PendingResult pr = goAsync();
@@ -88,6 +95,7 @@ public class NotifyReceiver extends BroadcastReceiver {
     static void schedule(Context ctx) {
         ensureChannels(ctx);
         scheduleMorning(ctx);
+        scheduleEvening(ctx);
         scheduleBackup(ctx);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
@@ -108,6 +116,18 @@ public class NotifyReceiver extends BroadcastReceiver {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("nextMorning", c.getTimeInMillis()).apply();
     }
 
+    /** منبّه ٦ المغرب: "كل واحد عمل إيه النهارده". */
+    static void scheduleEvening(Context ctx) {
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, 18);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        if (c.getTimeInMillis() <= System.currentTimeMillis() + 5_000L) c.add(Calendar.DAY_OF_YEAR, 1);
+        setAlarm(ctx, c.getTimeInMillis(), pending(ctx, ACTION_EVENING, 6));
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("nextEvening", c.getTimeInMillis()).apply();
+    }
+
     /** بيبص على اللي اتعمل كل دقيقتين تقريباً (لما الموبايل نايم Android بيأخّرها شوية). */
     static void scheduleFeed(Context ctx, long delay) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
@@ -123,6 +143,10 @@ public class NotifyReceiver extends BroadcastReceiver {
     /** فكّرني بعد كام دقيقة (من شاشة المنبّه). */
     static void snooze(Context ctx, int minutes) {
         setAlarm(ctx, System.currentTimeMillis() + minutes * 60_000L, pending(ctx, ACTION_SNOOZE, 3));
+    }
+
+    static void snoozeEvening(Context ctx, int minutes) {
+        setAlarm(ctx, System.currentTimeMillis() + minutes * 60_000L, pending(ctx, ACTION_EVENING_SNOOZE, 7));
     }
 
     /** منبّه بالظبط زي تطبيقات المنبّه (setAlarmClock) — ولو مفيش صلاحية، أقرب حاجة ليه. */
@@ -192,6 +216,45 @@ public class NotifyReceiver extends BroadcastReceiver {
     private static PendingIntent alarmScreen(Context ctx) {
         Intent i = new Intent(ctx, AlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         return PendingIntent.getActivity(ctx, 12, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent eveningScreen(Context ctx) {
+        Intent i = new Intent(ctx, AlarmActivity.class).putExtra("kind", "evening")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        return PendingIntent.getActivity(ctx, 14, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent openDayReport(Context ctx) {
+        Intent i = new Intent(ctx, MainActivity.class).putExtra("launchAction", "dayreport")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(ctx, 15, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static void showEvening(Context ctx) {
+        if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) return;
+        showEveningNow(ctx);
+    }
+
+    static void showEveningNow(Context ctx) {
+        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String user = p.getString("user", "");
+        String line = "سجّل كل واحد عمل إيه النهارده ووصلنا لفين في كل مشروع";
+        ensureChannels(ctx);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CH_MORNING)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle("🌙 خلصنا النهارده" + (user.isEmpty() ? "" : " يا " + user))
+                .setContentText(line)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(line))
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setContentIntent(openDayReport(ctx))
+                .setFullScreenIntent(eveningScreen(ctx), true)
+                .addAction(0, "افتح البرنامج", openDayReport(ctx));
+        try {
+            NotificationManagerCompat.from(ctx).notify(902, b.build());
+        } catch (SecurityException ignored) { }
     }
 
     private static PendingIntent openApp(Context ctx) {

@@ -7088,9 +7088,7 @@ async function saveProject(){
     const p = state.projects.find(x=>x.id===editingProjectId);
     if(p) Object.assign(p, { name, client, startDate, location, mapUrl, details, notes });
   }else{
-    // seed a starting snag list so every new project has a ready-to-fill punch list
-    const startingSnagList = [1,2,3,4].map(()=> ({ id: uid(), task: '', category: '', assignee: '', done: false, createdAt: new Date().toISOString() }));
-    state.projects.push({ id: uid(), name, client, startDate, location, mapUrl, details, notes, createdAt: new Date().toISOString(), snagList: startingSnagList });
+    state.projects.push({ id: uid(), name, client, startDate, location, mapUrl, details, notes, createdAt: new Date().toISOString() });
   }
   { // نسبة الإشراف بتاعة المشروع ده
     const raw = document.getElementById('projAdminPct').value, pct = raw === '' ? null : Number(raw);
@@ -11298,7 +11296,7 @@ function openDayPlan(){
     if(last) pick = dpPlansFor(last).map(x=>x.projectId);
   }
   const data = {};
-  existing.forEach(x=>{ data[x.projectId] = { trades:[...x.trades], workers:[...x.workers], note:x.note||'', logDays:false }; });
+  existing.forEach(x=>{ data[x.projectId] = { trades:[...x.trades], workers:[...x.workers], crew:{...(x.crew||{})}, done:{...(x.done||{})}, note:x.note||'', logDays:true }; });
   dp = { date, step:'projects', projects: pick.filter(id=> v2Projects().some(p=>p.id===id)), idx:0, data };
   dpRender();
   document.getElementById('overlay-day-plan').classList.add('show');
@@ -11360,19 +11358,22 @@ function dpListen(){
 }; }
 async function dpSave(){
   const me = getDeviceUser(), date = dp.date;
-  state.dayPlans = (state.dayPlans||[]).filter(x=> !(x.date===date && dp.projects.includes(x.projectId)));
+  dp.old = {}; dpPlansFor(date).forEach(x=>{ dp.old[x.projectId] = x; });
+  state.dayPlans = (state.dayPlans||[]).filter(x=> !(x.date===date && (dp.projects.includes(x.projectId) || dp.old[x.projectId])));
   let days = 0; const lines = [];
   dp.projects.forEach(id=>{
     const p = (state.projects||[]).find(x=>x.id===id); if(!p) return;
     const d = dp.data[id] || { trades:[], workers:[], note:'' };
-    state.dayPlans.push({ id: uid(), date, projectId: id, trades: d.trades, workers: d.workers, note: (d.note||'').trim(), by: me || '', at: new Date().toISOString() });
+    const old = (dp.old||{})[id] || {};
+    state.dayPlans.push({ ...old, id: old.id || uid(), date, projectId: id, trades: d.trades, workers: d.workers, crew: d.crew || {}, note: (d.note||'').trim(), by: me || '', at: new Date().toISOString() });
     if(d.logDays){
       d.workers.forEach(wid=>{
         const w = (state.workers||[]).find(x=>x.id===wid); if(!w) return;
-        if((w.logs||[]).some(l=> l.date===date && projectMatchesName(p, l.project))) return; // متسجل قبل كده
+        const had = (w.logs||[]).find(l=> l.date===date && projectMatchesName(p, l.project));
+        if(had){ if(!had.paid) had.helpers = dpHelpers(d, wid); return; } // متسجل قبل كده
         w.logs = w.logs || [];
         const loc = dpProjectLoc(p);
-        w.logs.unshift({ id: uid(), date, project: loc, helpers: 0, startTime: null, endTime: null, note: 'شغل النهارده' + (d.trades.length ? ': ' + d.trades.join('، ') : ''), code: formatLogCode(loc, date), paid: false });
+        w.logs.unshift({ id: uid(), date, project: loc, helpers: dpHelpers(d, wid), startTime: null, endTime: null, note: 'شغل النهارده' + (d.trades.length ? ': ' + d.trades.join('، ') : ''), code: formatLogCode(loc, date), paid: false });
         days++;
       });
     }
@@ -11894,7 +11895,8 @@ function renderTodayCard(){
   const groups = new Map();
   const g = (key, label)=>{ if(!groups.has(key)) groups.set(key, { label, trades: [], note: '', workers: [], suppliers: [] }); return groups.get(key); };
   const projOf = name=> (state.projects||[]).find(p=> projectMatchesName(p, name));
-  plans.forEach(pl=>{ const p = (state.projects||[]).find(x=>x.id===pl.projectId); if(!p) return; const x = g(p.id, p.name); x.trades = pl.trades; x.note = pl.note; });
+  plans.forEach(pl=>{ const p = (state.projects||[]).find(x=>x.id===pl.projectId); if(!p) return; const x = g(p.id, p.name); x.trades = pl.trades; x.note = pl.note; if(pl.eveAt) x.progress = pl.progress; });
+  (state.projects||[]).forEach(p=>{ const st = typeof activeStop==='function' && activeStop(p); if(st && groups.has(p.id)) groups.get(p.id).stop = STOP_REASONS[st.reason].label; });
   (state.workers||[]).forEach(w=> (w.logs||[]).forEach(l=>{ if(l.date!==today) return; const p = projOf(l.project); const x = g(p ? p.id : 'loc:' + l.project, p ? p.name : l.project);
     x.workers.push({ w, l }); }));
   (state.workOrders||[]).forEach(o=>{ if(o.date!==today) return; const p = projOf(o.project); g(p ? p.id : 'loc:' + o.project, p ? p.name : o.project).workers.push({ order: o }); });
@@ -11903,14 +11905,15 @@ function renderTodayCard(){
   const dayName = new Date().toLocaleDateString('ar-EG',{ weekday:'long', day:'numeric', month:'long', numberingSystem:'latn' });
   const workerRow = ({ w, l, order })=>{
     if(order) return `<div class="tc-w"><span><b>${escapeHtml(order.workerName||'')}</b>${order.role ? ' — ' + escapeHtml(order.role) : ''} <small>(أمر عمل)</small></span></div>`;
-    return `<div class="tc-w ${l.late ? 'late' : ''}"><span><b>${escapeHtml(w.name)}</b>${w.role ? ' — ' + escapeHtml(w.role) : ''}${l.late ? ' <em>⏰ اتأخر</em>' : ''}</span>
+    const hp = Number(l.helpers)||0, mode = hp===0 ? 'لوحده' : hp===1 ? 'بمساعد' : `بطقم (${hp} معاه)`;
+    return `<div class="tc-w ${l.late ? 'late' : ''}"><span><b>${escapeHtml(w.name)}</b>${w.role ? ' — ' + escapeHtml(w.role) : ''} <span class="wk-mode">${mode}</span>${l.late ? ' <em>⏰ اتأخر</em>' : ''}${l.did ? `<small class="tc-did">✓ ${escapeHtml(l.did)}</small>` : ''}</span>
       <span class="tc-acts"><button type="button" onclick="tcLate('${w.id}','${l.id}')">${l.late ? 'جه بدري' : 'اتأخر'}</button><button type="button" onclick="tcAbsent('${w.id}','${l.id}')">ماجاش</button></span></div>`;
   };
   const list = [...groups.values()];
   el.innerHTML = `<div class="tc">
-    <div class="tc-h"><b>☀️ شغل النهارده</b><small>${dayName}</small><span class="tc-hb"><button type="button" class="btn btn-ghost btn-sm" onclick="openDayPlan()">${plans.length ? '✏️ تعديل' : '+ سجّل'}</button></span></div>
+    <div class="tc-h"><b>☀️ شغل النهارده</b><small>${dayName}</small><span class="tc-hb"><button type="button" class="btn btn-ghost btn-sm" onclick="openWorkVoice()">🎙️</button><button type="button" class="btn btn-ghost btn-sm" onclick="openDayPlan()">${plans.length ? '✏️ تعديل' : '+ سجّل'}</button></span></div>
     ${list.length ? list.map(x=>`<div class="tc-p">
-      <div class="tc-pn">📍 ${escapeHtml(x.label)}${x.trades.length ? ` <span class="tc-tr">${escapeHtml(x.trades.join('، '))}</span>` : ''}</div>
+      <div class="tc-pn">📍 ${escapeHtml(x.label)}${x.trades.length ? ` <span class="tc-tr">${escapeHtml(x.trades.join('، '))}</span>` : ''}${x.progress != null ? ` <span class="wk-pct">${x.progress}%</span>` : ''}${x.stop ? ` <span class="stop-badge">⛔ واقف: ${escapeHtml(x.stop)}</span>` : ''}</div>
       ${x.note ? `<div class="tc-note">📝 ${escapeHtml(x.note)}</div>` : ''}
       ${x.workers.map(workerRow).join('')}
       ${x.suppliers.map(({s,j})=>`<div class="tc-w"><span>🔧 <b>${escapeHtml(s.name)}</b>${s.specialty ? ' — ' + escapeHtml(s.specialty) : ''}${j.type ? ' <small>' + escapeHtml(j.type) + '</small>' : ''}</span></div>`).join('')}
@@ -11918,6 +11921,7 @@ function renderTodayCard(){
     </div>`).join('') : `<button type="button" class="btn btn-gold btn-full" onclick="openDayPlan()">☀️ سجّل شغل النهارده — المشاريع ومين رايح فين</button>`}
     ${tasks.length ? `<div class="tc-tasks"><b>📋 مطلوب النهارده</b>${tasks.map(({p,r})=>`<div>• ${escapeHtml(r.task || r.category || '')} <small>— ${escapeHtml(p.name)}</small></div>`).join('')}</div>` : ''}
     ${list.length ? `<button type="button" class="tc-add" onclick="openDayPlan()">+ زوّد عامل أو مشروع</button>` : ''}
+    ${plans.length && new Date().getHours() >= 15 ? `<button type="button" class="btn ${plans.some(x=> x.eveAt) ? 'btn-ghost' : 'btn-primary'} btn-full" style="margin-top:8px;" onclick="openDayReport()">${plans.some(x=> x.eveAt) ? '🌙 تعديل اللي اتعمل النهارده' : '🌙 سجّل كل واحد عمل إيه'}</button>` : ''}
   </div>`;
 }
 renderHomeDayPlan = renderTodayCard;
@@ -15078,5 +15082,530 @@ document.addEventListener('input', e=>{ if(e.target && (e.target.id==='expProjec
 .v3-pchip.other{ border-style:dashed; color:#8C8177; }
 </style>
 <!-- V3MOD:mod_acc.js:end -->
+<!-- V3MOD:mod_work.js:start -->
+<script>
+/* =====================================================================================
+   V3 👷 حركة العمال + 📅 أيام المشروع + ⛔ وقف العمل
+   - شغل النهارده (٩ الصبح): لكل عامل في الموقع ← لوحده / بمساعد / بطقم (كام واحد معاه).
+   - اللي اتعمل النهارده (٦ المغرب): كل واحد عمل إيه + المشروع وصل كام %.
+   - بالصوت: "النهارده علي كان في نيو جيزة عمل محارة" ← يتسجل في شغل النهارده.
+   - أيام المشروع: البداية، المدة، الإجازات الأسبوعية والرسمية/الكمبوند، مواعيد الشغل،
+     رقم واتساب العميل ولينك الجروب.
+   - وقف العمل: من يوم لحد يوم + السبب + رسالة واتساب جاهزة للعميل أو الجروب.
+   - أرقام لكل مشروع: عدّى كام يوم، منهم كام إجازة، كام وقف (وبسبب إيه)، اشتغلنا فعلاً كام يوم.
+   ===================================================================================== */
+const WK_DAYS = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+const STOP_REASONS = {
+  client:   { ic:'🙋', label:'العميل طلب' },
+  payment:  { ic:'💳', label:'دفعة متأخرة' },
+  decision: { ic:'🤔', label:'مستنيين قرار' },
+  other:    { ic:'📝', label:'سبب تاني' }
+};
+const CREW_MODES = { alone:'لوحده', helper:'بمساعد', crew:'بطقم' };
+
+/* ---------- ١) شغل النهارده: لوحده / بمساعد / بطقم ---------- */
+function dpHelpers(d, wid){ const c = (d && d.crew || {})[wid]; return !c ? 0 : c.m==='helper' ? 1 : c.m==='crew' ? Math.max(1, Number(c.n)||2) : 0; }
+function crewLabel(c){ return !c || c.m==='alone' || !c.m ? 'لوحده' : c.m==='helper' ? 'بمساعد' : `بطقم (${Math.max(1, Number(c.n)||2)} معاه)`; }
+function dpSetCrew(wid, m){
+  const d = dp.data[dp.projects[dp.idx]]; d.crew = d.crew || {};
+  const cur = d.crew[wid] || {};
+  if(m==='crew'){
+    const n = Number(prompt('كام واحد معاه في الطقم؟', cur.n || 3));
+    if(!n || n < 1) return;
+    d.crew[wid] = { m:'crew', n };
+  } else d.crew[wid] = { m };
+  dpRender();
+}
+{ const _dr = dpRender; dpRender = function(){
+  _dr();
+  if(!dp || dp.step!=='project') return;
+  const d = dp.data[dp.projects[dp.idx]]; if(!d) return; d.crew = d.crew || {};
+  if(!d.workers.length) return;
+  const body = document.getElementById('dp-body');
+  const box = document.createElement('div');
+  box.innerHTML = `<div class="dp-q">👥 كل واحد جاي إزاي؟</div>
+    ${d.workers.map(wid=>{ const w = (state.workers||[]).find(x=> x.id===wid); if(!w) return ''; const c = d.crew[wid] || { m:'alone' };
+      return `<div class="crew-row"><b>${escapeHtml(w.name)}</b><div class="crew-opts">${Object.entries(CREW_MODES).map(([k, l])=>
+        `<button type="button" class="dp-chip ${c.m===k?'on':''}" onclick="dpSetCrew('${wid}','${k}')">${k==='crew' && c.m==='crew' ? `بطقم (${c.n})` : l}</button>`).join('')}</div></div>`; }).join('')}`;
+  const logLabel = body.querySelector('#dpLog'); const anchor = logLabel ? logLabel.closest('label') : null;
+  if(anchor) anchor.before(box); else body.appendChild(box);
+}; }
+
+/* ---------- ٢) اللي اتعمل النهارده (٦ المغرب) ---------- */
+let eve = null;
+function openDayReport(date){
+  date = date || dpToday();
+  const plans = dpPlansFor(date);
+  eve = { date, data: {} };
+  plans.forEach(x=>{ const p = (state.projects||[]).find(y=> y.id===x.projectId); eve.data[x.id] = { done: { ...(x.done||{}) }, progress: x.progress != null ? x.progress : (p && p.progress) || 0, note: x.eveNote || '' }; });
+  let el = document.getElementById('overlay-day-report');
+  if(!el){
+    el = document.createElement('div'); el.className = 'overlay'; el.id = 'overlay-day-report';
+    el.innerHTML = `<div class="modal" style="max-width:560px;"><button class="modal-close" onclick="closeModal('overlay-day-report')">×</button>
+      <h2 style="margin-top:0;">🌙 اللي اتعمل النهارده</h2><div class="sub" id="eve-date"></div><div id="eve-body"></div>
+      <div class="modal-actions" id="eve-foot"></div></div>`;
+    document.body.appendChild(el);
+  }
+  document.getElementById('eve-date').textContent = new Date(date+'T00:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',numberingSystem:'latn'});
+  const body = document.getElementById('eve-body');
+  if(!plans.length){
+    body.innerHTML = `<div class="no-hist" style="margin:14px 0;">ما اتسجلش شغل النهارده الصبح — سجّل الأول مين راح فين</div>`;
+    document.getElementById('eve-foot').innerHTML = `<button type="button" class="btn btn-primary btn-full" onclick="closeModal('overlay-day-report'); openDayPlan();">☀️ سجّل شغل النهارده</button>`;
+  } else {
+    body.innerHTML = plans.map(x=>{
+      const p = (state.projects||[]).find(y=> y.id===x.projectId), e = eve.data[x.id];
+      return `<div class="eve-proj"><div class="eve-h"><b>${escapeHtml(p ? p.name : '')}</b><small>${escapeHtml(x.trades.join('، ') || '')}</small></div>
+        ${x.workers.map(wid=>{ const w = (state.workers||[]).find(y=> y.id===wid); if(!w) return '';
+          return `<div class="eve-w"><label>👷 ${escapeHtml(w.name)} <small>${crewLabel((x.crew||{})[wid])}</small></label>
+            <div class="eve-in"><input type="text" id="eve-${x.id}-${wid}" value="${escapeHtml(e.done[wid]||'')}" placeholder="عمل إيه؟ مثلاً: محارة الريسبشن" oninput="eve.data['${x.id}'].done['${wid}']=this.value">
+            <button type="button" class="btn btn-gold btn-sm" onclick="eveListen('eve-${x.id}-${wid}')">🎙️</button></div></div>`; }).join('') || '<div class="hint">مفيش عمال متسجلين في المشروع ده النهارده</div>'}
+        <div class="eve-pct"><label>📈 المشروع وصل لفين؟ <b id="evp-${x.id}">${e.progress}%</b></label>
+          <input type="range" min="0" max="100" step="5" value="${e.progress}" oninput="eve.data['${x.id}'].progress=Number(this.value); document.getElementById('evp-${x.id}').textContent=this.value+'%'"></div>
+        <input type="text" class="eve-note" value="${escapeHtml(e.note)}" placeholder="ملاحظة (اختياري) — مثلاً: ناقص خامة، بكرة هنكمّل" oninput="eve.data['${x.id}'].note=this.value">
+      </div>`;
+    }).join('');
+    document.getElementById('eve-foot').innerHTML = `<button type="button" class="btn btn-primary btn-full" onclick="saveDayReport()">✓ احفظ</button>`;
+  }
+  el.classList.add('show');
+}
+function eveListen(id){
+  if(!(window.IbtkarNative && IbtkarNative.listen)){ showToast('الكتابة بالصوت شغالة في تطبيق الموبايل'); return; }
+  window.__speechTarget = id; IbtkarNative.listen();
+}
+async function saveDayReport(){
+  if(!eve) return;
+  const me = getDeviceUser(), lines = [];
+  dpPlansFor(eve.date).forEach(x=>{
+    const e = eve.data[x.id]; if(!e) return;
+    const p = (state.projects||[]).find(y=> y.id===x.projectId);
+    x.done = {}; Object.entries(e.done).forEach(([k, v])=>{ if((v||'').trim()) x.done[k] = v.trim(); });
+    x.progress = e.progress; x.eveNote = (e.note||'').trim(); x.eveBy = me || ''; x.eveAt = new Date().toISOString();
+    if(p){ p.progress = e.progress; p.progressAt = x.eveAt; }
+    // يتكتب كمان في يوم شغل العامل
+    Object.entries(x.done).forEach(([wid, txt])=>{
+      const w = (state.workers||[]).find(y=> y.id===wid); if(!w || !p) return;
+      const l = (w.logs||[]).find(l=> l.date===eve.date && projectMatchesName(p, l.project));
+      if(l) l.did = txt;
+    });
+    lines.push(`${p ? p.name : ''} ${e.progress}%`);
+  });
+  closeModal('overlay-day-report');
+  renderHome();
+  await saveState();
+  try{ feedPush('🌙 اللي اتعمل النهارده — ' + lines.join(' · ')); }catch(e){}
+  showToast('✅ اتحفظ اللي اتعمل النهارده');
+}
+function eveMaybeAsk(){
+  const d = new Date(); if(d.getDay()===5 || d.getHours() < 18) return;
+  const plans = dpPlansFor(dpToday()); if(!plans.length || plans.some(x=> x.eveAt)) return;
+  let asked = ''; try{ asked = localStorage.getItem('ibtkar-dayreport-asked') || ''; }catch(e){}
+  if(asked === dpToday() || document.querySelector('.overlay.show')) return;
+  try{ localStorage.setItem('ibtkar-dayreport-asked', dpToday()); }catch(e){}
+  openDayReport();
+}
+{ const _la = window.ibtkarLaunchAction; window.ibtkarLaunchAction = function(a){
+  if(a==='dayreport'){ try{ localStorage.setItem('ibtkar-dayreport-asked', bdTodayStr()); }catch(e){} setTimeout(()=> openDayReport(), 400); return; }
+  return _la && _la(a);
+}; }
+
+{ const _rh = renderHome; renderHome = function(){ _rh(); setTimeout(()=>{ try{ if(currentView==='home') eveMaybeAsk(); }catch(e){} }, 2200); }; }
+
+/* ---------- ٣) بالصوت: "النهارده علي كان في نيو جيزة عمل محارة" ---------- */
+function openWorkVoice(){
+  openVoiceEntry();
+  const t = document.getElementById('voiceText'); if(t) t.placeholder = 'مثلاً: النهارده علي كان في نيو جيزة بطقم ٣ عمل محارة، وحسن في الخمايل لوحده عمل سباكة';
+}
+function wvClauses(raw){
+  // جمل كتير في كلام واحد: بنقسم عند "،" أو "." أو " و" قبل اسم عامل
+  const names = (state.workers||[]).flatMap(w=> [w.name, (w.name||'').split(' ')[0]]).filter(Boolean).map(voiceNorm).sort((a,b)=> b.length - a.length);
+  let parts = String(raw).split(/[،,.\n؛]+/).map(x=> x.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach(pt=>{
+    const n = voiceNorm(pt); let cut = [0];
+    names.forEach(nm=>{ const re = new RegExp('\\sو\\s?' + nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '(\\s|$)', 'g'); let m; while((m = re.exec(n))) if(m.index > 0) cut.push(m.index); });
+    cut = [...new Set(cut)].sort((a,b)=> a-b);
+    if(cut.length === 1){ out.push(pt); return; }
+    // نفس الطول بعد التطبيع تقريباً — بنقسم على النص المطبّع
+    cut.forEach((c, i)=> out.push(n.slice(c, cut[i+1]).replace(/^\s*و\s?/, '').trim()));
+  });
+  return out.filter(Boolean);
+}
+function wvParseClause(txt, prevProject){
+  const v = voiceParse(txt), t = voiceNorm(txt);
+  const proj = v.project ? (state.projects||[]).find(p=> projectMatchesName(p, v.project) || voiceNorm(p.name)===voiceNorm(v.project)) : null;
+  let crew = { m:'alone' };
+  const num = (t.match(/(?:بطقم|طقم|معاه|معاهم)\s*(\d+)/) || [])[1];
+  if(/بطقم|طقم/.test(t) || (num && Number(num) > 1)) crew = { m:'crew', n: Number(num) || 3 };
+  else if(/مساعد|صبي|معاه واحد|بمساعد/.test(t)) crew = { m:'helper' };
+  const did = (t.match(/(?:^|\s)(?:عمل|عملوا|بيعمل|خلص|خلصوا|اشتغل في|شغال في|كان بيعمل)\s+(.+)$/) || [])[1] || '';
+  const trades = DP_TRADES_TOP.filter(tr=> t.includes(voiceNorm(tr)));
+  return { workers: v.workers, unsure: v.unsure, project: proj || prevProject || null, crew, did: did.trim(), trades, raw: txt };
+}
+let wvLast = null;
+function wvLooksLikeWork(t){ const u = t.replace(/(بطقم|طقم|معاه|معاهم)\s*\d+/g, ' '); return /(كان|كانوا|راح|راحوا|اشتغل|اشتغلوا|حضر|حضروا|جه|جم)\s/.test(u + ' ') && !voiceAmount(u); }
+{ const _vu = voiceUnderstand; voiceUnderstand = function(){
+  const raw = document.getElementById('voiceText').value;
+  if(!raw.trim() || !wvLooksLikeWork(voiceNorm(raw))) return _vu();
+  let prev = null;
+  const items = wvClauses(raw).map(c=>{ const it = wvParseClause(c, prev); prev = it.project; return it; }).filter(it=> it.workers.length || it.unsure.length);
+  wvLast = items;
+  const out = document.getElementById('voiceResult');
+  if(!items.length) return _vu();
+  out.innerHTML = `<div class="voice-card"><b>👷 حركة العمال النهارده</b>
+    ${items.map((it, i)=> `<div class="wv-item">
+      <div class="voice-grid">${voiceCell('المشروع', it.project && it.project.name)}${voiceCell('جاي', crewLabel(it.crew))}${voiceCell('عمل إيه', it.did || it.trades.join('، '), 'مش مذكور — تقدر تكتبه المغرب')}</div>
+      <div class="voice-cell"><span>العمال${it.unsure.length ? ' — علّم على اللي تقصده' : ''}</span>
+        ${[...it.workers.map(w=>[w,true]), ...it.unsure.map(w=>[w,false])].map(([w,on])=> `<label style="display:flex;gap:8px;align-items:center;padding:3px 0;"><input type="checkbox" class="wv-w" data-i="${i}" value="${w.id}" ${on?'checked':''}> ${escapeHtml(w.name)}</label>`).join('')}</div>
+      ${it.project ? '' : `<select class="wv-proj" data-i="${i}" style="width:100%;margin-top:6px;font-family:inherit;border:1.5px solid var(--border);border-radius:8px;padding:6px;"><option value="">اختار المشروع…</option>${v2Projects().map(p=> `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}</select>`}
+    </div>`).join('')}
+    <button type="button" class="btn btn-primary btn-full" onclick="wvSave()">✅ سجّلها في شغل النهارده</button></div>`;
+}; }
+async function wvSave(){
+  const items = wvLast || []; const date = dpToday(), me = getDeviceUser();
+  let n = 0;
+  for(let i = 0; i < items.length; i++){
+    const it = items[i];
+    const sel = document.querySelector(`.wv-proj[data-i="${i}"]`);
+    const p = it.project || (sel && sel.value ? (state.projects||[]).find(x=> x.id===sel.value) : null);
+    if(!p){ showToast('اختار المشروع الأول'); return; }
+    const ids = [...document.querySelectorAll(`.wv-w[data-i="${i}"]:checked`)].map(c=> c.value);
+    if(!ids.length) continue;
+    let x = dpPlansFor(date).find(y=> y.projectId===p.id);
+    if(!x){ x = { id: uid(), date, projectId: p.id, trades: [], workers: [], crew: {}, note: '', by: me || '', at: new Date().toISOString() }; state.dayPlans.push(x); }
+    x.crew = x.crew || {}; x.done = x.done || {};
+    it.trades.forEach(t=>{ if(!x.trades.includes(t)) x.trades.push(t); });
+    ids.forEach(wid=>{
+      if(!x.workers.includes(wid)) x.workers.push(wid);
+      x.crew[wid] = it.crew;
+      if(it.did) x.done[wid] = it.did;
+      const w = (state.workers||[]).find(y=> y.id===wid); if(!w) return;
+      w.logs = w.logs || [];
+      const had = w.logs.find(l=> l.date===date && projectMatchesName(p, l.project));
+      const helpers = it.crew.m==='helper' ? 1 : it.crew.m==='crew' ? it.crew.n : 0;
+      if(had){ if(!had.paid) had.helpers = helpers; if(it.did) had.did = it.did; }
+      else { const loc = dpProjectLoc(p); w.logs.unshift({ id: uid(), date, project: loc, helpers, startTime: null, endTime: null, note: 'بالصوت: ' + it.raw.slice(0, 80), did: it.did || '', code: formatLogCode(loc, date), paid: false }); }
+      n++;
+    });
+  }
+  if(!n){ showToast('علّم على عامل واحد على الأقل'); return; }
+  closeModal('overlay-voice');
+  try{ renderWorkers(); }catch(e){}
+  renderHome();
+  await saveState();
+  showToast(`✅ اتسجل ${n} في شغل النهارده`);
+}
+// زرار الصوت اللي برّه (الويدجت): لو الكلام عن حركة عمال بيروح لشغل النهارده، غير كده زي ما هو
+
+/* ---------- ٤) أيام المشروع ووقف العمل ---------- */
+function schedOf(p){ const s = p.sched || {}; return { start: s.start || p.startDate || '', days: Number(s.days)||0, off: Array.isArray(s.off) ? s.off : [5], hol: s.hol || [], from: s.from || '', to: s.to || '' }; }
+function inRange(d, r){ return d >= r.from && d <= (r.to || '9999-12-31'); }
+function activeStop(p){ return (p.stops||[]).find(s=> !s.to || s.to >= dpToday()) || null; }
+function projectDays(p){
+  const s = schedOf(p); if(!s.start) return null;
+  const today = dpToday(), end = p.doneDate && p.doneDate < today ? p.doneDate : today;
+  const r = { start: s.start, elapsed: 0, off: 0, hol: 0, stop: 0, stopBy: {}, workable: 0, worked: 0, planned: s.days, endPlan: '', pct: null };
+  if(s.start > end) return r;
+  const worked = new Set();
+  (state.workers||[]).forEach(w=> (w.logs||[]).forEach(l=>{ if(l.date >= s.start && l.date <= end && projectMatchesName(p, l.project)) worked.add(l.date); }));
+  (state.dayPlans||[]).forEach(x=>{ if(x.projectId===p.id && x.date >= s.start && x.date <= end && (x.workers||[]).length) worked.add(x.date); });
+  for(let d = s.start, i = 0; d <= end && i < 3000; d = bdAddDays(d, 1), i++){
+    r.elapsed++;
+    const wd = new Date(d+'T00:00:00').getDay();
+    if(s.off.includes(wd)){ r.off++; continue; }
+    if(s.hol.some(h=> inRange(d, h))){ r.hol++; continue; }
+    const st = (p.stops||[]).find(x=> inRange(d, x));
+    if(st){ r.stop++; r.stopBy[st.reason] = (r.stopBy[st.reason]||0) + 1; continue; }
+    r.workable++;
+  }
+  r.worked = worked.size;
+  if(s.days){
+    r.pct = Math.round(100 * r.workable / s.days);
+    // المتوقع نخلص إمتى: نعدّ أيام الشغل من البداية ونفوّت الإجازات والوقف
+    // الوقف اللي لسه مفتوح بنحسبه لحد النهارده بس
+    const stops = (p.stops||[]).map(x=> ({ from: x.from, to: x.to || today }));
+    let left = s.days, d = s.start, i = 0;
+    while(left > 0 && i < 4000){ const wd = new Date(d+'T00:00:00').getDay(); if(!s.off.includes(wd) && !s.hol.some(h=> inRange(d, h)) && !stops.some(x=> inRange(d, x))) left--; if(left > 0) d = bdAddDays(d, 1); i++; }
+    r.endPlan = d;
+  }
+  return r;
+}
+function fmtDay(d){ return d ? new Date(d+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'short',numberingSystem:'latn'}) : '—'; }
+
+let schedPid = '';
+function openProjectDays(pid){
+  schedPid = pid || activeProjectDashboardId;
+  const p = (state.projects||[]).find(x=> x.id===schedPid); if(!p) return;
+  let el = document.getElementById('overlay-proj-days');
+  if(!el){
+    el = document.createElement('div'); el.className = 'overlay v3-top'; el.id = 'overlay-proj-days';
+    el.innerHTML = `<div class="modal" style="max-width:560px;"><button class="modal-close" onclick="closeModal('overlay-proj-days')">×</button><div id="pdays-body"></div></div>`;
+    document.body.appendChild(el);
+  }
+  renderProjectDays();
+  el.classList.add('show');
+}
+function renderProjectDays(){
+  const p = (state.projects||[]).find(x=> x.id===schedPid); if(!p) return;
+  const s = schedOf(p), r = projectDays(p), st = activeStop(p);
+  const stat = (v, l, cls)=> `<div class="stat ${cls||''}"><b>${v}</b><span>${l}</span></div>`;
+  document.getElementById('pdays-body').innerHTML = `
+    <h2 style="margin-top:0;">📅 أيام ${escapeHtml(p.name)}</h2>
+    ${st ? `<div class="stop-banner"><div>⛔ <b>الشغل واقف</b> من ${fmtDay(st.from)} — ${STOP_REASONS[st.reason].ic} ${STOP_REASONS[st.reason].label}${st.note ? `: ${escapeHtml(st.note)}` : ''}${st.to ? ` (لحد ${fmtDay(st.to)})` : ''}</div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="resumeWork('${st.id}')">▶️ رجعنا نشتغل</button></div>` : ''}
+    ${r ? `<div class="stats pdays-stats">
+      ${stat(r.elapsed, 'يوم عدّى من البداية')}
+      ${stat(r.off + r.hol, `إجازة (${r.off} أسبوعي${r.hol ? ` + ${r.hol} رسمي/كمبوند` : ''})`)}
+      ${stat(r.stop, 'يوم وقف', r.stop ? 'bad' : '')}
+      ${stat(r.worked, 'يوم اشتغلنا فعلاً', 'ok')}
+      ${r.planned ? stat(r.pct + '%', `من المدة (${r.workable} من ${r.planned} يوم شغل)`, r.pct > 100 ? 'bad' : '') : ''}
+      ${r.endPlan ? stat(fmtDay(r.endPlan), 'المفروض نخلص') : ''}
+    </div>
+    ${r.stop ? `<div class="hint" style="margin:-4px 0 10px;">أيام الوقف: ${Object.entries(r.stopBy).map(([k, n])=> `${STOP_REASONS[k].ic} ${STOP_REASONS[k].label} ${n}`).join(' · ')}</div>` : ''}
+    ${r.workable - r.worked > 0 ? `<div class="hint" style="margin:-4px 0 10px;">⚠️ ${r.workable - r.worked} يوم شغل عدّى من غير ما حد يتسجل في الموقع</div>` : ''}`
+    : `<div class="hint" style="margin:8px 0 12px;">حط تاريخ البداية تحت عشان نحسب الأيام</div>`}
+
+    <div class="pdays-sec"><div class="pdays-h">⛔ وقف العمل</div>
+      ${(p.stops||[]).slice().reverse().map(x=> `<div class="stop-row"><span>${STOP_REASONS[x.reason].ic}</span><div><b>${STOP_REASONS[x.reason].label}</b>${x.note ? ` — ${escapeHtml(x.note)}` : ''}<small>${fmtDay(x.from)} ← ${x.to ? fmtDay(x.to) : 'لسه واقف'}</small></div><button type="button" class="btn btn-ghost btn-sm" onclick="editStop('${x.id}')">✏️</button></div>`).join('') || '<div class="hint">مفيش وقف متسجل</div>'}
+      ${st ? '' : `<button type="button" class="btn btn-ghost btn-full" style="margin-top:8px;border-color:var(--rose);color:var(--rose);" onclick="openStopWork()">⛔ وقف عمل</button>`}
+    </div>
+
+    <div class="pdays-sec"><div class="pdays-h">⚙️ مواعيد المشروع</div>
+      <div class="pdays-grid">
+        <label>تاريخ البداية<input type="date" id="pdStart" value="${escapeHtml(s.start)}"></label>
+        <label>المدة (أيام شغل)<input type="number" id="pdDays" min="0" value="${s.days || ''}" placeholder="مثلاً 60"></label>
+        <label>الشغل من الساعة<input type="time" id="pdFrom" value="${escapeHtml(s.from)}"></label>
+        <label>لحد الساعة<input type="time" id="pdTo" value="${escapeHtml(s.to)}"></label>
+      </div>
+      <div class="pdays-l">الإجازة الأسبوعية</div>
+      <div class="dp-chips">${[6,0,1,2,3,4,5].map(i=> `<button type="button" class="dp-chip ${s.off.includes(i)?'on':''}" data-off="${i}" onclick="this.classList.toggle('on')">${WK_DAYS[i]}</button>`).join('')}</div>
+      <div class="pdays-l">إجازات رسمية / الكمبوند</div>
+      <div id="pdHol">${s.hol.map((h, i)=> `<div class="stop-row"><span>🏖️</span><div><b>${escapeHtml(h.label || 'إجازة')}</b><small>${fmtDay(h.from)}${h.to && h.to !== h.from ? ' ← ' + fmtDay(h.to) : ''}</small></div><button type="button" class="btn btn-ghost btn-sm" onclick="holDelete(${i})">✕</button></div>`).join('')}</div>
+      <div class="pdays-grid" style="margin-top:6px;"><label>من<input type="date" id="holFrom"></label><label>لحد<input type="date" id="holTo"></label>
+        <label style="grid-column:1/-1;">اسمها<input type="text" id="holLabel" placeholder="مثلاً: عيد الفطر / الكمبوند قافل"></label></div>
+      <button type="button" class="btn btn-ghost btn-full btn-sm" onclick="holAdd()">+ زوّد إجازة</button>
+      <div class="pdays-l">واتساب</div>
+      <div class="pdays-grid"><label>رقم العميل<input type="tel" id="pdWa" value="${escapeHtml(p.clientWa || '')}" placeholder="01xxxxxxxxx"></label>
+        <label>لينك جروب المشروع<input type="url" id="pdGroup" value="${escapeHtml(p.waGroup || '')}" placeholder="https://chat.whatsapp.com/..."></label></div>
+      <button type="button" class="btn btn-primary btn-full" style="margin-top:12px;" onclick="saveProjectDays()">💾 احفظ المواعيد</button>
+    </div>`;
+}
+function schedRead(p){
+  p.sched = p.sched || {};
+  p.sched.start = document.getElementById('pdStart').value;
+  p.sched.days = Number(document.getElementById('pdDays').value) || 0;
+  p.sched.from = document.getElementById('pdFrom').value;
+  p.sched.to = document.getElementById('pdTo').value;
+  p.sched.off = [...document.querySelectorAll('#pdays-body [data-off].on')].map(b=> Number(b.dataset.off));
+  p.sched.hol = p.sched.hol || [];
+  p.clientWa = document.getElementById('pdWa').value.trim();
+  p.waGroup = document.getElementById('pdGroup').value.trim();
+  if(!p.startDate && p.sched.start) p.startDate = p.sched.start;
+}
+async function saveProjectDays(){
+  const p = (state.projects||[]).find(x=> x.id===schedPid); if(!p) return;
+  schedRead(p);
+  renderProjectDays(); pdRefresh();
+  await saveState(); showToast('✅ اتحفظت مواعيد المشروع');
+}
+function holAdd(){
+  const p = (state.projects||[]).find(x=> x.id===schedPid); if(!p) return;
+  const from = document.getElementById('holFrom').value; if(!from){ showToast('اختار تاريخ الإجازة'); return; }
+  const to = document.getElementById('holTo').value || from;
+  schedRead(p);
+  p.sched.hol.push({ from, to: to < from ? from : to, label: document.getElementById('holLabel').value.trim() });
+  p.sched.hol.sort((a,b)=> a.from.localeCompare(b.from));
+  renderProjectDays();
+}
+function holDelete(i){ const p = (state.projects||[]).find(x=> x.id===schedPid); if(!p) return; schedRead(p); p.sched.hol.splice(i, 1); renderProjectDays(); }
+
+/* وقف العمل + رسالة واتساب */
+let stopEdit = null;
+function stopMsg(p, reason, from, note){
+  const c = (p.client || '').trim(), hi = c ? `أهلاً أ/ ${c}،` : 'أهلاً،';
+  const d = new Date(from+'T00:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',numberingSystem:'latn'});
+  const m = {
+    client: `${hi}\nزي ما حضرتك طلبت، الشغل في ${p.name} هيقف من يوم ${d}.\nأول ما حضرتك تبلغنا هنرجع نكمّل على طول.`,
+    payment: `${hi}\nللأسف الشغل في ${p.name} هيقف من يوم ${d} لحد ما الدفعة المستحقة توصل.\nأول ما توصل هنرجع نكمّل على طول، ومعلش على الإزعاج.`,
+    decision: `${hi}\nالشغل في ${p.name} هيقف من يوم ${d} لحد ما نوصل لقرار${note ? ` في: ${note}` : ''}.\nمستنيين رد حضرتك عشان نكمّل.`,
+    other: `${hi}\nالشغل في ${p.name} هيقف من يوم ${d}${note ? `: ${note}` : ''}.\nهنبلغ حضرتك أول ما نرجع.`
+  }[reason];
+  return m + '\n\nIBTKAR';
+}
+function openStopWork(id){
+  const p = (state.projects||[]).find(x=> x.id===schedPid); if(!p) return;
+  const old = id ? (p.stops||[]).find(x=> x.id===id) : null;
+  stopEdit = old ? { ...old } : { id: '', reason: 'payment', from: dpToday(), to: '', note: '' };
+  let el = document.getElementById('overlay-stop-work');
+  if(!el){
+    el = document.createElement('div'); el.className = 'overlay'; el.id = 'overlay-stop-work'; el.style.zIndex = 1600;
+    el.innerHTML = `<div class="modal" style="max-width:480px;"><button class="modal-close" onclick="closeModal('overlay-stop-work')">×</button><div id="stop-body"></div></div>`;
+    document.body.appendChild(el);
+  }
+  stopRender();
+  el.classList.add('show');
+}
+function editStop(id){ openStopWork(id); }
+function stopRender(){
+  const p = (state.projects||[]).find(x=> x.id===schedPid); const e = stopEdit; if(!p || !e) return;
+  const canMsg = !e.id;
+  document.getElementById('stop-body').innerHTML = `<h2 style="margin-top:0;">⛔ ${e.id ? 'تعديل وقف العمل' : 'وقف عمل'} — ${escapeHtml(p.name)}</h2>
+    <div class="pdays-l">السبب</div>
+    <div class="dp-chips">${Object.entries(STOP_REASONS).map(([k, r])=> `<button type="button" class="dp-chip ${e.reason===k?'on':''}" onclick="stopEdit.reason='${k}'; stopSync(true)">${r.ic} ${r.label}</button>`).join('')}</div>
+    <div class="pdays-grid" style="margin-top:8px;"><label>من يوم<input type="date" id="stFrom" value="${e.from}" onchange="stopEdit.from=this.value; stopSync(true)"></label>
+      <label>لحد يوم (اختياري)<input type="date" id="stTo" value="${e.to || ''}" onchange="stopEdit.to=this.value"></label>
+      <label style="grid-column:1/-1;">تفاصيل<input type="text" id="stNote" value="${escapeHtml(e.note||'')}" placeholder="مثلاً: مستنيين العميل يختار السيراميك" oninput="stopEdit.note=this.value; stopSync(true)"></label></div>
+    ${canMsg ? `<div class="pdays-l">الرسالة (تقدر تعدّلها)</div><textarea id="stMsg" rows="5" class="stop-msg"></textarea>` : ''}
+    <div class="stop-actions">
+      ${canMsg ? `<button type="button" class="btn btn-primary" onclick="saveStop('client')" ${p.clientWa ? '' : 'disabled title="حط رقم العميل في مواعيد المشروع"'}>💬 سجّل وابعت للعميل</button>
+      <button type="button" class="btn btn-primary" onclick="saveStop('group')">👥 سجّل وابعت للجروب</button>` : ''}
+      <button type="button" class="btn btn-ghost" onclick="saveStop('')">💾 سجّل ${canMsg ? 'من غير رسالة' : ''}</button>
+      ${e.id ? `<button type="button" class="btn btn-ghost" style="color:var(--rose);" onclick="deleteStop()">🗑️ امسح</button>` : ''}
+    </div>
+    ${canMsg && !p.clientWa ? '<div class="hint">رقم واتساب العميل مش متسجل — حطه في "مواعيد المشروع"</div>' : ''}`;
+  stopSync(false);
+}
+function stopSync(rerender){
+  if(rerender){ const a = document.activeElement && document.activeElement.id; stopRender(); if(a){ const el = document.getElementById(a); if(el){ el.focus(); try{ const n = el.value.length; el.setSelectionRange(n, n); }catch(e){} } } return; }
+  const p = (state.projects||[]).find(x=> x.id===schedPid); const m = document.getElementById('stMsg');
+  if(p && m) m.value = stopMsg(p, stopEdit.reason, stopEdit.from || dpToday(), (stopEdit.note||'').trim());
+}
+function waNumber(n){ let d = String(n||'').replace(/[٠-٩]/g, x=> '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g, ''); if(d.startsWith('00')) d = d.slice(2); if(d.startsWith('0')) d = '2' + d; return d; }
+function openUrl(u){ try{ if(window.IbtkarNative && IbtkarNative.openExternal){ IbtkarNative.openExternal(u); return; } }catch(e){} window.open(u, '_blank'); }
+async function sendWa(p, to, text){
+  if(to==='client'){ openUrl(`https://wa.me/${waNumber(p.clientWa)}?text=${encodeURIComponent(text)}`); return; }
+  try{ await navigator.clipboard.writeText(text); }catch(e){}
+  if(p.waGroup){ showToast('📋 الرسالة اتنسخت — الصقها في الجروب'); setTimeout(()=> openUrl(p.waGroup), 600); }
+  else if(window.IbtkarNative && IbtkarNative.share){ try{ IbtkarNative.share(text); }catch(e){} }
+  else openUrl(`https://wa.me/?text=${encodeURIComponent(text)}`);
+}
+async function saveStop(send){
+  const p = (state.projects||[]).find(x=> x.id===schedPid), e = stopEdit; if(!p || !e) return;
+  e.from = document.getElementById('stFrom').value || dpToday(); e.to = document.getElementById('stTo').value || ''; e.note = document.getElementById('stNote').value.trim();
+  if(e.to && e.to < e.from){ showToast('"لحد يوم" قبل "من يوم"'); return; }
+  const text = document.getElementById('stMsg') ? document.getElementById('stMsg').value : '';
+  p.stops = p.stops || [];
+  if(e.id){ const i = p.stops.findIndex(x=> x.id===e.id); if(i >= 0) p.stops[i] = { ...p.stops[i], ...e }; }
+  else p.stops.push({ ...e, id: uid(), by: getDeviceUser() || '', at: new Date().toISOString(), sent: send || '' });
+  p.stops.sort((a,b)=> a.from.localeCompare(b.from));
+  closeModal('overlay-stop-work');
+  renderProjectDays(); pdRefresh();
+  await saveState();
+  try{ if(!e.id) feedPush(`⛔ وقف عمل في ${p.name} — ${STOP_REASONS[e.reason].label}`); }catch(x){}
+  if(send) sendWa(p, send, text); else showToast('✅ اتسجل وقف العمل');
+}
+async function deleteStop(){
+  const p = (state.projects||[]).find(x=> x.id===schedPid), e = stopEdit; if(!p || !e || !e.id) return;
+  p.stops = (p.stops||[]).filter(x=> x.id!==e.id);
+  closeModal('overlay-stop-work'); renderProjectDays(); pdRefresh(); await saveState();
+}
+async function resumeWork(id){
+  const p = (state.projects||[]).find(x=> x.id===schedPid); if(!p) return;
+  const st = (p.stops||[]).find(x=> x.id===id); if(!st) return;
+  const y = bdAddDays(dpToday(), -1);
+  st.to = y < st.from ? st.from : y;
+  renderProjectDays(); pdRefresh();
+  await saveState();
+  const c = (p.client||'').trim();
+  const text = `${c ? `أهلاً أ/ ${c}،` : 'أهلاً،'}\nالشغل في ${p.name} رجع من النهارده. شكراً لحضرتك.\n\nIBTKAR`;
+  const who = p.clientWa ? 'العميل' : (p.waGroup ? 'الجروب' : '');
+  if(who && await v2Confirm(`رجع الشغل ✅\nنبعت رسالة لـ${who}؟\n\n${text}`, 'ابعت', 'لا')) sendWa(p, p.clientWa ? 'client' : 'group', text);
+  else showToast('✅ رجع الشغل');
+}
+
+/* في صفحة المشروع: زرار + سطر الأيام + حركة العمال */
+function pdRefresh(){
+  const p = (state.projects||[]).find(x=> x.id===activeProjectDashboardId); if(!p) return;
+  const stats = document.getElementById('pd-stats'); if(!stats) return;
+  let line = document.getElementById('pd-days-line');
+  if(!line){ line = document.createElement('div'); line.id = 'pd-days-line'; line.className = 'pd-days-line'; line.onclick = ()=> openProjectDays(); stats.after(line); }
+  const r = projectDays(p), st = activeStop(p);
+  line.classList.toggle('stopped', !!st);
+  line.innerHTML = st ? `⛔ <b>الشغل واقف</b> من ${fmtDay(st.from)} — ${STOP_REASONS[st.reason].label}<span>▸</span>`
+    : r ? `📅 <b>يوم ${r.elapsed}</b>${r.planned ? ` · ${r.pct}% من المدة` : ''} · اشتغلنا ${r.worked} يوم${r.stop ? ` · وقف ${r.stop}` : ''}${p.progress != null ? ` · 📈 ${p.progress}%` : ''}<span>▸</span>`
+    : `📅 حط تاريخ البداية والمدة والإجازات<span>▸</span>`;
+  // العمال: آخر أيام الشغل بالتفصيل (لوحده/بطقم + عمل إيه)
+  const wl = document.getElementById('pd-workers-list');
+  if(wl){
+    const plans = (state.dayPlans||[]).filter(x=> x.projectId===p.id && (x.workers||[]).length).sort((a,b)=> b.date.localeCompare(a.date)).slice(0, 7);
+    let box = document.getElementById('pd-move');
+    if(!box){ box = document.createElement('div'); box.id = 'pd-move'; wl.before(box); }
+    box.innerHTML = plans.length ? `<div class="pd-move-h">حركة العمال (آخر ${plans.length} أيام شغل)</div>` + plans.map(x=> `<div class="pd-move-day"><b>${fmtDay(x.date)}</b>${x.trades.length ? `<small>${escapeHtml(x.trades.join('، '))}</small>` : ''}${x.progress != null && x.eveAt ? `<span class="wk-pct">${x.progress}%</span>` : ''}
+      ${x.workers.map(id=>{ const w = (state.workers||[]).find(y=> y.id===id); return w ? `<div class="wk-line">👷 ${escapeHtml(w.name)} <span class="wk-mode">${crewLabel((x.crew||{})[id])}</span>${(x.done||{})[id] ? `<small>✓ ${escapeHtml(x.done[id])}</small>` : ''}</div>` : ''; }).join('')}</div>`).join('') : '';
+  }
+}
+{ const _opd = openProjectDashboard; openProjectDashboard = function(id){
+  const r = _opd.apply(this, arguments);
+  try{
+    const g1 = document.querySelector('#overlay-project-dashboard .pd-group.g1 .pd-tiles');
+    if(g1 && !document.getElementById('pd-days-tile')){
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn pd-tile'; b.id = 'pd-days-tile'; b.textContent = '📅 أيام المشروع ووقف العمل'; b.onclick = ()=> openProjectDays();
+      g1.prepend(b);
+    }
+    pdRefresh();
+  }catch(e){ console.error(e); }
+  return r;
+}; }
+// مشروع جديد ← على طول نظبط أيامه
+{ const _sp = saveProject; saveProject = async function(){
+  const isNew = !editingProjectId, n = (state.projects||[]).length;
+  const r = await _sp.apply(this, arguments);
+  if(isNew && (state.projects||[]).length > n){ const p = state.projects[state.projects.length - 1]; setTimeout(()=>{ openProjectDays(p.id); showToast('📅 ظبط أيام المشروع: المدة والإجازات ورقم العميل'); }, 300); }
+  return r;
+}; }
+// قايمة المشاريع: علامة ⛔ على المشروع الواقف
+{ const _rp = renderProjects; renderProjects = function(){
+  const r = _rp.apply(this, arguments);
+  try{ (state.projects||[]).forEach(p=>{ const st = activeStop(p); if(!st) return;
+    document.querySelectorAll(`[onclick*="openProjectDashboard('${p.id}')"]`).forEach(card=>{ if(card.querySelector('.stop-badge')) return; const t = card.querySelector('h3, .project-name, b, .pc-name') || card; const s = document.createElement('span'); s.className = 'stop-badge'; s.textContent = '⛔ واقف: ' + STOP_REASONS[st.reason].label; t.appendChild(s); }); }); }catch(e){}
+  return r;
+}; }
+</script>
+<style>
+.crew-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed var(--border); flex-wrap:wrap; }
+.crew-row b{ font-size:14px; }
+.crew-opts{ display:flex; gap:5px; }
+.crew-opts .dp-chip{ padding:5px 10px; font-size:12.5px; }
+.wk-line{ font-size:13px; margin-top:3px; }
+.tc-did{ display:block; color:#5C7A62; font-size:12px; font-weight:600; }
+.wk-line small{ display:block; color:#5C7A62; margin-inline-start:22px; }
+.wk-mode{ font-size:11px; font-weight:700; background:#EFE6D8; color:#7A5B2E; border-radius:6px; padding:1px 6px; }
+.wk-pct{ font-size:11px; font-weight:800; background:#E3F0E6; color:#2F6B40; border-radius:6px; padding:1px 6px; margin-inline-start:6px; }
+.eve-proj{ border:1.5px solid var(--border); border-radius:14px; padding:12px; margin:12px 0; background:#FFFCF7; }
+.eve-h{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; }
+.eve-h small{ color:#8C8177; }
+.eve-w{ margin:8px 0; }
+.eve-w label{ font-weight:700; font-size:13.5px; }
+.eve-w label small{ font-weight:600; color:#8C8177; }
+.eve-in{ display:flex; gap:6px; margin-top:4px; }
+.eve-in input, .eve-note{ flex:1; min-width:0; width:100%; font-family:inherit; font-size:14px; border:1.5px solid var(--border); border-radius:10px; padding:8px; background:#fff; }
+.eve-pct{ margin:10px 0 6px; }
+.eve-pct label{ font-size:13.5px; font-weight:700; display:flex; justify-content:space-between; }
+.eve-pct input{ width:100%; accent-color:#3F8A5A; }
+.wv-item{ border-bottom:1px dashed var(--border); padding-bottom:10px; margin-bottom:10px; }
+.pd-days-line{ margin:10px 0 4px; padding:10px 12px; border-radius:12px; background:#F3EEE6; font-size:13.5px; cursor:pointer; display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+.pd-days-line span{ margin-inline-start:auto; color:#8C8177; }
+.pd-days-line.stopped{ background:#F8E1DE; color:#8E3B33; }
+.pd-move-h{ font-weight:800; font-size:13px; color:#8C8177; margin:4px 0 6px; }
+.pd-move-day{ border:1px solid var(--border); border-radius:12px; padding:8px 10px; margin-bottom:8px; background:#fff; }
+.pd-move-day > small{ color:#8C8177; margin-inline-start:6px; }
+.pdays-stats{ grid-template-columns:repeat(3, 1fr) !important; }
+.pdays-stats .stat.bad b{ color:var(--rose); }
+.pdays-stats .stat.ok b{ color:#3F8A5A; }
+.pdays-sec{ border-top:1.5px dashed var(--border); margin-top:14px; padding-top:12px; }
+.pdays-h{ font-weight:800; font-size:15px; margin-bottom:8px; }
+.pdays-l{ font-weight:700; font-size:13px; color:#6E6259; margin:10px 0 6px; }
+.pdays-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pdays-grid label{ font-size:12.5px; font-weight:700; color:#6E6259; display:flex; flex-direction:column; gap:4px; }
+.pdays-grid input{ font-family:inherit; font-size:14px; border:1.5px solid var(--border); border-radius:10px; padding:8px; background:#fff; min-width:0; }
+.stop-banner{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F8E1DE; color:#8E3B33; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13.5px; }
+.stop-row{ display:flex; gap:10px; align-items:center; padding:7px 0; border-bottom:1px dashed var(--border); }
+.stop-row > div{ flex:1; font-size:13.5px; }
+.stop-row small{ display:block; color:#8C8177; }
+.stop-msg{ width:100%; font-family:inherit; font-size:14px; border:1.5px solid var(--border); border-radius:10px; padding:8px; background:#fff; }
+.stop-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.stop-actions .btn{ flex:1 1 45%; }
+.stop-badge{ display:inline-block; margin-inline-start:6px; font-size:11px; font-weight:800; background:#F8E1DE; color:#8E3B33; border-radius:6px; padding:1px 6px; }
+</style>
+<!-- V3MOD:mod_work.js:end -->
 </body>
 </html>

@@ -59,7 +59,8 @@ public class AlarmActivity extends Activity {
 
         SharedPreferences p = getSharedPreferences(NotifyReceiver.PREFS, MODE_PRIVATE);
         String user = p.getString("user", "");
-        String extra = p.getString("morning", "");
+        final boolean eve = getIntent() != null && "evening".equals(getIntent().getStringExtra("kind"));
+        String extra = eve ? "" : p.getString("morning", "");
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -77,8 +78,8 @@ public class AlarmActivity extends Activity {
 
         TextView time = text(new SimpleDateFormat("HH:mm", Locale.US).format(new Date()), 64, "#D59663", true);
         root.addView(time);
-        root.addView(text("☀️ صباح الخير" + (user.isEmpty() ? "" : " يا " + user), 26, "#FFFFFF", true));
-        TextView sub = text("افتح البرنامج وسجّل شغل النهارده:\nالمشاريع الشغالة وفيها إيه", 17, "#E7D9DD", false);
+        root.addView(text((eve ? "🌙 خلصنا النهارده" : "☀️ صباح الخير") + (user.isEmpty() ? "" : " يا " + user), 26, "#FFFFFF", true));
+        TextView sub = text(eve ? "افتح البرنامج وسجّل:\nكل واحد عمل إيه النهارده ووصلنا لفين" : "افتح البرنامج وسجّل شغل النهارده:\nمين راح أنهي مشروع ومعاه مين", 17, "#E7D9DD", false);
         sub.setPadding(0, dp(10), 0, dp(6));
         root.addView(sub);
         if (!extra.isEmpty()) {
@@ -90,14 +91,14 @@ public class AlarmActivity extends Activity {
         root.addView(button("افتح البرنامج", "#C2547A", v -> {
             stopRinging();
             Intent i = new Intent(this, MainActivity.class)
-                    .putExtra("launchAction", "dayplan")
+                    .putExtra("launchAction", eve ? "dayreport" : "dayplan")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(i);
             finish();
         }), buttonParams(dp(24)));
         root.addView(button("فكّرني بعد ١٠ دقايق", "#4A4346", v -> {
             stopRinging();
-            NotifyReceiver.snooze(this, 10);
+            if (eve) NotifyReceiver.snoozeEvening(this, 10); else NotifyReceiver.snooze(this, 10);
             finish();
         }), buttonParams(dp(10)));
         root.addView(button("سكّت", "#4A4346", v -> {
@@ -180,7 +181,7 @@ public class AlarmActivity extends Activity {
         }
         if (vibrator != null) { try { vibrator.cancel(); } catch (Exception ignored) { } vibrator = null; }
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) nm.cancel(901);
+        if (nm != null) { nm.cancel(901); nm.cancel(902); }
     }
 
     @Override
