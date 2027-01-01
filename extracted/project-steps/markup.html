@@ -1,0 +1,14 @@
+<!-- ===== HTML #overlay-step-edit ===== -->
+<div class="overlay" id="overlay-step-edit">
+  <div class="modal" style="max-width:460px;">
+    <button class="modal-close" onclick="closeModal('overlay-step-edit')">×</button>
+    <h2 id="se-title">خطوة</h2>
+    <div class="field"><label>اسم الخطوة</label><input type="text" id="seName" placeholder="مثلاً: الجبسن بورد في الحمامات"></div>
+    <div class="field"><label>المرحلة</label><input type="text" id="sePhase" list="sePhaseList" placeholder="التأسيس / التشطيب ..."><datalist id="sePhaseList"></datalist></div>
+    <div class="field"><label>مينفعش تبدأ غير لما دول يخلصوا</label><div id="seAfter" class="se-after"></div></div>
+    <div class="modal-actions" style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-ghost btn-full" id="seDelete" onclick="deleteStep()">🗑️ امسح</button>
+      <button type="button" class="btn btn-primary btn-full" onclick="saveStep()">حفظ</button>
+    </div>
+  </div>
+</div>

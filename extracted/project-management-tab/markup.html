@@ -1,0 +1,16 @@
+<!-- ===== nav button إدارة المشاريع ===== -->
+  <button class="nav-btn" id="nav-pricing" onclick="switchView('pm')">
+    <span class="nav-icon">📋</span><span>إدارة المشاريع</span>
+  </button>
+
+<!-- ===== HTML #view-pm ===== -->
+<div id="view-pm" class="view" style="display:none;">
+  <div class="topbar">
+    <div class="brand"><div><h1>📋 إدارة المشاريع</h1><p>التسعير السريع وتسعير المطابخ</p></div></div>
+  </div>
+  <div class="v2-tiles pm-tiles">
+    <button type="button" class="v2-tile" onclick="switchView('pricing')"><span>🧮</span><b>تسعير سريع</b><small>من مقاسات الغرف للتكلفة</small></button>
+    <button type="button" class="v2-tile" onclick="openKitchenDesigner()"><span>🍳</span><b>مصمم المطبخ</b><small>ارسم وارص الوحدات وخد الكات ليست</small></button>
+    <button type="button" class="v2-tile" onclick="qcOpenList()"><span>📐</span><b>حاسبة الكميات</b><small>نقاشة، سباكة، كهربا، سيراميك… بالأسعار</small></button>
+  </div>
+</div>

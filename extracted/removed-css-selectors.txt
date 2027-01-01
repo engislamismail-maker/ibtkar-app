@@ -1,0 +1,249 @@
+.card-photo-wrap
+.new-tools
+.pm-tiles
+.pm-proj
+.pm-pct
+.ps-sum
+.step-phase
+.step-row.done .step-t
+.step-row.blocked
+.step-t
+.step-s
+.step-dot
+.step-dot.doing
+.step-dot.done
+.step-num
+.step-tools
+.step-tools button
+.se-after
+.kt-grid
+.kt-card
+.kt-row
+.kt-row small
+.kt-total
+.kt-prices
+.kt-prices summary
+.kt-ptable
+.kt-ptable td,.kt-ptable th
+.kt-ptable input
+.kt-grid
+@media (max-width:420px)
+.dr-card
+.dr-card .dr-head
+.dr-card h4
+.dr-card table
+.dr-card td
+.dr-card td.n
+.dr-empty
+/* Quick pricing (تسعير سريع) */
+.qe-table
+.snag-row
+.snag-row:last-child
+.snag-row input[type="text"]
+.snag-row input[type="text"]:focus
+.snag-task
+.snag-category
+.snag-assignee
+.snag-done-check
+.snag-row.done .snag-task
+.snag-del
+.snag-duedate
+.qe-table th
+.qe-table td
+.qe-table tr:last-child td
+.qe-table input
+.qe-table input:focus
+.qe-table input[readonly]
+.qe-table .qe-section-row td
+.qe-card
+.qe-card-top
+.qe-card-title
+.qe-card-total
+.qe-card-meta
+.home-nav-grid
+.home-nav-card
+.home-nav-card:hover
+.home-nav-card .home-nav-icon
+.home-nav-card .home-nav-title
+.home-nav-card .home-nav-sub
+.bd-who-btn
+.bd-who-btn.bd-active
+.bd-who-btn[data-bd-who="islam"].bd-active
+.bd-who-btn[data-bd-who="basant"].bd-active
+.bd-card.bd-overdue
+.bd-card.bd-today-flag
+.bd-task-text.bd-strike
+.bd-badge.bd-islam
+.bd-badge.bd-basant
+.bd-badge.bd-overdue-b
+.bd-badge.bd-stage-not_started
+.bd-badge.bd-stage-blocked
+.bd-social-grid
+.bd-social-grid
+@media (max-width:560px)
+.bd-social-card
+.bd-idea-row
+.bd-idea-row input[type=text]
+.bd-progress-bar
+.bd-progress-fill
+.bd-date-nav
+.bd-date-nav button
+.bd-pill-select
+.bd-pill-select button
+.bd-pill-select button.bd-sel
+.bd-pill-select button.bd-sel[data-v="islam"]
+.bd-pill-select button.bd-sel[data-v="basant"]
+.bd-check-line
+.bd-nb
+.bd-nb-toolbar
+.bd-nb-toolbar>*
+.bd-nb-btn
+.bd-nb-btn.on
+.bd-nb-size span
+.bd-nb-color
+.bd-nb-color.on
+.bd-nb-sep
+.bd-nb-viewport
+.bd-nb-world
+.bd-nb-ink
+.bd-nb-zoom-label
+.bd-nb-full
+.bd-nb-full .bd-nb-viewport
+body.bd-nb-lock
+.bd-note-item
+.bd-note-item.bd-text
+.bd-note-item.bd-image
+.bd-note-item.bd-image img
+.bd-note-drag-handle
+.bd-note-del
+.bd-note-resize
+.bd-note-meta
+.calx-card
+.calx-month
+.calx-month b
+.calx-grid .cal-cell
+.calx-dots
+.calx-dots i
+.cal-cell.selected .calx-dots i
+.calx-bar
+.calx-bar + .calx-bar
+.calx-bar.s
+.calx-bar.e
+.calx-bar.s.e
+.calx-legend
+.calx-legend i
+.calx-day-h
+.calx-row
+.calx-row[onclick]
+.calx-ic
+.calx-main
+.calx-main b
+.calx-main small
+.calx-note
+.calx-edit
+.calx-up
+.calx-up-h
+.calx-up-h span
+.calx-up-h em
+.calx-kinds
+.calx-kinds button
+.calx-kinds button span
+.calx-kinds button.on
+.calx-2
+.calx-quick
+.calx-quick button
+.weekcal-box
+.weekcal-box.weekcal-today
+.weekcal-box-head
+.weekcal-today-tag
+.weekcal-count
+.weekcal-row
+.weekcal-row:last-child
+.weekcal-row-icon
+.weekcal-row-main
+.weekcal-row-main b
+.weekcal-reminder
+.cl-status-btn
+.cl-status-btn.cl-pending
+.cl-status-btn.cl-match
+.cl-status-btn.cl-mismatch
+.cl-status-btn.cl-na
+.cl-item-card
+.cl-item-card.cl-item-match
+.cl-item-card.cl-item-mismatch
+.cl-trade-card
+.cl-quick-check
+.cl-quick-check.checked
+.cl-progress-bar
+.cl-progress-bar span
+#app-lock-screen .lock-logo
+.k-modal
+.k-name
+.k-tabs
+.k-tabs button
+.k-tabs button.on
+.k-svg
+.k-elev
+.k-elev .k-svg
+.k-wall
+.k-wall-h
+.k-ed-h
+.k-step
+.k-step > div
+.k-step button
+.k-step small
+.k-dh
+.k-dh label
+.k-ed-acts
+.k-lib-row
+.k-sheet
+.k-sheet svg
+.kw-grid
+.kw-grid label
+.kw-grid
+@media (max-width:480px)
+.ks
+.ks[hidden]
+body.ks-on
+body.ks-on .overlay
+body.ks-on .bottom-nav,body.ks-on #settings-fab
+.ks-top
+.ks-top::after
+.ks-top .k-name
+.ks-seg
+.ks-seg button
+.ks-seg button.on
+.ks-acts
+.ks-body
+.ks-side
+.ks-tabs
+.ks-tabs button
+.ks-tabs button.on
+.ks-pane
+.ks-cap
+.ks-fit
+.ks-fit.bad
+.ks-lib
+.ks-lib button
+.ks-lib button:hover
+.ks-thumb
+.ks-sw
+.ks-sw button
+.ks-sw button.on
+.ks-main
+#ks-view-svg .k-svg
+.ks-elev .k-svg
+.ks-hint
+.ks-msg
+.ks-empty
+.ks-part
+.ks-no
+.ks-dim
+.ks-part small
+.ks-sheet
+.ks-body
+.ks-main
+.ks-side
+.ks-acts
+@media (max-width:980px)
+.pm-proj

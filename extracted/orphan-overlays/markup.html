@@ -1,0 +1,36 @@
+<!-- ===== HTML #overlay-daily-report ===== -->
+<div class="overlay" id="overlay-daily-report">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeModal('overlay-daily-report')">×</button>
+    <h2>📄 تقرير اليوم</h2>
+    <div class="sub" style="margin-bottom:10px;">بيتجمع لوحده من اللي اتسجل: أيام العمال، المهام، والمصروفات. محدش بيكتبه بإيده.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="field" style="flex:1;min-width:140px;margin:0;"><label>اليوم</label><input type="date" id="drDate" onchange="renderDailyReport()"></div>
+      <div class="field" style="flex:1;min-width:160px;margin:0;"><label>لمين</label>
+        <select id="drMode" onchange="renderDailyReport()"><option value="client">للعميل — من غير أي أسعار</option><option value="internal">داخلي — بالمصروفات</option></select></div>
+    </div>
+    <div class="field" style="margin-top:8px;"><label>ملاحظة تتكتب في التقرير (اختياري)</label><input type="text" id="drNote" placeholder="مثلاً: الشغل اتأخر ساعتين بسبب تأخير الخامات" oninput="renderDailyReport()"></div>
+    <div id="drPreview" style="margin-top:10px;"></div>
+    <div class="modal-actions" style="display:flex;gap:8px;">
+      <button class="btn btn-primary btn-full" onclick="exportDailyReport('pdf')">📄 PDF</button>
+      <button class="btn btn-primary btn-full" onclick="exportDailyReport('jpg')">🖼️ صورة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-project-steps ===== -->
+<!-- 🪜 خطوات المشروع -->
+<div class="overlay" id="overlay-project-steps">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeModal('overlay-project-steps')">×</button>
+    <h2 id="ps-title">🪜 خطوات المشروع</h2>
+    <div class="sub" id="ps-sub" style="margin-bottom:10px;"></div>
+    <div id="ps-summary"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">
+      <button type="button" class="btn btn-gold btn-sm" onclick="openStepEditor(null)">+ خطوة</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="ps-edit-toggle" onclick="toggleStepsEditMode()">✏️ ترتيب وتعديل</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="ps-reset-btn" onclick="resetStepsFromTemplate()">↺ ابدأ من القالب</button>
+    </div>
+    <div id="ps-list"></div>
+  </div>
+</div>

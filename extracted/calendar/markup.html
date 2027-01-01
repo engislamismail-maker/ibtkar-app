@@ -1,0 +1,16 @@
+<!-- ===== nav button الكالندر ===== -->
+  <button class="nav-btn" id="nav-weekcal" onclick="switchView('weekcal')" style="position:relative;">
+    <span class="nav-icon">📅</span><span>الكالندر</span>
+    <span class="nav-badge" id="nav-badge-weekcal" style="display:none;">0</span>
+  </button>
+
+<!-- ===== HTML #view-weekcal ===== -->
+<div id="view-weekcal" class="view" style="display:none;">
+  <div class="topbar">
+    <div class="brand" onclick="switchView('home')" style="cursor:pointer;" title="الرجوع للرئيسية">
+      <span id="weekcal-brand-ic" class="bi bi-c"></span>
+      <div><h1>الكالندر</h1><p>مواعيد الشغل يوم بيوم — دوس على أي يوم وضيف</p></div>
+    </div>
+  </div>
+  <div id="weekcal-content"></div>
+</div>

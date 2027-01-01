@@ -1,0 +1,69 @@
+<!-- ===== HTML #overlay-kitchen ===== -->
+<!-- 🍳 تسعير مطبخ -->
+<div class="overlay" id="overlay-kitchen">
+  <div class="modal" style="max-width:540px;">
+    <button class="modal-close" onclick="closeModal('overlay-kitchen')">×</button>
+    <h2>🍳 تسعير مطبخ</h2>
+    <div class="sub" style="margin-bottom:10px;">نسخة أولى — هنزود تفاصيلها بعدين. الأسعار تحت تقدر تعدلها.</div>
+    <div class="kt-grid">
+      <div class="field"><label>اسم التسعير / العميل</label><input type="text" id="ktName" placeholder="مطبخ أ. ريهام"></div>
+      <div class="field"><label>الخامة</label><select id="ktMaterial" onchange="renderKitchenCalc()"></select></div>
+      <div class="field"><label>وحدات سفلية (م.ط)</label><input type="number" id="ktLower" inputmode="decimal" oninput="renderKitchenCalc()"></div>
+      <div class="field"><label>وحدات علوية (م.ط)</label><input type="number" id="ktUpper" inputmode="decimal" oninput="renderKitchenCalc()"></div>
+      <div class="field"><label>دواليب طويلة (عدد)</label><input type="number" id="ktTall" inputmode="decimal" oninput="renderKitchenCalc()"></div>
+      <div class="field"><label>نوع الرخامة</label><select id="ktWorktop" onchange="renderKitchenCalc()"></select></div>
+      <div class="field"><label>طول الرخامة (م.ط)</label><input type="number" id="ktWorktopM" inputmode="decimal" oninput="renderKitchenCalc()"></div>
+      <div class="field"><label>حوض + خلاط (عدد)</label><input type="number" id="ktSinks" inputmode="decimal" value="1" oninput="renderKitchenCalc()"></div>
+      <div class="field"><label>إكسسوارات (مبلغ)</label><input type="number" id="ktAcc" inputmode="decimal" oninput="renderKitchenCalc()"></div>
+      <div class="field"><label>أجهزة (مبلغ، اختياري)</label><input type="number" id="ktAppl" inputmode="decimal" oninput="renderKitchenCalc()"></div>
+      <div class="field"><label>نسبة الربح %</label><input type="number" id="ktProfit" inputmode="decimal" oninput="renderKitchenCalc()"></div>
+    </div>
+    <div id="kt-card-wrap"></div>
+    <div class="modal-actions" style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-primary btn-full" onclick="saveKitchenEstimate()">💾 حفظ</button>
+      <button type="button" class="btn btn-gold btn-full" onclick="shareKitchenEstimate()">💬 ابعته صورة</button>
+    </div>
+    <details class="kt-prices"><summary>💲 أسعار المطابخ (تتعدل)</summary><div id="kt-prices"></div></details>
+    <div class="sub" style="margin-top:14px;">التسعيرات المحفوظة</div>
+    <div id="kt-saved"></div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-kitchen-designer ===== -->
+<div class="overlay" id="overlay-kitchen-designer">
+  <div class="modal k-modal">
+    <button class="modal-close" onclick="closeModal('overlay-kitchen-designer')">×</button>
+    <div id="kd-head"></div>
+    <div id="kd-body"></div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-kitchen-workshop ===== -->
+<div class="overlay" id="overlay-kitchen-workshop">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="closeModal('overlay-kitchen-workshop')">×</button>
+    <h2>⚙️ إعدادات الورشة والأسعار</h2>
+    <div class="sub">الأرقام دي بتتطبق على كل المطابخ — الافتراضي من فيديو الوحدات الديناميك.</div>
+    <div id="kw-body"></div>
+  </div>
+</div>
+
+<!-- ===== HTML #kstudio ===== -->
+<div id="kstudio" class="ks" hidden>
+  <div class="ks-top">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="closeKitchenStudio()">→ المطابخ</button>
+    <input type="text" id="ks-name" class="k-name" onchange="kSet('name',this.value.trim()||'مطبخ')">
+    <div id="ks-views" class="ks-seg"><button type="button" data-v="3d" onclick="ksSetView('3d')">٣D</button><button type="button" data-v="wall" onclick="ksSetView('wall')">الحيطة</button><button type="button" data-v="plan" onclick="ksSetView('plan')">من فوق</button></div>
+    <div class="ks-acts">
+      <button type="button" class="btn btn-ghost btn-sm" id="ks-doors" onclick="ksToggleDoors()">🚪 افتح الضلف</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="ksSnapshot()">📸 صورة للعميل</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openKitchenWorkshop()">⚙️ الورشة والأسعار</button>
+      <button type="button" class="btn btn-gold btn-sm" onclick="kPdf()">📄 PDF الورشة</button>
+    </div>
+  </div>
+  <div class="ks-body">
+    <aside id="ks-left" class="ks-side"></aside>
+    <main class="ks-main"><div id="ks-canvas"></div><div id="ks-view-svg"></div><div id="ks-hint" class="ks-hint"></div></main>
+    <aside id="ks-right" class="ks-side"></aside>
+  </div>
+</div>

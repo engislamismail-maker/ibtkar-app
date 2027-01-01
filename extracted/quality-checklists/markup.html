@@ -1,0 +1,119 @@
+<!-- ===== home section title ===== -->
+  <div class="home-section-title hc" data-hc="checklist" data-hc-body="home-checklist-summary" onclick="hcToggle('checklist')">🏗️ تشيك ليست الجودة — البنود المحتاجة انتباه<span class="hc-arr">▸</span></div>
+  <div id="home-checklist-summary"></div>
+
+<!-- ===== project dashboard group المتابعة والجودة ===== -->
+      <div class="pd-group g3"><div class="pd-group-t">✅ المتابعة والجودة</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="bdOpenProjectTasks()">✅ مهام المشروع</button><button type="button" class="btn pd-tile" onclick="openProjectChecklists()">🏗️ تشيك ليست الجودة</button><button type="button" class="btn pd-tile" onclick="openSnagListModal()">🏁 الاستلام النهائي</button></div></div>
+
+<!-- ===== report option tasks ===== -->
+      <label class="checkbox-label"><input type="checkbox" id="repSec_tasks" checked> ✅ مهام المشروع</label>
+
+<!-- ===== report option snag ===== -->
+      <label class="checkbox-label"><input type="checkbox" id="repSec_snag" checked> 🏁 استلام نهائي (Snag List)</label>
+
+<!-- ===== report option checklists ===== -->
+      <label class="checkbox-label"><input type="checkbox" id="repSec_checklists" checked> 🏗️ تشيك ليست الجودة</label>
+
+<!-- ===== settings tile openChecklistTemplateEditor ===== -->
+<button type="button" class="btn pd-tile" onclick="openChecklistTemplateEditor()">✅ تشيك ليست الجودة</button>
+<!-- ===== HTML #overlay-project-tasks ===== -->
+<!-- Board-tasks for one project ("مهام المشروع") — separate from the financial Snag List, no shared fields. -->
+<div class="overlay" id="overlay-project-tasks">
+  <div class="modal" style="max-width:720px;">
+    <button class="modal-close" onclick="closeModal('overlay-project-tasks')">×</button>
+    <h2>✅ مهام المشروع</h2>
+    <div class="sub" id="bd-project-tasks-name"></div>
+    <button class="btn btn-gold btn-sm btn-full" style="margin-bottom:12px;" onclick="bdAddProjectTask()">+ إضافة مهمة</button>
+    <div id="bd-project-tasks-list"></div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-project-checklists ===== -->
+<!-- Site QA checklists (تشيك ليست فحص واستلام المواقع) for one project -->
+<div class="overlay" id="overlay-project-checklists">
+  <div class="modal" style="max-width:640px;">
+    <button class="modal-close" onclick="closeModal('overlay-project-checklists')">×</button>
+    <h2>🏗️ تشيك ليست الجودة</h2>
+    <div class="sub" id="cl-project-name"></div>
+    <button class="btn btn-gold btn-sm btn-full" style="margin-bottom:12px;" onclick="openAddTradeChecklistPicker()">+ إضافة تخصص</button>
+    <div id="cl-trades-list"></div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-add-trade-picker ===== -->
+<div class="overlay" id="overlay-add-trade-picker">
+  <div class="modal" style="max-width:460px;">
+    <button class="modal-close" onclick="closeModal('overlay-add-trade-picker')">×</button>
+    <h2>اختار التخصص</h2>
+    <div id="cl-trade-picker-list"></div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-checklist-detail ===== -->
+<div class="overlay" id="overlay-checklist-detail">
+  <div class="modal" style="max-width:640px;">
+    <button class="modal-close" onclick="closeModal('overlay-checklist-detail')">×</button>
+    <h2 id="cl-detail-title"></h2>
+    <div id="cl-detail-summary" style="margin-bottom:14px;"></div>
+    <div id="cl-detail-items"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-full" style="color:var(--rose);" onclick="deleteTradeChecklist()">حذف التخصص ده من المشروع</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-checklist-item-edit ===== -->
+<!-- Edit one checklist item's notes / responsible / date -->
+<div class="overlay" id="overlay-checklist-item-edit">
+  <div class="modal" style="max-width:420px;">
+    <button class="modal-close" onclick="closeModal('overlay-checklist-item-edit')">×</button>
+    <h2>تفاصيل البند</h2>
+    <div class="field"><label>البند</label><div id="cl-edit-item-text" style="font-weight:700;font-size:13.5px;padding:6px 0;"></div></div>
+    <div class="field"><label>ملاحظات</label><textarea id="clItemNotes"></textarea></div>
+    <div class="field"><label>المسؤول</label><input type="text" id="clItemResponsible"></div>
+    <div class="field"><label>التاريخ</label><input type="date" id="clItemDate"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-full" onclick="saveChecklistItemDetail()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-snag-list ===== -->
+<!-- Dedicated, wider window for the project's Snag List -->
+<div class="overlay" id="overlay-snag-list">
+  <div class="modal" style="max-width:720px;">
+    <button class="modal-close" onclick="closeModal('overlay-snag-list')">×</button>
+    <h2>🏁 استلام نهائي — قائمة ملاحظات (Snag List)</h2>
+    <div class="sub" id="snag-modal-project-name"></div>
+    <div class="hint" style="margin-bottom:14px;">للاستخدام قرب نهاية المشروع — حاجات فاضلة قبل التسليم النهائي، إيه المطلوب، بند إيه، وعند مين</div>
+    <div id="pd-snag-list"></div>
+    <button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px;" onclick="addSnagRow()">+ إضافة ملاحظة</button>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-checklist-template-editor ===== -->
+<!-- Settings: checklist template editor -->
+<div class="overlay" id="overlay-checklist-template-editor">
+  <div class="modal" style="max-width:640px;">
+    <button class="modal-close" onclick="closeModal('overlay-checklist-template-editor')">×</button>
+    <h2>🏗️ إدارة تشيك ليست الجودة</h2>
+    <div class="field">
+      <label>اختار التخصص</label>
+      <select id="cteTradeSelect" onchange="renderChecklistTemplateEditor()"></select>
+    </div>
+    <div id="cte-items-list"></div>
+    <div class="sub" style="margin-top:16px;">+ إضافة بند جديد</div>
+    <div class="field">
+      <label>المرحلة</label>
+      <select id="cteNewPhase">
+        <option value="tools">العدة والمعدات</option>
+        <option value="agreement">الاتفاق قبل التنفيذ</option>
+        <option value="monitoring">المتابعة أثناء العمل</option>
+        <option value="handover">الاستلام النهائي</option>
+      </select>
+    </div>
+    <div class="field"><label>النطاق</label><input type="text" id="cteNewScope" placeholder="مثلاً: عام"></div>
+    <div class="field"><label>نص البند</label><input type="text" id="cteNewText" placeholder="اكتب البند"></div>
+    <div class="modal-actions"><button class="btn btn-primary btn-full" onclick="addChecklistTemplateItem()">+ إضافة</button></div>
+  </div>
+</div>

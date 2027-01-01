@@ -1,0 +1,62 @@
+<!-- ===== nav button المهام ===== -->
+  <button class="nav-btn" id="nav-board" onclick="switchView('board')" style="position:relative;">
+    <span class="nav-icon">🗒️</span><span>المهام</span>
+    <span class="nav-badge" id="nav-badge-board" style="display:none;">0</span>
+  </button>
+
+<!-- ===== HTML #view-board ===== -->
+<div id="view-board" class="view" style="display:none;">
+  <div class="topbar">
+    <div class="brand" onclick="switchView('home')" style="cursor:pointer;" title="الرجوع للرئيسية">
+      <div style="font-size:38px;line-height:1;">🗒️</div>
+      <div><h1>المهام</h1><p>الرئيسية / العام / الدفتر / السجل</p></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="btn btn-gold btn-sm" onclick="bdOpenTaskModal()">+ مهمة</button>
+      <div class="bd-who-toggle">
+        <button class="bd-who-btn" data-bd-who="islam" onclick="bdSetWhoami('islam')">إسلام</button>
+        <button class="bd-who-btn" data-bd-who="basant" onclick="bdSetWhoami('basant')">بسنت</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" style="margin-bottom:16px;">
+    <div class="tab bd-subtab active" data-bd-tab="home" onclick="bdSwitchTab('home')">الرئيسية</div>
+    <div class="tab bd-subtab" data-bd-tab="general" onclick="bdSwitchTab('general')">العام</div>
+    <div class="tab bd-subtab" data-bd-tab="notebook" onclick="bdSwitchTab('notebook')">الدفتر</div>
+    <div class="tab bd-subtab" data-bd-tab="ideas" onclick="bdSwitchTab('ideas')">💡 أفكار</div>
+    <div class="tab bd-subtab" data-bd-tab="history" onclick="bdSwitchTab('history')">السجل</div>
+  </div>
+  <div id="bd-content"></div>
+</div>
+
+<!-- ===== settings tile openIdeaCategoriesEditor ===== -->
+<button type="button" class="btn pd-tile" onclick="openIdeaCategoriesEditor()">💡 تصنيفات الأفكار</button>
+<!-- ===== HTML #overlay-idea-categories-editor ===== -->
+<!-- Settings: idea/inspiration categories editor -->
+<div class="overlay" id="overlay-idea-categories-editor">
+  <div class="modal" style="max-width:460px;">
+    <button class="modal-close" onclick="closeModal('overlay-idea-categories-editor')">×</button>
+    <h2>💡 تصنيفات الأفكار والإلهام</h2>
+    <div id="ice-list"></div>
+    <div class="field" style="margin-top:12px;">
+      <label>تصنيف جديد</label>
+      <input type="text" id="iceNewCategory" placeholder="مثلاً: موبيليا">
+      <button type="button" class="btn btn-gold btn-sm btn-full" style="margin-top:8px;" onclick="addIdeaCategory()">+ إضافة</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HTML #overlay-all-tasks ===== -->
+<!-- Unified snag list — every pending/overdue task across every project, in one screen -->
+<div class="overlay" id="overlay-all-tasks">
+  <div class="modal" style="max-width:720px;">
+    <button class="modal-close" onclick="closeModal('overlay-all-tasks')">×</button>
+    <h2>📋 كل التاسكات</h2>
+    <div class="sub">من كل المشاريع في مكان واحد</div>
+    <div class="cat-toggle" id="all-tasks-filter-toggle" style="margin-top:12px;">
+      <div class="cat-opt selected" data-filter="pending" onclick="setAllTasksFilter('pending')">لسه مش خلصانة</div>
+      <div class="cat-opt" data-filter="all" onclick="setAllTasksFilter('all')">الكل</div>
+    </div>
+    <div id="all-tasks-list" style="margin-top:14px;"></div>
+  </div>
+</div>
