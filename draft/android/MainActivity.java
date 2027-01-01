@@ -362,6 +362,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void updateProgress(int pct, String msg) {
+        final String m = msg == null ? "" : msg.replace("\\", "").replace("'", "").replace("\n", " ");
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.ibtkarUpdateProgress && window.ibtkarUpdateProgress(" + pct + ",'" + m + "')", null); });
+    }
+
+    private File pendingApk;
+
+    private void installApk(File f) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            pendingApk = f;
+            updateProgress(100, "perm");
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) { }
+            return;
+        }
+        pendingApk = null;
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", f);
+        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(i); } catch (Exception e) { updateProgress(-1, "مش قادر يفتح التسطيب"); }
+    }
+
     private void viewFile(Uri uri, String mime) {
         try {
             Intent i = new Intent(Intent.ACTION_VIEW);
@@ -494,6 +517,54 @@ public class MainActivity extends Activity {
             if (key == null || key.isEmpty()) return;
             android.content.SharedPreferences p = getSharedPreferences(NotifyReceiver.PREFS, MODE_PRIVATE);
             if (key.compareTo(p.getString("lastKey", "")) > 0) p.edit().putString("lastKey", key).apply();
+        }
+
+        /** التحديث من جوّه البرنامج: بينزّل الـ APK الجديد ويفتح شاشة التسطيب.
+         *  التقدّم بيتبعت للصفحة: window.ibtkarUpdateProgress(نسبة أو -1 لو فشل، رسالة). */
+        @JavascriptInterface
+        public void downloadUpdate(String url) {
+            new Thread(() -> {
+                java.net.HttpURLConnection c = null;
+                try {
+                    File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Ibtkar");
+                    //noinspection ResultOfMethodCallIgnored
+                    dir.mkdirs();
+                    File f = new File(dir, "update.apk");
+                    String u = url;
+                    for (int hop = 0; hop < 6; hop++) {
+                        c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                        c.setInstanceFollowRedirects(false);
+                        c.setConnectTimeout(20000);
+                        c.setReadTimeout(30000);
+                        int code = c.getResponseCode();
+                        if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
+                            u = new java.net.URL(new java.net.URL(u), c.getHeaderField("Location")).toString();
+                            c.disconnect();
+                            continue;
+                        }
+                        if (code != 200) throw new Exception("HTTP " + code);
+                        break;
+                    }
+                    long total = c.getContentLength(), done = 0;
+                    int last = -1;
+                    try (java.io.InputStream in = c.getInputStream(); FileOutputStream os = new FileOutputStream(f)) {
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            os.write(buf, 0, n);
+                            done += n;
+                            int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                            if (pct != last) { last = pct; updateProgress(pct, ""); }
+                        }
+                    }
+                    updateProgress(100, "install");
+                    runOnUiThread(() -> installApk(f));
+                } catch (Exception e) {
+                    updateProgress(-1, String.valueOf(e.getMessage()));
+                } finally {
+                    if (c != null) c.disconnect();
+                }
+            }).start();
         }
 
         /** أول ما الصفحة تجهز: لو البرنامج اتفتح من المنبّه، يفتح "شغل النهارده". */
@@ -640,6 +711,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (pendingApk != null && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) installApk(pendingApk);
         web.onResume();
     }
 

@@ -2774,7 +2774,7 @@ async function deleteReferenceSupplier(id){
       <div class="pd-group g1"><div class="pd-group-t">🔐 الحسابات والأمان</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsersAdmin()">👥 المستخدمين</button><button type="button" class="btn pd-tile" onclick="openSecuritySettings()">🔑 رقم فتح البرنامج</button><button type="button" class="btn pd-tile" onclick="openBioSettings()">👆 الفتح بالبصمة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openBackupPasswordGate()">🗂️ النسخ الاحتياطية</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openTrashModal()">🗑️ سلة المحذوفات</button></div></div>
       <div class="pd-group g2"><div class="pd-group-t">💰 الفلوس وكشف الحساب</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openStatementCategoriesEditor()">💰 بنود كشف الحساب</button><button type="button" class="btn pd-tile" onclick="openStatementTypesEditor()">🏷️ أنواع البنود</button><button type="button" class="btn pd-tile" onclick="openGeneralSettings()">📊 نسبة الإدارة ومدة السلة</button><button type="button" class="btn pd-tile" onclick="openCompanyInfoSettings()">🧾 بيانات الشركة للتقارير</button></div></div>
       <div class="pd-group g3"><div class="pd-group-t">🏗️ المشاريع والشغل</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="openLocationsEditor()">📍 أسماء المشاريع في القوايم</button></div></div>
-      <div class="pd-group g4"><div class="pd-group-t">🔔 التنبيهات والسيرفر</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openV2Settings()">⏰ منبّه ٩ الصبح والتنبيهات</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); roSetManual(!roManual)">👁️ وضع القراءة بس</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsage()">📈 استهلاك Firebase</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openSerialAudit()">🔎 مراجعة الأرقام المسلسلة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openReceiptRestore()">📥 رجّع عمليات من إيصالات</button></div></div>
+      <div class="pd-group g4"><div class="pd-group-t">🔔 التنبيهات والسيرفر</div><div class="pd-tiles"><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openV2Settings()">⏰ منبّه ٩ الصبح والتنبيهات</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); roSetManual(!roManual)">👁️ وضع القراءة بس</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUpdateCheck()">⬇️ حدّث البرنامج</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openArchive()">📦 الأرشيف والسنين</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openUsage()">📈 استهلاك Firebase</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openSerialAudit()">🔎 مراجعة الأرقام المسلسلة</button><button type="button" class="btn pd-tile" onclick="closeModal('overlay-settings'); openReceiptRestore()">📥 رجّع عمليات من إيصالات</button></div></div>
     </div>
   </div>
 </div>
@@ -15879,5 +15879,436 @@ function ciRefreshUi(){
 .ci-home span{ margin-inline-start:auto; opacity:.85; }
 </style>
 <!-- V3MOD:mod_checkin.js:end -->
+<!-- V3MOD:mod_sync.js:start -->
+<script>
+/* =====================================================================================
+   V3 🔁 المزامنة سجل بسجل (DRAFT)
+   قبل كده: كل حفظ كان بيبعت البيانات كلها (نص ميجا) في transaction واحدة على مكان واحد.
+   دلوقتي: كل سجل (مصروف، عامل بأيامه، مشروع…) ليه مكان لوحده على السيرفر، والحفظ بيبعت
+   السجلات اللي اتغيّرت بس — كل واحد في transaction صغيرة بنفس قواعد الدمج (v3MergeObj)،
+   فالجهازين يقدروا يسجّلوا في نفس الوقت من غير ما حد يمسح شغل التاني.
+   على السيرفر:  <SYNC_PATH>_rec/c/<القايمة>/<id> = السجل   ·   <SYNC_PATH>_rec/r/<مفتاح> = باقي الإعدادات
+   الترتيب جوّه كل قايمة محفوظ في _i. أول جهاز يفتح النسخة دي بينقل البيانات من المكان القديم
+   (المكان القديم بيفضل زي ما هو كنسخة).
+   ===================================================================================== */
+const RS_PATH = SYNC_PATH + '_rec';
+const RS_KEEP_TOP = new Set([...V3_OPAQUE, ...V3_KEEP]);
+let rsReady = false, rsRootCache = {}, rsTopOf = {}, rsRecHash = {}, rsPendingRemovals = new Set();
+function rsR(p){ return fbDB.ref(RS_PATH + (p ? '/' + p : '')); }
+function rsKey(id){ return String(id).replace(/[.#$\[\]\/]/g, '_'); }
+function rsIsColl(v){ return Array.isArray(v) && v.length > 0 && v.every(x=> v3IsRec(x)); }
+function rsClean(v){ return v === undefined ? null : JSON.parse(JSON.stringify(v)); }
+
+/* ---------- الترتيب ---------- */
+function rsOrder(st){
+  Object.keys(st || {}).forEach(k=>{
+    const a = st[k]; if(!rsIsColl(a)) return;
+    let prev = -Infinity;
+    for(let i = 0; i < a.length; i++){
+      const x = a[i], cur = Number(x._i);
+      if(isFinite(cur) && x._i !== undefined && cur > prev){ prev = cur; continue; }
+      let next = Infinity;
+      for(let j = i + 1; j < a.length; j++){ const v = Number(a[j]._i); if(a[j]._i !== undefined && isFinite(v) && v > prev){ next = v; break; } }
+      const val = prev === -Infinity ? (next === Infinity ? 0 : next - 1) : (next === Infinity ? prev + 1 : (prev + next) / 2);
+      x._i = val; prev = val;
+    }
+  });
+}
+
+/* ---------- من السيرفر لشكل البيانات المعتاد ---------- */
+function rsAssemble(v){
+  const st = Object.assign({}, (v && v.r) || {});
+  const c = (v && v.c) || {};
+  Object.keys(c).forEach(k=>{
+    const arr = Object.values(c[k] || {}).filter(x=> x && x.id);
+    arr.sort((a,b)=> (Number(a._i)||0) - (Number(b._i)||0) || String(a.id).localeCompare(String(b.id)));
+    st[k] = arr;
+  });
+  return st;
+}
+function rsIndexRemote(v){
+  rsRootCache = Object.assign({}, (v && v.r) || {});
+  const tops = {}, hashes = {}; let bytes = 0;
+  const c = (v && v.c) || {};
+  Object.keys(c).forEach(k=> Object.keys(c[k] || {}).forEach(key=>{
+    const rec = c[k][key]; if(!rec || !rec.id) return;
+    const path = 'c/' + k + '/' + key, s = JSON.stringify(rec);
+    if(rsRecHash[path] !== s.length + ':' + syncHash(s)){ bytes += s.length; }
+    hashes[path] = s.length + ':' + syncHash(s);
+    const walk = (node)=>{ if(Array.isArray(node)) node.forEach(walk); else if(syncIsPlain(node)){ if(node.id) tops[node.id] = path; Object.values(node).forEach(x=>{ if(x && typeof x==='object') walk(x); }); } };
+    if(RS_KEEP_TOP.has(k)){ tops[rec.id] = path; return; }
+    walk(rec);
+  }));
+  rsRecHash = hashes; rsTopOf = tops;
+  return bytes;
+}
+
+/* ---------- الاستقبال ---------- */
+syncRef.on = function(ev, cb, cancel){
+  let migrating = false;
+  return rsR('').on('value', async snap=>{
+    const v = snap.val();
+    if(!v || (!v.c && !v.r)){
+      if(migrating) return; migrating = true;
+      const moved = await rsMigrate();
+      if(!moved){ rsReady = true; cb({ val: ()=> null }); } // مفيش حاجة خالص: البداية العادية (syncSeed)
+      else setTimeout(()=>{ migrating = false; }, 130000);
+      return;
+    }
+    const bytes = rsIndexRemote(v);
+    const st = rsAssemble(v);
+    window.__rsBytes = bytes;
+    rsReady = true;
+    cb({ val: ()=> st });
+    // حاجات اتمسحت (علامة مسح) ولسه على السيرفر: نشيلها
+    try{ v3Tombs(st).forEach(id=>{ if(rsTopOf[id] === undefined) return; const path = rsTopOf[id]; if(path.endsWith('/' + rsKey(id))) rsPendingRemovals.add(path); }); if(rsPendingRemovals.size) syncPush().catch(()=>{}); }catch(e){}
+  }, cancel);
+};
+{ const _ua = usageAdd; usageAdd = function(n){ if(window.__rsBytes != null){ n = window.__rsBytes; window.__rsBytes = null; } return _ua(n); }; }
+
+/* أول مرة: ننقل من المكان القديم (جهاز واحد بس بيعمل ده) */
+async function rsMigrate(){
+  let old = null;
+  try{ old = (await syncRef.once('value')).val(); }catch(e){}
+  if(!old) return false;
+  let claimed = false;
+  try{ const r = await rsR('meta').transaction(cur=> (cur && Date.now() - (Number(cur.t)||0) < 120000) ? undefined : { v: 1, t: Date.now(), by: getDeviceUser() || '', at: new Date().toISOString(), from: SYNC_PATH }); claimed = !!(r && r.committed); }catch(e){}
+  if(!claimed) return true; // جهاز تاني بينقل — هنستنى البيانات توصل
+  const up = {};
+  Object.keys(old).forEach(k=>{
+    if(k==='_u') return;
+    const val = old[k];
+    if(rsIsColl(val)){ val.forEach((x, i)=>{ if(x._i === undefined) x._i = i; up['c/' + k + '/' + rsKey(x.id)] = x; }); }
+    else up['r/' + k] = val;
+  });
+  try{ await rsR('').update(up); showToast('🔁 المزامنة بقت سجل بسجل — البيانات اتنقلت'); }catch(e){ console.error('rs migrate', e); try{ await rsR('meta').remove(); }catch(_){} }
+  return true;
+}
+
+/* ---------- الإرسال: السجلات اللي اتغيّرت بس ---------- */
+function rsJobs(local, all){
+  const jobs = new Map(), live = v3Live(local), tombs = v3Tombs(local);
+  const topIn = (k, id)=> Array.isArray(local[k]) && local[k].find(x=> x && x.id===id);
+  const add = (k, rec, ids)=>{ const path = 'c/' + k + '/' + rsKey(rec.id); const j = jobs.get(path) || { path, kind: 'rec', k, rec, ids: new Set() }; ids.forEach(i=> j.ids.add(i)); jobs.set(path, j); };
+  let root = false;
+  const ids = all ? null : Object.keys(v3Dirty);
+  if(all){
+    Object.keys(local).forEach(k=>{ if(rsIsColl(local[k])) local[k].forEach(x=> add(k, x, [])); });
+    root = true;
+  } else ids.forEach(id=>{
+    if(id === '__root__'){ root = true; return; }
+    let x = live[id];
+    if(x){
+      while(x && x.parent && x.parent.id && live[x.parent.id]) x = live[x.parent.id];
+      if(x && !x.parent && topIn(x.key, x.rec.id) && rsIsColl(local[x.key])){ add(x.key, x.rec, [id]); return; }
+      root = true; return;
+    }
+    const k = [...RS_KEEP_TOP].find(k=> topIn(k, id));
+    if(k){ add(k, topIn(k, id), [id]); return; }
+    // السجل مش موجود هنا (اتمسح أو اتنقل): نبعت السجل اللي كان شايله على السيرفر
+    const path = rsTopOf[id];
+    if(path){ const [, k2, key] = path.split('/'); const rec = (local[k2]||[]).find(y=> y && rsKey(y.id)===key); if(rec) add(k2, rec, [id]); else if(tombs.has(id) || [...tombs].some(t=> rsTopOf[t]===path)) jobs.set(path, { path, kind: 'del', ids: new Set([id]) }); }
+    else root = true;
+  });
+  rsPendingRemovals.forEach(path=>{ if(!jobs.has(path)) jobs.set(path, { path, kind: 'del', ids: new Set() }); });
+  if(root){
+    const rootIds = ids ? ids.filter(i=> !jobs.size || ![...jobs.values()].some(j=> j.ids.has(i))) : [];
+    Object.keys(local).forEach(k=>{
+      if(k==='_v' || k==='_u' || rsIsColl(local[k])) return;
+      if(syncStable(local[k]) === syncStable(rsRootCache[k])) return;
+      jobs.set('r/' + k, { path: 'r/' + k, kind: 'root', k, val: local[k], ids: new Set(rootIds) });
+    });
+  }
+  return jobs;
+}
+async function rsRun(job, ctx, tombs){
+  const ref = rsR(job.path);
+  if(job.kind === 'del'){
+    await ref.transaction(cur=>{ if(!cur) return undefined; return tombs.has(cur.id) ? null : undefined; });
+    rsPendingRemovals.delete(job.path);
+    return;
+  }
+  if(job.kind === 'root'){
+    await ref.transaction(cur=>{
+      const o = v3MergeObj({ [job.k]: job.val }, cur === null || cur === undefined ? {} : { [job.k]: cur }, '__root__', '', ctx, 1, 0, true);
+      return rsClean(o[job.k] === undefined ? null : o[job.k]);
+    });
+    return;
+  }
+  const opaque = V3_OPAQUE.has(job.k), rec = job.rec;
+  await ref.transaction(cur=>{
+    if(tombs.has(rec.id)) return null;
+    if(!cur) return rsClean(rec);
+    let m;
+    if(opaque) m = (Number(rec._u)||0) >= (Number(cur._u)||0) ? rec : cur;
+    else { m = v3MergeObj(rec, cur, rec.id, '', ctx, rec._u, cur._u, false); const box = { x: [m] }; v3RemoveIds(box, tombs); m = box.x[0] || m; }
+    return rsClean(m);
+  });
+}
+async function rsPushNow(){
+  if(!fbReady || !rsReady || (!v3HasDirty() && !v3ForcePush && !rsPendingRemovals.size)) return;
+  const sentAt = Date.now(), local = JSON.parse(JSON.stringify(state)), ctx = v3Ctx(), tombs = v3Tombs(local);
+  rsOrder(local);
+  const jobs = [...rsJobs(local, v3ForcePush).values()];
+  const failed = new Set(); let firstErr = null;
+  // ٦ في نفس الوقت
+  for(let i = 0; i < jobs.length; i += 6){
+    await Promise.all(jobs.slice(i, i + 6).map(j=> rsRun(j, ctx, tombs).catch(e=>{ firstErr = firstErr || e; j.ids.forEach(id=> failed.add(id)); if(!j.ids.size) failed.add('__any__'); })));
+  }
+  if(firstErr){ v3LastErr = String(firstErr && firstErr.message || firstErr); }
+  if(!failed.size) v3ForcePush = false;
+  Object.keys(v3Dirty).forEach(id=>{ if(v3Dirty[id].t <= sentAt && !failed.has(id)) delete v3Dirty[id]; });
+  v3SaveDirty();
+  if(!firstErr){ v3LastSync = Date.now(); v3LastErr = ''; }
+  rsStatus();
+  if(firstErr) throw firstErr;
+  if(v3HasDirty()) setTimeout(()=> syncPush().catch(()=>{}), 50);
+}
+syncPushNow = async function(){
+  try{ const r = await rsPushNow(); if(v3LastSync && Date.now() - v3LastSync < 5000) pushFailSince = 0; return r; }
+  catch(e){ if(!pushFailSince) pushFailSince = Date.now(); v3OfflineCheck(); throw e; }
+};
+// الترتيب بيتحسب قبل ما الحفظ يعلّم اللي اتغيّر
+{ const _ss = saveState; saveState = async function(){ try{ rsOrder(state); }catch(e){} return _ss.apply(this, arguments); }; }
+
+/* ---------- شريط الحالة: بدل الرسايل اللي بتخض ---------- */
+function rsStatus(){
+  let el = document.getElementById('sync-pill');
+  if(!el){ el = document.createElement('button'); el.type = 'button'; el.id = 'sync-pill'; el.onclick = rsExplain; document.body.appendChild(el); }
+  const n = Object.keys(v3Dirty).length, ago = v3LastSync ? Math.round((Date.now() - v3LastSync) / 60000) : null;
+  let cls = 'ok', txt = '✓ محفوظ';
+  if(typeof roServer !== 'undefined' && roServer){ cls = 'bad'; txt = roServer === 'connecting' ? '⏳ بيتصل' : '📡 مفيش اتصال'; }
+  else if(n){ cls = pushFailSince ? 'warn' : 'busy'; txt = pushFailSince ? `⚠️ ${n} مستني` : '⏳ بيحفظ'; }
+  else if(!fbReady){ cls = 'busy'; txt = '⏳ بيحمّل'; }
+  el.className = cls; el.textContent = txt;
+  el.title = ago == null ? '' : `آخر مزامنة من ${ago} دقيقة`;
+  const pres = document.getElementById('pres-pill'); el.style.left = (pres && pres.offsetWidth ? pres.offsetLeft + pres.offsetWidth + 6 : 8) + 'px';
+}
+function rsExplain(){
+  const n = Object.keys(v3Dirty).length, ago = v3LastSync ? Math.round((Date.now() - v3LastSync) / 60000) : null;
+  showToast(n ? `⏳ ${n} حاجة متسجلة على الجهاز ومستنية تتبعت${v3LastErr ? ' — ' + v3LastErr.slice(0, 60) : ''}` : `✓ كل حاجة محفوظة على السيرفر${ago != null ? ` (آخر مزامنة من ${ago < 1 ? 'لحظات' : ago + ' دقيقة'})` : ''}`);
+}
+setInterval(()=>{ try{ rsStatus(); }catch(e){} }, 2000);
+// الرسايل القديمة بتاعة المزامنة ما بقتش بتطلع — الشريط بيقول الحالة
+{ const _t = showToast; showToast = function(msg){ if(/لسه مش وصلت للسحابة|مشكلة في المزامنة/.test(String(msg||''))){ try{ rsStatus(); }catch(e){} return; } return _t.apply(this, arguments); }; }
+</script>
+<style>
+#sync-pill{ position:fixed; top:calc(6px + env(safe-area-inset-top,0px)); left:8px; z-index:2500; border:1px solid var(--border,#E6DED2); background:#fff; border-radius:20px; padding:3px 10px; font:700 11px Tajawal,sans-serif; color:#3F8A5A; box-shadow:0 1px 4px rgba(0,0,0,.08); cursor:pointer; }
+#sync-pill.busy{ color:#A0672F; }
+#sync-pill.warn{ color:#B0584F; border-color:#E8C4BF; }
+#sync-pill.bad{ color:#fff; background:#B0584F; border-color:#B0584F; }
+</style>
+<!-- V3MOD:mod_sync.js:end -->
+<!-- V3MOD:mod_update.js:start -->
+<script>
+/* =====================================================================================
+   V3 ⬇️ التحديث من جوّه البرنامج (DRAFT)
+   بدل ما يفتح المتصفح وتدوّر على الملف: زرار واحد بينزّل النسخة الجديدة ويفتح التسطيب علطول.
+   موبايل: IbtkarNative.downloadUpdate   ·   كمبيوتر: IbtkarDesktopUpdate.download
+   ===================================================================================== */
+function updCan(){ return !!((window.IbtkarNative && IbtkarNative.downloadUpdate) || (window.IbtkarDesktopUpdate && IbtkarDesktopUpdate.download)); }
+let updBusy = false;
+function updUi(pct, msg){
+  let el = document.getElementById('upd-box');
+  if(!el){
+    el = document.createElement('div'); el.id = 'upd-box';
+    el.innerHTML = '<div class="upd-card"><b id="upd-t">⬇️ بينزّل النسخة الجديدة…</b><div class="upd-bar"><i id="upd-f"></i></div><small id="upd-s"></small><button type="button" class="upd-x" onclick="updClose()">إخفاء</button></div>';
+    document.body.appendChild(el);
+  }
+  const f = document.getElementById('upd-f'), t = document.getElementById('upd-t'), s = document.getElementById('upd-s');
+  if(pct < 0){ updBusy = false; t.textContent = '⚠️ التنزيل وقف'; s.innerHTML = `${escapeHtml(msg || '')} — <a href="#" onclick="updStart();return false;">جرّب تاني</a> أو <a href="#" onclick="updBrowser();return false;">نزّله من المتصفح</a>`; f.style.width = '0'; return; }
+  f.style.width = Math.max(2, pct) + '%';
+  if(msg === 'perm'){ t.textContent = '🔓 محتاج إذن مرة واحدة'; s.textContent = 'فعّل "السماح من المصدر ده" للبرنامج وارجع — التسطيب هيكمّل لوحده'; return; }
+  if(msg === 'install' || pct >= 100){ updBusy = false; t.textContent = '✅ اتنزّلت — دوس "تسطيب"'; s.textContent = 'بياناتك مش هتتمسح، كلها على السيرفر'; return; }
+  s.textContent = pct ? pct + '%' : 'بيبدأ…';
+}
+function updClose(){ const el = document.getElementById('upd-box'); if(el) el.remove(); }
+window.ibtkarUpdateProgress = (pct, msg)=> updUi(Number(pct), msg);
+function updBrowser(){ verOpen(window.IbtkarDesktop ? UPD_URL.exe : UPD_URL.apk); }
+async function updStart(){
+  if(updBusy) return;
+  if(!updCan()){ updBrowser(); return; }
+  updBusy = true; updUi(0, '');
+  try{
+    if(window.IbtkarDesktopUpdate){
+      IbtkarDesktopUpdate.onProgress && !updStart._p && (updStart._p = 1, IbtkarDesktopUpdate.onProgress(p=> updUi(p, '')));
+      const r = await IbtkarDesktopUpdate.download(UPD_URL.exe);
+      if(!r || !r.ok) updUi(-1, (r && r.error) || 'مشكلة في التنزيل'); else updUi(100, 'install');
+    } else IbtkarNative.downloadUpdate(UPD_URL.apk);
+  }catch(e){ updUi(-1, String(e && e.message || e)); }
+}
+// شاشة "لازم تعمل أبديت": الزرار بقى بينزّل ويسطّب علطول
+{ const _vb = verShowBlock; verShowBlock = function(latest){
+  _vb(latest);
+  if(!updCan()) return;
+  const card = document.querySelector('#ver-block .vb-card'); if(!card || card.querySelector('[data-upd]')) return;
+  card.querySelectorAll('.vb-b').forEach(b=> b.remove());
+  const b = document.createElement('button'); b.className = 'vb-b'; b.dataset.upd = 1; b.textContent = '⬇️ حدّث دلوقتي'; b.onclick = updStart;
+  card.insertBefore(b, card.querySelector('small'));
+}; }
+// في الإعدادات: "حدّث البرنامج" في أي وقت
+async function openUpdateCheck(){
+  let latest = 0; try{ latest = Number((await fbDB.ref(MINBUILD_REF).once('value')).val()) || 0; }catch(e){}
+  const ok = await v2Confirm(`نسختك: ${APP_BUILD}${latest ? `\nآخر نسخة اتسطّبت على أي جهاز: ${latest}` : ''}\n\nتنزّل آخر نسخة وتسطّبها دلوقتي؟`, '⬇️ نزّل وسطّب');
+  if(ok) updStart();
+}
+</script>
+<style>
+#upd-box{ position:fixed; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom,0px)); z-index:6000; display:flex; justify-content:center; padding:0 12px; pointer-events:none; }
+#upd-box .upd-card{ pointer-events:auto; background:#2E2A2C; color:#fff; border-radius:14px; padding:12px 14px; width:100%; max-width:420px; box-shadow:0 6px 24px rgba(0,0,0,.25); font-family:Tajawal,sans-serif; position:relative; }
+#upd-box b{ display:block; font-size:14px; margin-bottom:8px; }
+#upd-box .upd-bar{ height:8px; background:rgba(255,255,255,.15); border-radius:6px; overflow:hidden; }
+#upd-box .upd-bar i{ display:block; height:100%; width:2%; background:#D9A066; transition:width .3s; }
+#upd-box small{ display:block; margin-top:6px; font-size:12px; opacity:.85; }
+#upd-box small a{ color:#F3C894; }
+#upd-box .upd-x{ position:absolute; top:8px; left:10px; background:none; border:0; color:#fff; opacity:.6; font:12px Tajawal,sans-serif; cursor:pointer; }
+</style>
+<!-- V3MOD:mod_update.js:end -->
+<!-- V3MOD:mod_archive.js:start -->
+<script>
+/* =====================================================================================
+   V3 📦 الأرشيف (DRAFT)
+   - السنين: كل سنة بملخصها (قبض/صرف/أيام شغل). إسلام يقدر "يقفل" سنة خلصت حساباتها:
+     عملياتها بتستخبى من قايمة الحسابات (تفضل في الإجماليات والتقارير)، ومحدش يقدر يعدّل
+     أو يمسح فيها لحد ما تتفتح تاني.
+   - المشاريع: المشاريع اللي واقفة ومفيهاش حركة فلوس من ٦٠ يوم بتتقترح للأرشفة بضغطة.
+   state.closedYears = ['2025', ...]
+   ===================================================================================== */
+let arcShowOld = false;
+function arcClosed(){ return new Set((state.closedYears || []).map(String)); }
+function arcYearOf(d){ const s = String(d || ''); return /^\d{4}/.test(s) ? s.slice(0, 4) : ''; }
+function arcIsClosed(d, set){ const y = arcYearOf(d); return !!y && (set || arcClosed()).has(y); }
+function arcYears(){
+  const y = {};
+  const g = k=> y[k] = y[k] || { year: k, inc: 0, out: 0, n: 0, days: 0 };
+  (state.income || []).forEach(e=>{ const k = arcYearOf(e.date); if(!k) return; const o = g(k); o.inc += Number(e.amount) || 0; o.n++; });
+  (state.expenses || []).forEach(e=>{ const k = arcYearOf(e.date); if(!k) return; const o = g(k); o.out += Number(e.amount) || 0; o.n++; });
+  (state.workers || []).forEach(w=> (w.logs || []).forEach(l=>{ const k = arcYearOf(l.date); if(!k) return; const o = g(k); o.days++; }));
+  return Object.values(y).sort((a, b)=> b.year.localeCompare(a.year));
+}
+
+/* ---------- قايمة الحسابات: السنين المقفولة مستخبية ---------- */
+{ const _re = renderExpenses; renderExpenses = function(){
+  const closed = arcClosed();
+  if(!closed.size || arcShowOld) { _re.apply(this, arguments); arcBanner(0); return; }
+  const E = state.expenses, I = state.income;
+  const hid = (E || []).filter(e=> arcIsClosed(e.date, closed)).length + (I || []).filter(e=> arcIsClosed(e.date, closed)).length;
+  state.expenses = (E || []).filter(e=> !arcIsClosed(e.date, closed)); state.income = (I || []).filter(e=> !arcIsClosed(e.date, closed));
+  window.__arcReal = { E, I };
+  try{ _re.apply(this, arguments); } finally { state.expenses = E; state.income = I; window.__arcReal = null; }
+  arcBanner(hid);
+}; }
+{ const _rs = renderExpenseStats; renderExpenseStats = function(){
+  const r = window.__arcReal; if(!r) return _rs.apply(this, arguments);
+  const E = state.expenses, I = state.income; state.expenses = r.E; state.income = r.I;
+  try{ return _rs.apply(this, arguments); } finally { state.expenses = E; state.income = I; }
+}; }
+function arcBanner(hid){
+  const content = document.getElementById('expense-content'); if(!content) return;
+  const years = [...arcClosed()].sort().join('، ');
+  if(!years) return;
+  const b = document.createElement('div'); b.className = 'arc-banner';
+  b.innerHTML = arcShowOld
+    ? `📦 بتعرض كمان عمليات ${escapeHtml(years)} (مقفولة — للقراءة بس) <button type="button" onclick="arcShowOld=false;renderExpenses()">خبّيها</button>`
+    : `📦 ${hid} عملية من ${escapeHtml(years)} في الأرشيف <button type="button" onclick="arcShowOld=true;renderExpenses()">اعرضها</button>`;
+  content.prepend(b);
+}
+
+/* ---------- القفل: أي تعديل في سنة مقفولة بيترجع ---------- */
+let arcSnap = null;
+function arcTake(){
+  const closed = arcClosed(), m = new Map();
+  if(closed.size){
+    const put = (kind, e)=>{ if(e && e.id && arcIsClosed(e.date, closed)) m.set(kind + e.id, syncStable(Object.assign({}, e, { _u: 0, _i: 0 }))); };
+    (state.expenses || []).forEach(e=> put('e', e)); (state.income || []).forEach(e=> put('i', e));
+    (state.workers || []).forEach(w=> (w.logs || []).forEach(l=> put('l' + w.id + ':', l)));
+  }
+  return m;
+}
+function arcViolations(){
+  if(!arcSnap) return [];
+  const now = arcTake(), bad = [];
+  arcSnap.forEach((v, k)=>{ if(now.get(k) !== v) bad.push(k); });
+  now.forEach((v, k)=>{ if(!arcSnap.has(k)) bad.push(k); });
+  return bad;
+}
+{ const _re = renderEverything; renderEverything = function(){ const r = _re.apply(this, arguments); try{ arcSnap = arcTake(); }catch(e){} return r; }; }
+{ const _ss = saveState; saveState = async function(){
+  let bad = [];
+  try{ bad = arcViolations(); }catch(e){}
+  if(bad.length && !window.__arcUnlock){
+    try{ const s = JSON.parse(localStorage.getItem('ibtkar-inventory-v1')); if(s) state = s; }catch(e){}
+    try{ renderEverything(); }catch(e){}
+    showToast(`📦 سنة ${[...arcClosed()].sort().join('، ')} مقفولة — التعديل ده ما اتحفظش. افتحها من الإعدادات ← الأرشيف لو محتاج تعدّل`);
+    return;
+  }
+  const r = await _ss.apply(this, arguments);
+  try{ arcSnap = arcTake(); }catch(e){}
+  return r;
+}; }
+
+/* ---------- شاشة الأرشيف ---------- */
+function openArchive(){
+  let ov = document.getElementById('overlay-archive');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'overlay-archive'; ov.className = 'overlay'; ov.innerHTML = '<div class="modal" style="max-width:520px;"><div id="arc-body"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModal(\'overlay-archive\')">قفل</button></div></div>'; document.body.appendChild(ov); }
+  renderArchive(); ov.classList.add('show');
+}
+function arcIdleProjects(){
+  const cutoff = Date.now() - 60 * 864e5;
+  return (state.projects || []).filter(p=>{
+    if(p.archived || getWorkStatus(p) === 'active') return false;
+    const last = [...(state.expenses || []), ...(state.income || [])].filter(e=> projectMatchesName(e.project, p.name)).reduce((m, e)=> Math.max(m, new Date(e.date).getTime() || 0), 0);
+    return last < cutoff;
+  });
+}
+function renderArchive(){
+  const el = document.getElementById('arc-body'); if(!el) return;
+  const closed = arcClosed(), cur = String(new Date().getFullYear()), admin = v3IsAdmin();
+  const years = arcYears(), idle = arcIdleProjects(), arch = (state.projects || []).filter(p=> p.archived);
+  el.innerHTML = `<h2>📦 الأرشيف</h2>
+    <div class="sub" style="margin-bottom:10px;">السنة المقفولة بتستخبى من قايمة الحسابات، ومحدش يقدر يعدّل فيها. الإجماليات والتقارير بتفضل شاملاها.</div>
+    <div class="arc-years">${years.map(y=>`<div class="arc-y ${closed.has(y.year) ? 'closed' : ''}">
+      <div class="arc-y-h"><b>${y.year}</b>${closed.has(y.year) ? '<span class="arc-lock">🔒 مقفولة</span>' : y.year === cur ? '<span class="arc-cur">السنة دي</span>' : ''}</div>
+      <div class="arc-y-g"><span>مقبوض<b style="color:var(--green)">${fmtMoney(y.inc)}</b></span><span>مصروف<b style="color:var(--rose)">${fmtMoney(y.out)}</b></span><span>صافي<b>${fmtMoney(y.inc - y.out)}</b></span><span>عمليات<b>${y.n}</b></span><span>أيام شغل<b>${y.days}</b></span></div>
+      ${y.year === cur ? '' : admin ? `<button type="button" class="btn btn-ghost btn-sm" onclick="arcToggleYear('${y.year}')">${closed.has(y.year) ? '🔓 افتح السنة' : '🔒 اقفل السنة'}</button>` : ''}
+    </div>`).join('') || '<div class="empty"><p>مفيش عمليات لسه</p></div>'}</div>
+    <h3 style="margin:16px 0 6px;">🏗️ المشاريع</h3>
+    ${idle.length ? `<div class="arc-sug">${idle.length} مشروع واقف ومفيهوش حركة فلوس من شهرين: ${idle.map(p=> escapeHtml(p.name)).join('، ')}
+      <button type="button" class="btn btn-primary btn-sm" onclick="arcArchiveIdle()">📦 أرشفهم</button></div>` : '<div class="sub">مفيش مشاريع محتاجة تتأرشف دلوقتي.</div>'}
+    ${arch.length ? `<div class="sub" style="margin-top:8px;">في الأرشيف (${arch.length}): ${arch.map(p=> `<a href="#" onclick="closeModal('overlay-archive'); openProjectDashboard('${jsStr(p.id)}'); return false;">${escapeHtml(p.name)}</a>`).join('، ')}</div>` : ''}`;
+}
+async function arcToggleYear(y){
+  if(!v3IsAdmin()){ showToast('إسلام بس اللي يقفل أو يفتح سنة'); return; }
+  const closed = arcClosed(), closing = !closed.has(y);
+  const ok = await v2Confirm(closing ? `تقفل سنة ${y}؟\nعملياتها هتستخبى من قايمة الحسابات ومحدش هيقدر يعدّل فيها.` : `تفتح سنة ${y} للتعديل تاني؟`, closing ? '🔒 اقفلها' : '🔓 افتحها');
+  if(!ok) return;
+  if(closing) closed.add(y); else closed.delete(y);
+  state.closedYears = [...closed].sort();
+  window.__arcUnlock = true;
+  try{ await saveState(); } finally { window.__arcUnlock = false; }
+  arcSnap = arcTake(); renderArchive(); try{ renderExpenses(); }catch(e){}
+  showToast(closing ? `🔒 سنة ${y} اتقفلت` : `🔓 سنة ${y} اتفتحت`);
+}
+async function arcArchiveIdle(){
+  const idle = arcIdleProjects(); if(!idle.length) return;
+  idle.forEach(p=> p.archived = true);
+  await saveState(); renderArchive(); try{ renderProjects(); }catch(e){}
+  showToast(`📦 اتأرشف ${idle.length} مشروع`);
+}
+</script>
+<style>
+.arc-banner{ display:flex; align-items:center; justify-content:space-between; gap:8px; background:#F4EEE6; border:1px dashed #D8C8B4; border-radius:12px; padding:8px 12px; margin-bottom:10px; font-size:13px; color:#6B5E52; }
+.arc-banner button{ border:0; background:#fff; border-radius:8px; padding:4px 10px; font:700 12px Tajawal,sans-serif; color:#A0672F; cursor:pointer; }
+.arc-years{ display:flex; flex-direction:column; gap:8px; }
+.arc-y{ border:1px solid var(--border,#E6DED2); border-radius:12px; padding:10px 12px; background:#fff; }
+.arc-y.closed{ background:#F6F3EF; }
+.arc-y-h{ display:flex; align-items:center; gap:8px; margin-bottom:6px; } .arc-y-h b{ font-size:17px; }
+.arc-lock{ font-size:11px; background:#EDE6DD; border-radius:10px; padding:2px 8px; } .arc-cur{ font-size:11px; color:#3F8A5A; }
+.arc-y-g{ display:grid; grid-template-columns:repeat(5,1fr); gap:4px; font-size:11px; color:#8C8177; margin-bottom:6px; }
+.arc-y-g span{ display:flex; flex-direction:column; } .arc-y-g b{ font-size:12px; color:#2E2A2C; }
+.arc-sug{ background:#FFF6EA; border-radius:12px; padding:10px 12px; font-size:13px; display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+@media (max-width:420px){ .arc-y-g{ grid-template-columns:repeat(3,1fr); } }
+</style>
+<!-- V3MOD:mod_archive.js:end -->
 </body>
 </html>

@@ -109,6 +109,8 @@ jobs:
             p.build.nsis.shortcutName='Ibtkar Draft'; p.build.nsis.artifactName='ibtkar-draft-setup.exe';
             fs.writeFileSync('package.json', JSON.stringify(p,null,2));"
           sed -i "s/title: 'إبتكار'/title: 'إبتكار تجريبي'/" main.js
+          cat ../draft/desktop/main-update.js >> main.js
+          cat ../draft/desktop/preload-update.js >> preload.js
       - name: Build installer
         working-directory: desktop
         run: |
